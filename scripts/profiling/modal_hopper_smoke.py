@@ -1,7 +1,9 @@
 """One-GPU Modal smoke test of the pinned Halo Hopper image; it does not train.
 
-Checks that an H100 (Modal may serve an H200) runs a bf16 matmul, that ``halo`` imports, that the
-``huggingface-secret`` reaches the container and that the ``halo-runs`` Volume v2 persists a write:
+Checks that an H100 (Modal may serve an H200) runs a bf16 matmul, that ``halo`` imports, that
+``halo launch`` resolves the Ministral 3 8B SFT example (``--dry_run``), that the ``huggingface-secret``
+reaches the container and that the ``halo-runs`` Volume v2 persists a write. It also reports the
+image's package versions for the run ledger:
 
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_hopper_smoke.py
 
@@ -43,6 +45,7 @@ def smoke() -> dict[str, object]:
     import os  # noqa: PLC0415 — runs inside the Halo image only
     import subprocess  # noqa: PLC0415
     import time  # noqa: PLC0415
+    from importlib.metadata import version  # noqa: PLC0415
     from pathlib import Path  # noqa: PLC0415
 
     import torch  # noqa: PLC0415
@@ -65,6 +68,35 @@ def smoke() -> dict[str, object]:
     torch.cuda.synchronize()
     matmul_s = round(time.time() - start, 4)
 
+    launch = subprocess.run(
+        [
+            "halo",
+            "launch",
+            "sft",
+            "examples/sft/ministral3/ministral3-8b-ultrachat-full.yaml",
+            "--dry_run",
+            "--output_dir=/mnt/halo/checkpoints/smoke-dry-run",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd="/workspace",
+    ).stdout.strip()
+    packages = {
+        name: version(name)
+        for name in (
+            "halo",
+            "torch",
+            "transformers",
+            "peft",
+            "trl",
+            "accelerate",
+            "datasets",
+            "flash_attn",
+            "flash_attn_3",
+        )
+    }
+
     Path("/mnt/halo/smoke.txt").write_text(f"{gpu}\n{time.ctime()}\n")
     volume.commit()
     return {
@@ -72,6 +104,8 @@ def smoke() -> dict[str, object]:
         "torch": str(torch.__version__),
         "cuda": str(torch.version.cuda),
         "halo": str(getattr(halo, "__version__", "importable")),
+        "packages": packages,
+        "halo_launch_dry_run": launch,
         "matmul_s": matmul_s,
         "hf_token_present": bool(os.getenv("HF_TOKEN")),
         "volume_write": "ok",
