@@ -78,3 +78,14 @@ training run.
   adapts both and has not run on a GPU yet.
 - Next: a bounded `halo launch sft` smoke run of that draft on the v0.1 train split, then check that
   the checkpoint loads.
+
+## SFT smoke runs on Modal on 2026-12-08 at 23:45 UTC
+
+**Stage:** setup and smoke done. Two short smoke runs, no real training.
+
+- Launcher: `scripts/profiling/modal_sft_smoke.py`. It runs two SFT steps on one H100, commits the Volume, then reloads the base model, LoRA adapter and tokenizer in a new container and generates one answer.
+- Generic Qwen3 4B LoRA on UltraChat (32 rows): `checkpoint-2` saved, reloaded and generated "2 plus 2 is 4." This checks the image and launcher only, not Mistral.
+- Ministral 3 8B LoRA on the output-prediction v0.1 pilot (12 train / 6 dev rows), batch size 1, 1,024-token cap: `checkpoint-2` saved, reloaded and generated an answer. Full schedule, peak memory and task quality are not yet tested.
+- GPU: NVIDIA H100 80GB HBM3, image `hopper-1.3.0`. Reported Modal cost $0.58 total for 4 apps, including 2 failed launcher attempts.
+- Commands, YAMLs, timings and costs: [competition/sft-smoke-runs.md](../competition/sft-smoke-runs.md).
+- Next: baseline evaluation of the base model, then a bounded LoRA run from the draft config.

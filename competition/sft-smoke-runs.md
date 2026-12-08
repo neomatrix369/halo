@@ -1,0 +1,134 @@
+# Modal SFT smoke runs — 2026-12-08 UTC
+
+Both runs completed two SFT steps, committed `checkpoint-2` to the `halo-runs` Volume v2, and loaded the pinned base, saved LoRA adapter and saved tokenizer in a different GPU container. Both generated nonempty text. The Qwen run checks the image and launcher only. The Ministral run tests the output-prediction pilot recipe at batch size 1 and a 1,024-token cap, not the draft's full schedule, peak memory or task quality.
+
+## Runtime and artifacts
+
+One H100 requested and served for every training and reload stage: NVIDIA H100 80GB HBM3, 81,559 MiB total, 81,089 MiB free at preflight, driver 620.70.06. Each stage requested 4 vCPU and 32 GiB RAM. Image: `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, Modal Image Builder `2025.06`, Modal client `1.6.4`. The launcher uses the image's Halo, not the local checkout's Halo source. Both training runs selected FlashAttention 3.
+
+Image packages: Halo 1.3.0, PyTorch 2.11.0+cu130, Transformers 5.24.1, PEFT 0.22.0, TRL 1.14.2, Accelerate 1.11.0, Datasets 5.0.1, Hugging Face Hub 1.33.0.
+
+| Run | Data | Checkpoint on `halo-runs`, relative to the mount | Generated text |
+|---|---|---|---|
+| [Generic Qwen3 4B](https://modal.com/apps/neomatrix369/main/ap-Gb2iLQdxiBSb2RkcvS9BPW) | First 32 rows of UltraChat 200K `train_sft`, revision `8049631c405ae6576f93f445c6b8166f76f5505a` | `checkpoints/smoke-qwen3-20261208-c/training/checkpoint-2` | “2 plus 2 is 4.” |
+| [Ministral 3 8B](https://modal.com/apps/neomatrix369/main/ap-yRuZW2rjefzw1yTiRpm1Dh) | Private output-prediction v0.1, revision `4f17a719e8bc51fb6c12cbae84ec1610e834f594`; verified train (12 rows) and dev (6 rows), no final-eval or regression data staged | `checkpoints/smoke-ministral3-20261208-a/training/checkpoint-2` | “The sum of 2 plus 2 is **4**.” |
+
+Prompt: “What is 2 plus 2? Answer in one sentence.” System message: “You are a helpful assistant.” Greedy generation, up to 32 new tokens. Each saved checkpoint contains `adapter_config.json`, `adapter_model.safetensors`, tokenizer files and `trainer_state.json` at global step 2. The full input YAML is `smoke.yaml` at the corresponding run root; the trainer log is `training/log/run.log`.
+
+## Timings and cost
+
+| Phase (seconds) | Qwen3 | Ministral 3 |
+|---|---:|---:|
+| Train submission to remote entry (queue and cold start combined) | 6.65 | 9.85 |
+| Dataset download and staging | 9.56 | 9.50 |
+| Base snapshot download / training weight load (log progress, whole-second precision) | 32 / 1 | 108 / 5 |
+| Halo launch through trainer exit, including download and load | 84.22 | 164.37 |
+| Trainer-reported `train_runtime`, including the step checkpoint | 6.27 | 3.47 |
+| Checkpoint save window (tokenizer through adapter, approximate) / Volume commit | ~1 / 0.82 | ~1 / 1.92 |
+| Reload submission to fresh remote entry (queue and cold start combined) | 10.67 | 7.21 |
+| Reload base / reload adapter and tokenizer / generate | 5.66 / 4.39 / 2.67 | 15.25 / 4.33 / 2.85 |
+| Reload container entry through output (including imports and preflight) | 34.87 | 38.92 |
+| Launcher wall (first remote submission through generation result) | 147.95 | 232.56 |
+| Modal app lifetime (created to stopped) | 157 | 242 |
+| Billed H100 seconds, inferred from GPU line item at $4.29/hour | 159.57 | 200.00 |
+| Estimated GPU-only cost, using timed function-body intervals | $0.15549 | $0.25658 |
+| Reported GPU charge | $0.19015141 | $0.23833180 |
+| Reported total app usage charge | $0.21101780 | $0.30137951 |
+
+Rates checked 2026-12-08 on [Modal pricing](https://modal.com/pricing): H100 $0.001192/s, H200 $0.001386/s. Workspace CLI rates were $4.29/h and $4.99/h, respectively. The estimate excludes time outside the timed function bodies and non-GPU charges. Reported app costs come from `modal billing report --for today --show-resources --json` and include GPU, CPU, RAM and app egress, before applying credits or shared Volume storage charges.
+
+Two earlier Qwen attempts did not train: [startup import](https://modal.com/apps/neomatrix369/main/ap-nJZVN1p0uRQxO1WJVSH6cJ) (`IndexError: 2` resolving the repo root from Modal's flattened remote module; $0.00533979), and [output directory validation](https://modal.com/apps/neomatrix369/main/ap-VwVHAZZMnRd24uTV8mCBuA) (Halo refused an output directory containing the staged dataset and YAML; $0.05757442). The launcher now resolves local input files only in the client and uses a separate, initially nonexistent trainer output directory. The four smoke apps totaled $0.57531152 and all stopped with zero tasks.
+
+## Reproduction
+
+Run from the Halo private checkout with Modal authenticated, the existing `halo-runs` Volume v2, and the `huggingface-secret` Modal Secret able to read the private pilot dataset. Omit `--run-id` to generate a fresh one, or use an unused ID; the recorded IDs are already taken.
+
+```bash
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe qwen3 --run-id smoke-qwen3-20261208-c
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3 --run-id smoke-ministral3-20261208-a
+```
+
+Exact training commands inside the image:
+
+```bash
+halo launch sft /mnt/halo/checkpoints/smoke-qwen3-20261208-c/smoke.yaml -n 1
+halo launch sft /mnt/halo/checkpoints/smoke-ministral3-20261208-a/smoke.yaml -n 1
+```
+
+The complete supplied YAMLs are below, with no command-line config overrides. Unlisted fields use Halo 1.3.0 image defaults.
+
+### Generic Qwen3
+
+```yaml
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+dataset: /mnt/halo/checkpoints/smoke-qwen3-20261208-c/dataset
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.01
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 1
+gradient_checkpointing_kwargs: {use_reentrant: false}
+learning_rate: 0.0001
+lr_scheduler_type: cosine
+warmup_steps: 0
+max_length: 1024
+packing: false
+output_dir: /mnt/halo/checkpoints/smoke-qwen3-20261208-c/training
+eval_strategy: "no"
+eval_steps: 500
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 0
+model_revision: cdbee75f17c01a7cc42f958dc650907174af0554
+max_steps: 2
+seed: 42
+save_strategy: steps
+save_steps: 2
+```
+
+### Ministral 3 8B LoRA
+
+```yaml
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false
+dataset: /mnt/halo/checkpoints/smoke-ministral3-20261208-a/dataset
+conversation_field: messages
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 2.0
+gradient_accumulation_steps: 1
+gradient_checkpointing_kwargs: {use_reentrant: false}
+learning_rate: 0.0001
+lr_scheduler_type: cosine
+warmup_steps: 0
+seed: 42
+max_length: 1024
+packing: false
+output_dir: /mnt/halo/checkpoints/smoke-ministral3-20261208-a/training
+eval_strategy: "no"
+eval_steps: 25
+save_strategy: steps
+save_steps: 2
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 0
+assistant_message_template: "[/INST]"
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+max_steps: 2
+```
