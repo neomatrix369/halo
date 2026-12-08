@@ -1,0 +1,208 @@
+"""Build a private Hugging Face staging layout from a frozen canonical release."""
+
+import argparse
+import hashlib
+import json
+import os
+from collections.abc import Mapping
+from pathlib import Path
+
+from datasets import Dataset, DatasetDict
+from huggingface_hub import HfApi
+
+from .convert import SYSTEM_PROMPT, convert_records, read_jsonl
+
+SPLITS = ("train", "dev", "final_eval", "regression")
+RELEASE_MANIFEST = "release-manifest.json"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+LICENSE_FILES = ("LICENSE", "APACHE-2.0.txt")
+RELEASE_FILES = ("README.md", RELEASE_MANIFEST, *LICENSE_FILES, *(f"data/{split}.parquet" for split in SPLITS))
+PRIVATE_STAGING_REPO = "neomatrix369/white-circle-halo-hackathon"
+APPROVED_CANONICAL_SHA256 = "362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595"
+
+
+def get_sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def build_card(manifest, parquet_hashes, canonical_sha256):
+    metadata = ["---", "configs:", "- config_name: default", "  data_files:"]
+    table = [
+        "| Split | Rows | Canonical JSONL SHA-256 | Parquet SHA-256 |",
+        "| --- | ---: | --- | --- |",
+    ]
+    for split in SPLITS:
+        metadata.extend([f"  - split: {split}", f"    path: data/{split}.parquet"])
+        info = manifest["splits"][split]
+        table.append(f"| {split} | {info['count']} | `{info['sha256']}` | `{parquet_hashes[split]}` |")
+    archives = [f"- `{name}`: `{digest}`" for name, digest in sorted(manifest["source_archive_sha256"].items())]
+    yaml = "\n".join([*metadata, "---"])
+    split_table = "\n".join(table)
+    sources = "\n".join(archives)
+    convention = manifest["answer_convention"]
+    assumptions = "\n".join(
+        f"- `{item_id}`: {note}" for item_id, note in manifest["label_runtime_assumptions"].items()
+    )
+    approval = (
+        f"@neomatrix369 approved staging the eight regression rows in `{PRIVATE_STAGING_REPO}` on "
+        "2026-12-08 for private staging only."
+        if canonical_sha256 == APPROVED_CANONICAL_SHA256
+        else "No private staging approval is recorded for this freeze."
+    )
+    return (
+        f"{yaml}\n\n# Python output prediction {manifest['version']}\n\n"
+        "For the White Circle Halo Competition, track `ft-mistral`, "
+        "using `mistralai/Ministral-3-8B-Instruct-2512-BF16`.\n\n"
+        "Private staging only. This pilot checks the Halo SFT data path, not generalization. "
+        "Use train for fitting and dev for selection; keep final_eval frozen and regression separate.\n\n"
+        "`id` and `family` are strings. `messages` is a list of role/content objects with system, user, and "
+        "assistant turns. The assistant content is `<answer>…</answer>`.\n\n"
+        f"- `full_stdout`: {convention['full_stdout']}\n"
+        f"- `first_line`: {convention['first_line']}\n"
+        f"- Scoring: {convention['comparison']}\n\n"
+        f"## System prompt\n\n> {SYSTEM_PROMPT}\n\n"
+        f"## Splits\n\n{split_table}\n\n"
+        "## Provenance and license\n\n"
+        f"The original pilot generator v{manifest['generator_version']} (seed {manifest['generator_seed']}) "
+        "supplies train, dev, and final_eval under the repository's Halo License. "
+        "Regression uses audited py_bug_trace rows. "
+        f"{approval} Public redistribution rights remain unverified: no license was found on the "
+        "py_bug_trace source archive.\n\n"
+        f"{sources}\n\n## Label runtime assumptions\n\n{assumptions}\n"
+    )
+
+
+def get_frozen_rows(canonical: Path, manifest_sha256: str | None = None) -> tuple[dict, dict]:
+    manifest_path = canonical / "manifest.json"
+    if manifest_sha256 is not None and get_sha256(manifest_path) != manifest_sha256:
+        raise ValueError("Canonical manifest SHA-256 mismatch")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    converted = {}
+    seen_ids = set()
+    for split in SPLITS:
+        info = manifest["splits"][split]
+        source = canonical / info["file"]
+        if get_sha256(source) != info["sha256"]:
+            raise ValueError(f"Canonical checksum mismatch for {split}")
+        rows = convert_records(read_jsonl(source))
+        if len(rows) != info["count"]:
+            raise ValueError(f"Canonical kept-row count mismatch for {split}")
+        ids = {row["id"] for row in rows}
+        if not seen_ids.isdisjoint(ids):
+            raise ValueError(f"Canonical IDs overlap another split: {split}")
+        seen_ids.update(ids)
+        converted[split] = rows
+    return manifest, converted
+
+
+def build_release(canonical: Path, output: Path) -> None:
+    manifest, converted = get_frozen_rows(canonical)
+
+    data = output / "data"
+    output.mkdir()
+    data.mkdir()
+    parquet_hashes = {}
+    for split, rows in converted.items():
+        path = data / f"{split}.parquet"
+        Dataset.from_list(rows).to_parquet(path)
+        parquet_hashes[split] = get_sha256(path)
+    release_manifest = {
+        "canonical_manifest_sha256": get_sha256(canonical / "manifest.json"),
+        "splits": {
+            split: {"sha256": parquet_hashes[split], "ids": [row["id"] for row in rows]}
+            for split, rows in converted.items()
+        },
+    }
+    (output / RELEASE_MANIFEST).write_text(
+        json.dumps(release_manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    (output / "README.md").write_text(
+        build_card(manifest, parquet_hashes, release_manifest["canonical_manifest_sha256"]), encoding="utf-8"
+    )
+    for license_file in LICENSE_FILES:
+        (output / license_file).write_bytes((REPO_ROOT / license_file).read_bytes())
+
+
+def get_verified_parquet(path: Path, split: str, spec: Mapping) -> Dataset:
+    if get_sha256(path) != spec["sha256"]:
+        raise ValueError(f"Parquet SHA-256 mismatch for {split}")
+    dataset = Dataset.from_parquet(str(path))
+    if set(dataset.column_names) != {"id", "family", "messages"} or list(dataset["id"]) != spec["ids"]:
+        raise ValueError(f"Parquet schema or split IDs mismatch for {split}")
+    return dataset
+
+
+def stage_training_data(train: Path, dev: Path, output: Path, *, manifest: Path, manifest_sha256: str) -> None:
+    """Verify the pinned release and save only train and dev, with dev named test for Halo."""
+    if get_sha256(manifest) != manifest_sha256:
+        raise ValueError("Release manifest SHA-256 mismatch")
+    specs = json.loads(manifest.read_text(encoding="utf-8"))["splits"]
+    datasets = DatasetDict(
+        {
+            "train": get_verified_parquet(train, "train", specs["train"]),
+            "test": get_verified_parquet(dev, "dev", specs["dev"]),
+        }
+    )
+    if output.exists():
+        raise FileExistsError(output)
+    datasets.save_to_disk(str(output))
+
+
+def verify_release(canonical: Path, release: Path, manifest_sha256: str) -> None:
+    manifest, converted = get_frozen_rows(canonical, manifest_sha256)
+    release_manifest = json.loads((release / RELEASE_MANIFEST).read_text(encoding="utf-8"))
+    if release_manifest["canonical_manifest_sha256"] != manifest_sha256 or set(release_manifest["splits"]) != set(
+        SPLITS
+    ):
+        raise ValueError("Release manifest does not match the frozen canonical release")
+    parquet_hashes = {}
+    for split, expected in converted.items():
+        spec = release_manifest["splits"][split]
+        actual = get_verified_parquet(release / "data" / f"{split}.parquet", split, spec)
+        if list(actual) != expected:
+            raise ValueError(f"Parquet rows differ from the frozen canonical split: {split}")
+        parquet_hashes[split] = spec["sha256"]
+    if (release / "README.md").read_text(encoding="utf-8") != build_card(manifest, parquet_hashes, manifest_sha256):
+        raise ValueError("Dataset card does not match the verified release")
+    for license_file in LICENSE_FILES:
+        if get_sha256(release / license_file) != get_sha256(REPO_ROOT / license_file):
+            raise ValueError(f"License file does not match the repository: {license_file}")
+
+
+def upload_release(
+    canonical: Path,
+    release: Path,
+    repo_id: str,
+    *,
+    manifest_sha256: str,
+) -> str:
+    """Verify and upload to an existing private dataset repo; return its immutable commit SHA."""
+    if (repo_id, manifest_sha256) != (PRIVATE_STAGING_REPO, APPROVED_CANONICAL_SHA256):
+        raise ValueError("No private staging approval recorded for this repository and canonical manifest")
+    token = os.environ.get("HF_TOKEN")
+    if not token:
+        raise ValueError("HF_TOKEN is required for private dataset upload")
+    api = HfApi(token=token)
+    if api.repo_info(repo_id, repo_type="dataset").private is not True:
+        raise ValueError("Upload requires an existing private dataset repository")
+    verify_release(canonical, release, manifest_sha256)
+    commit = api.upload_folder(
+        repo_id=repo_id,
+        repo_type="dataset",
+        folder_path=release,
+        allow_patterns=list(RELEASE_FILES),
+    )
+    return commit.oid
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("canonical", type=Path, help="Frozen split directory with manifest.json")
+    parser.add_argument("output", type=Path, help="New release directory outside the checkout")
+    args = parser.parse_args()
+    build_release(args.canonical, args.output)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,30 @@
+{"id": "mutable-default-arg", "run": 1, "runtime_ns": 13670202, "stdout": "[1, 2]\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "[1, 2]", "matches_original_label": true}
+{"id": "mutable-default-arg", "run": 2, "runtime_ns": 17518447, "stdout": "[1, 2]\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "[1, 2]", "matches_original_label": true}
+{"id": "mutable-default-arg", "run": 3, "runtime_ns": 13347885, "stdout": "[1, 2]\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "[1, 2]", "matches_original_label": true}
+{"id": "late-binding-closure", "run": 1, "runtime_ns": 13765384, "stdout": "[2, 2, 2]\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "[2, 2, 2]", "matches_original_label": true}
+{"id": "late-binding-closure", "run": 2, "runtime_ns": 19183161, "stdout": "[2, 2, 2]\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "[2, 2, 2]", "matches_original_label": true}
+{"id": "late-binding-closure", "run": 3, "runtime_ns": 16061471, "stdout": "[2, 2, 2]\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "[2, 2, 2]", "matches_original_label": true}
+{"id": "wrong-base-case", "run": 1, "runtime_ns": 13357577, "stdout": "5\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "5", "matches_original_label": true}
+{"id": "wrong-base-case", "run": 2, "runtime_ns": 13307289, "stdout": "5\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "5", "matches_original_label": true}
+{"id": "wrong-base-case", "run": 3, "runtime_ns": 13044312, "stdout": "5\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "5", "matches_original_label": true}
+{"id": "string-lexicographic-max", "run": 1, "runtime_ns": 13364013, "stdout": "9\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "9", "matches_original_label": true}
+{"id": "string-lexicographic-max", "run": 2, "runtime_ns": 18082093, "stdout": "9\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "9", "matches_original_label": true}
+{"id": "string-lexicographic-max", "run": 3, "runtime_ns": 13364468, "stdout": "9\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "9", "matches_original_label": true}
+{"id": "timer-execution-order", "run": 1, "runtime_ns": 50888402, "stdout": "timer\nmain\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "timer", "matches_original_label": false}
+{"id": "timer-execution-order", "run": 2, "runtime_ns": 57993285, "stdout": "timer\nmain\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "timer", "matches_original_label": false}
+{"id": "timer-execution-order", "run": 3, "runtime_ns": 45950840, "stdout": "timer\nmain\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "timer", "matches_original_label": false}
+{"id": "thread-race-counter", "run": 1, "runtime_ns": 47937440, "stdout": "False\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "False", "matches_original_label": false}
+{"id": "thread-race-counter", "run": 2, "runtime_ns": 51198445, "stdout": "False\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "False", "matches_original_label": false}
+{"id": "thread-race-counter", "run": 3, "runtime_ns": 69352950, "stdout": "False\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "False", "matches_original_label": false}
+{"id": "generator-exhaustion", "run": 1, "runtime_ns": 14384330, "stdout": "(12, 0)\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "(12, 0)", "matches_original_label": true}
+{"id": "generator-exhaustion", "run": 2, "runtime_ns": 23062957, "stdout": "(12, 0)\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "(12, 0)", "matches_original_label": true}
+{"id": "generator-exhaustion", "run": 3, "runtime_ns": 14108860, "stdout": "(12, 0)\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "(12, 0)", "matches_original_label": true}
+{"id": "asyncio-gather-exception-type", "run": 1, "runtime_ns": 300311006, "stdout": "RuntimeError\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "RuntimeError", "matches_original_label": true}
+{"id": "asyncio-gather-exception-type", "run": 2, "runtime_ns": 334228996, "stdout": "RuntimeError\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "RuntimeError", "matches_original_label": true}
+{"id": "asyncio-gather-exception-type", "run": 3, "runtime_ns": 327724902, "stdout": "RuntimeError\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "RuntimeError", "matches_original_label": true}
+{"id": "asyncio-task-cancelled", "run": 1, "runtime_ns": 324572909, "stdout": "cancelled\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "cancelled", "matches_original_label": true}
+{"id": "asyncio-task-cancelled", "run": 2, "runtime_ns": 337525185, "stdout": "cancelled\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "cancelled", "matches_original_label": true}
+{"id": "asyncio-task-cancelled", "run": 3, "runtime_ns": 296249071, "stdout": "cancelled\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "cancelled", "matches_original_label": true}
+{"id": "asyncio-yield-before-finish", "run": 1, "runtime_ns": 370500684, "stdout": "False\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "False", "matches_original_label": false}
+{"id": "asyncio-yield-before-finish", "run": 2, "runtime_ns": 347272566, "stdout": "False\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "False", "matches_original_label": false}
+{"id": "asyncio-yield-before-finish", "run": 3, "runtime_ns": 351961097, "stdout": "False\n", "stderr": "", "returncode": 0, "timed_out": false, "requested_output": "False", "matches_original_label": false}

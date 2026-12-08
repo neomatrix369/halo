@@ -1,0 +1,211 @@
+{
+  "answer_convention": {
+    "comparison": "Compare the projected stdout directly to the stored answer without trimming it again.",
+    "first_line": "Use the substring before the first LF; preserve all characters on that line.",
+    "full_stdout": "Remove exactly one trailing LF from stdout if present; preserve all other characters."
+  },
+  "exclusions": [
+    {
+      "id": "timer-execution-order",
+      "reason": "Zero-delay timer and main thread are not ordered by synchronization.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "thread-race-counter",
+      "reason": "Unsynchronized shared counter; the absence of lost updates is not a Python guarantee.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "flatten-iterable-trap",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "find-first-with-duplicates",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "fromkeys-shared-list",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "variance-numerical-stability",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "chunked-eager-materialization",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    }
+  ],
+  "final_eval_actual_fraction": 0.1875,
+  "final_eval_fraction_of_generated_rows": 0.25,
+  "final_eval_target_fraction": 0.2,
+  "generator_seed": 1729,
+  "generator_version": "1",
+  "input_jsonl_sha256": {
+    "audit": "530795ec4641f529108ecd5263884703e3a5d29b9c0b0d29b2e16d3b384ba5dd",
+    "pilot": "c392502b444052edcc3c4c399c632e829167d9c75b617bac49e6eb24f427eb5b"
+  },
+  "label_runtime_assumptions": {
+    "asyncio-yield-before-finish": "Uses the default CPython asyncio event loop with a non-eager task factory."
+  },
+  "overlap_check": {
+    "near_duplicate_threshold": 0.85,
+    "near_duplicates": "Max bidirectional token sequence similarity, ignoring literal values and comment text",
+    "normalized_code": "Python AST without source attributes",
+    "split_pairs": {
+      "dev:final_eval": {
+        "closest_pair_ids": [
+          "pilot-06654de12c7ec04c3dac",
+          "pilot-aca6f9a53ab17a5d2287"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.43870967741935485,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 36
+      },
+      "dev:regression": {
+        "closest_pair_ids": [
+          "pilot-3ee566bcb66450c98424",
+          "wrong-base-case"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.44,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 48
+      },
+      "final_eval:regression": {
+        "closest_pair_ids": [
+          "pilot-091e81fbb4020ff81793",
+          "asyncio-gather-exception-type"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.5595238095238095,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 48
+      },
+      "train:dev": {
+        "closest_pair_ids": [
+          "pilot-16022b37c53e9a106e16",
+          "pilot-06654de12c7ec04c3dac"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.5,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 72
+      },
+      "train:final_eval": {
+        "closest_pair_ids": [
+          "pilot-10fe18e45747b19f5a72",
+          "pilot-091e81fbb4020ff81793"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.48,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 72
+      },
+      "train:regression": {
+        "closest_pair_ids": [
+          "pilot-10fe18e45747b19f5a72",
+          "asyncio-gather-exception-type"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.5670103092783505,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 96
+      }
+    }
+  },
+  "seed": 1729,
+  "source_archive_sha256": {
+    "py_bug_trace_dataset.zip": "9db9663ada941a097febeb92634e1bc378659764cf076d6c046ba8d0d8f51ac2"
+  },
+  "splits": {
+    "dev": {
+      "count": 6,
+      "families": {
+        "generator_send": 3,
+        "generator_throw_recovery": 3
+      },
+      "file": "dev.jsonl",
+      "first_line_ids": [],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab"
+    },
+    "final_eval": {
+      "count": 6,
+      "families": {
+        "asyncio_iterator_filter": 3,
+        "asyncio_queue_fifo": 3
+      },
+      "file": "final_eval.jsonl",
+      "first_line_ids": [
+        "pilot-aca6f9a53ab17a5d2287",
+        "pilot-edda0a0261a17fdd99a2",
+        "pilot-f8c9bcfd65c230672d27"
+      ],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "9de277b39476a40b6d47528ad3d009ef4e2583d1556dc648c1132d53a5336ada"
+    },
+    "regression": {
+      "count": 8,
+      "families": {
+        "asyncio-gather-exception-type": 1,
+        "asyncio-task-cancelled": 1,
+        "asyncio-yield-before-finish": 1,
+        "generator-exhaustion": 1,
+        "late-binding-closure": 1,
+        "mutable-default-arg": 1,
+        "string-lexicographic-max": 1,
+        "wrong-base-case": 1
+      },
+      "file": "regression.jsonl",
+      "first_line_ids": [],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009"
+    },
+    "train": {
+      "count": 12,
+      "families": {
+        "asyncio_event_handshake": 3,
+        "generator_delegated_return": 3,
+        "list_slice_alias": 3,
+        "starred_unpacking": 3
+      },
+      "file": "train.jsonl",
+      "first_line_ids": [
+        "pilot-16022b37c53e9a106e16",
+        "pilot-78aae98cea5164cb87ae",
+        "pilot-df5c33afe6d15fa33eda"
+      ],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "3f468d164dcd5f70f194a9d227d099468f7770b66c88b1b41bb7ab96952600b6"
+    }
+  },
+  "verified_item_count": 32,
+  "version": "v0.1"
+}

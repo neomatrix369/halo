@@ -1,0 +1,56 @@
+# Competition progress and run ledger
+
+The lead records each dataset handoff and training run here. Use the recorded dataset and model
+revisions when resuming. Record the config, provider, GPU, seed, runtime, cost, and metrics for each
+training run.
+
+## Dataset v0.1 on 2026-12-08 at 17:28 UTC
+
+**Stage:** dataset freeze, local Halo loader dry run, and private Hub staging complete; Modal access and GPU run pending.
+
+- Private Git revision: the ft-mistral commit that adds this entry. Private Hugging Face dataset:
+  `neomatrix369/white-circle-halo-hackathon` at immutable revision
+  `4f17a719e8bc51fb6c12cbae84ec1610e834f594`.
+- Canonical release: train 12, dev 6, final evaluation 6, regression 8. The
+  [dataset card](data/output-prediction-dataset.md) owns the schema, split hashes, archive provenance,
+  license status, and excluded-item reasons. Generator and split seeds are both `1729`; generator version is `1`.
+  Both labeling lanes omit exactly one terminal LF from full stdout.
+- Environment: Linux, CPython 3.12.16 Docker base; CPU loader uses PyTorch 2.11.0+cpu,
+  Transformers 5.24.1, Datasets 5.0.1, and PyArrow 24.0.0. No GPU job or model run.
+- Ran the [labeling and freeze commands](data/output-prediction-dataset.md#provenance-and-labeling):
+  the audit retained 8 of 10 rows, generation retained 24 of 24 rows, and the five frozen files
+  rebuilt byte-for-byte. Targeted tests passed: audit 2, pilot 4, split 6, converter 5, Halo split loading 8.
+  Ruff lint and format checks passed. The initial CPU loader attempt used a UID with no passwd entry
+  in the test image; running checks in the container with its default user resolved it without a code change.
+- The [CPU dry run](data/output-prediction-dataset.md#halo-sft-and-private-hub-staging) matched train
+  and dev IDs and messages through Halo's loader. None of the 14 final evaluation or regression IDs
+  entered the staged pair. The local Hugging Face layout also loaded all four intended splits.
+- Handoff locations on the integration worker: `~/halo-handoff/integration-v0.1-final.tar.gz` for
+  repo-relative files; `~/halo-handoff/hf-release-v0.1/` for the private staging layout.
+- Next: confirm train/dev access in Modal, then run a bounded smoke job with the
+  [unverified SFT draft](data/output-prediction-dataset.md#halo-sft-and-private-hub-staging).
+  Confirm the scorer and evaluation prompt before the baseline, and verify redistribution rights before public release.
+
+## Dataset v0.1 review on 2026-12-08 at 17:41 UTC
+
+- The competition pilot lives in `competition/output_prediction/`. This leaves the Hugging Face
+  `datasets` dependency classified as third-party in Ruff without changing shared configuration.
+  The audit, pilot, split, converter, and release checks run in the standard CPU test tier.
+- Split membership and answers are unchanged. The regenerated freeze records the corrected
+  asyncio row's non-eager task-factory assumption. Terminal-bench is inventory only.
+- The [private staging path](data/output-prediction-dataset.md#halo-sft-and-private-hub-staging) pins
+  train and dev hashes and IDs. Release manifest SHA-256:
+  `cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047`.
+  The upload function requires redistribution approval; only mocks were exercised.
+- Repository-wide Ruff lint and format passed. The output-prediction and adjacent Halo data suites
+  passed 34 tests, and the CPU loader verified 12 train rows and 6 dev rows with no held-out rows.
+  The canonical freeze and private release layout rebuilt byte-for-byte.
+- The pipeline/eval lane owns the pending scorer verification, rendered prompt parity, and
+  acceptance of the pinned handoff. The baseline waits for all three.
+
+## Private staging approval on 2026-12-08
+
+- @neomatrix369 approved staging the eight v0.1 regression rows in the private
+  `neomatrix369/white-circle-halo-hackathon` Hugging Face dataset repository only. Public
+  redistribution rights remain unverified. The dataset card records the approval and names the
+  White Circle Halo Competition. Row data and manifest hashes are unchanged.

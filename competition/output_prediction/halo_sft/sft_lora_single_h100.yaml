@@ -1,0 +1,60 @@
+# UNVERIFIED: not run on a GPU. Memory fit, throughput and step count on one H100 are unmeasured.
+# SFT — Ministral 3 8B LoRA on the White Circle output-prediction pilot, one GPU.
+# Adapted from examples/sft/ministral3/ministral3-14b-ultrachat-lora.yaml (LoRA regex, template marker) and
+# ministral3-8b-ultrachat-full.yaml (8B checkpoint).
+# Stage only train and dev from the pinned Hub commit with save_to_disk (dev becomes test).
+# See agent-docs/data/output-prediction-dataset.md for hash-checked staging.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=1 scripts/training/sft.py <this config>
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false               # Liger has no applier for this class
+
+# --- Dataset ---
+dataset: /mnt/halo/data/output-prediction-v0.1-4f17a719e8bc51fb6c12cbae84ec1610e834f594
+conversation_field: messages
+# No test_size: the curated train/test pair is used as-is (setting it would concatenate and re-split at seed 42).
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+num_train_epochs: 2.0
+gradient_accumulation_steps: 2        # 8 x 2 x 1 GPU = 16 conversations per step
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 2048
+packing: false                         # off until packed-document isolation is shown for ministral3 (issue #225)
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/sft-ministral3-8b-op-pilot-lora
+eval_strategy: steps
+eval_steps: 25
+save_strategy: steps
+save_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2
+
+# --- Tokens & chat template ---
+# [/INST] precedes the assistant content, so it is the completions marker; the span ends at </s>.
+# Every row carries an explicit system turn, so the hub template's date-bearing default prompt is never inserted.
+assistant_message_template: "[/INST]"
