@@ -1,0 +1,84 @@
+"""One-GPU Modal smoke test of the pinned Halo Hopper image; it does not train.
+
+Checks that an H100 (Modal may serve an H200) runs a bf16 matmul, that ``halo`` imports, that the
+``huggingface-secret`` reaches the container and that the ``halo-runs`` Volume v2 persists a write:
+
+    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_hopper_smoke.py
+
+Create the Volume and Secret first (human-docs/modal.md):
+
+    modal volume create halo-runs --version=2
+    modal secret create huggingface-secret HF_TOKEN=hf_...
+"""
+
+import modal
+
+IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+
+app = modal.App("halo-hopper-smoke")
+image = (
+    modal.Image.from_registry(IMAGE)
+    .entrypoint([])
+    .env(
+        {
+            "HF_HOME": "/mnt/halo/hf",
+            "TMPDIR": "/mnt/halo/tmp",
+            "HALO_DATA_ROOT": "/mnt/halo",
+            "PYTHONPATH": "/workspace",
+        }
+    )
+)
+volume = modal.Volume.from_name("halo-runs", version=2)
+
+
+@app.function(
+    image=image,
+    gpu="H100",
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=600,
+)
+def smoke() -> dict[str, object]:
+    """Run the GPU, import, secret and Volume checks inside the Halo image."""
+    import os  # noqa: PLC0415 — runs inside the Halo image only
+    import subprocess  # noqa: PLC0415
+    import time  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    import torch  # noqa: PLC0415
+
+    import halo  # noqa: PLC0415
+
+    for subdir in ("hf", "tmp", "checkpoints"):
+        (Path("/mnt/halo") / subdir).mkdir(parents=True, exist_ok=True)
+    gpu = subprocess.run(
+        ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+    x = torch.randn(4096, 4096, device="cuda", dtype=torch.bfloat16)
+    torch.cuda.synchronize()
+    start = time.time()
+    (x @ x).sum().item()
+    torch.cuda.synchronize()
+    matmul_s = round(time.time() - start, 4)
+
+    Path("/mnt/halo/smoke.txt").write_text(f"{gpu}\n{time.ctime()}\n")
+    volume.commit()
+    return {
+        "gpu": gpu,
+        "torch": str(torch.__version__),
+        "cuda": str(torch.version.cuda),
+        "halo": str(getattr(halo, "__version__", "importable")),
+        "matmul_s": matmul_s,
+        "hf_token_present": bool(os.getenv("HF_TOKEN")),
+        "volume_write": "ok",
+    }
+
+
+@app.local_entrypoint()
+def main() -> None:
+    """Print the smoke result."""
+    print(smoke.remote())  # noqa: T201
