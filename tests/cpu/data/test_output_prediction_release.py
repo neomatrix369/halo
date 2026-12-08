@@ -60,7 +60,9 @@ def test_upload_verifies_release_and_returns_commit(prepared_release, monkeypatc
     )
     card = (prepared_release / "README.md").read_text(encoding="utf-8")
     assert "For the White Circle Halo Competition" in card
-    assert "2026-12-08 for private staging only" in card
+    assert "license: other\nlicense_name: halo-license\nlicense_link: LICENSE\n" in card
+    assert "@neomatrix369, who confirmed ownership and licensed them on 2026-12-08" in card
+    assert "All four splits in v0.1 are released under the [Halo License](LICENSE)." in card
     api.upload_folder.reset_mock()
     data = prepared_release / "data"
     (data / "dev.parquet").write_bytes((data / "final_eval.parquet").read_bytes())
@@ -77,9 +79,9 @@ def test_upload_refuses_public_repo_or_unapproved_source(prepared_release, monke
     digest = release.get_sha256(CANONICAL / "manifest.json")
     repo_id = "neomatrix369/white-circle-halo-hackathon"
 
-    with pytest.raises(ValueError, match="No private staging approval"):
+    with pytest.raises(ValueError, match="Private staging is configured only"):
         release.upload_release(CANONICAL, prepared_release, "team/pilot", manifest_sha256=digest)
-    with pytest.raises(ValueError, match="No private staging approval"):
+    with pytest.raises(ValueError, match="Private staging is configured only"):
         release.upload_release(CANONICAL, prepared_release, repo_id, manifest_sha256="0" * 64)
     api.repo_info.assert_not_called()
     with pytest.raises(ValueError, match="existing private dataset"):

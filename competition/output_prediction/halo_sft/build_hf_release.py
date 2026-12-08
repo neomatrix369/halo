@@ -27,7 +27,10 @@ def get_sha256(path: Path) -> str:
 
 
 def build_card(manifest, parquet_hashes, canonical_sha256):
-    metadata = ["---", "configs:", "- config_name: default", "  data_files:"]
+    metadata = ["---"]
+    if canonical_sha256 == APPROVED_CANONICAL_SHA256:
+        metadata.extend(["license: other", "license_name: halo-license", "license_link: LICENSE"])
+    metadata.extend(["configs:", "- config_name: default", "  data_files:"])
     table = [
         "| Split | Rows | Canonical JSONL SHA-256 | Parquet SHA-256 |",
         "| --- | ---: | --- | --- |",
@@ -44,17 +47,18 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
     assumptions = "\n".join(
         f"- `{item_id}`: {note}" for item_id, note in manifest["label_runtime_assumptions"].items()
     )
-    approval = (
-        f"@neomatrix369 approved staging the eight regression rows in `{PRIVATE_STAGING_REPO}` on "
-        "2026-12-08 for private staging only."
+    regression_license = (
+        "The eight audited `py_bug_trace` regression rows come from an earlier project owned by "
+        "@neomatrix369, who confirmed ownership and licensed them on 2026-12-08. "
+        "All four splits in v0.1 are released under the [Halo License](LICENSE)."
         if canonical_sha256 == APPROVED_CANONICAL_SHA256
-        else "No private staging approval is recorded for this freeze."
+        else "The v0.1 regression license declaration does not cover this freeze."
     )
     return (
         f"{yaml}\n\n# Python output prediction {manifest['version']}\n\n"
         "For the White Circle Halo Competition, track `ft-mistral`, "
         "using `mistralai/Ministral-3-8B-Instruct-2512-BF16`.\n\n"
-        "Private staging only. This pilot checks the Halo SFT data path, not generalization. "
+        "This build is for private staging. The pilot checks the Halo SFT data path, not generalization. "
         "Use train for fitting and dev for selection; keep final_eval frozen and regression separate.\n\n"
         "`id` and `family` are strings. `messages` is a list of role/content objects with system, user, and "
         "assistant turns. The assistant content is `<answer>…</answer>`.\n\n"
@@ -66,9 +70,7 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
         "## Provenance and license\n\n"
         f"The original pilot generator v{manifest['generator_version']} (seed {manifest['generator_seed']}) "
         "supplies train, dev, and final_eval under the repository's Halo License. "
-        "Regression uses audited py_bug_trace rows. "
-        f"{approval} Public redistribution rights remain unverified: no license was found on the "
-        "py_bug_trace source archive.\n\n"
+        f"{regression_license}\n\n"
         f"{sources}\n\n## Label runtime assumptions\n\n{assumptions}\n"
     )
 
@@ -179,7 +181,7 @@ def upload_release(
 ) -> str:
     """Verify and upload to an existing private dataset repo; return its immutable commit SHA."""
     if (repo_id, manifest_sha256) != (PRIVATE_STAGING_REPO, APPROVED_CANONICAL_SHA256):
-        raise ValueError("No private staging approval recorded for this repository and canonical manifest")
+        raise ValueError("Private staging is configured only for the recorded repository and canonical manifest")
     token = os.environ.get("HF_TOKEN")
     if not token:
         raise ValueError("HF_TOKEN is required for private dataset upload")

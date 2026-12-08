@@ -67,9 +67,12 @@ Seven original labels match and three disagree. The audit keeps eight rows:
 Five Level 3 code-repair tasks have prose answers and supply no output targets. The
 `terminal-bench-legacy-tasks-by-difficulty.zip` inventory contains 90 container tasks and supplies no
 output-prediction rows. Treat that inventory as background; the freeze does not require that ZIP.
-No license was found on either archive. The regression rows have `license: null`; do not publish them
-without verifying redistribution rights. The corrected asyncio row's provenance and the manifest
-record its runtime assumption. An eager task factory changes its result to `True`.
+On 2026-12-08, @neomatrix369 confirmed that the eight retained regression rows came from their own
+earlier project and licensed them under the same [Halo License](../../LICENSE) as the generated rows.
+That grant covers all eight regression rows in this release. The frozen audit records retain
+`license: null` as captured during the original audit; it does not describe the release license.
+The corrected asyncio row's provenance and the manifest record its runtime assumption. An eager
+task factory changes its result to `True`.
 
 Run the following from the checkout root on Linux with CPython 3.12.16. Both lanes in the frozen
 release used `python:3.12.16-slim` (GCC 14.2.0); exact interpreter strings are in the manifest. Both
@@ -114,13 +117,15 @@ python -m competition.output_prediction.halo_sft.loader_dry_run "$base/splits/v0
 ```
 
 The builder writes one `data/<split>.parquet` per split, the card, license copies, and a release manifest
-with the Parquet hashes and ordered IDs. On 2026-12-08, @neomatrix369 approved staging all eight regression
-rows only in the private `neomatrix369/white-circle-halo-hackathon` dataset repository. The approval does
-not establish public redistribution rights. `upload_release` requires the approved repository and canonical
-manifest hash and reads `HF_TOKEN` from the environment. It verifies the pinned manifest, Parquet hashes and
-rows, card, and licenses before uploading. Record the returned commit SHA and release manifest SHA-256 in
-the [run ledger](../PROGRESS.md). The private v0.1 upload is pinned at
-`4f17a719e8bc51fb6c12cbae84ec1610e834f594`.
+with the Parquet hashes and ordered IDs. Keep versioned Hub releases in
+[neomatrix369/white-circle-halo-hackathon](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon)
+and pin consumers to exact commits. The repository is private while preparing the submission;
+make the competition release public only at the participant's direction. `upload_release` still checks
+for the configured private repository and frozen manifest and reads `HF_TOKEN` from the environment.
+It verifies the pinned manifest, Parquet hashes and rows, card, and licenses before uploading. Record
+the returned commit SHA and release manifest SHA-256 in the [run ledger](../PROGRESS.md).
+The private v0.1 upload is pinned at `4f17a719e8bc51fb6c12cbae84ec1610e834f594`.
+The license-corrected card is at `446ff1997cdd6ac60ce9b96b32eb86c71586d49e`; its Parquets are byte-identical.
 
 Halo reserves `@` in a Hub path for split selection. Fetch the release manifest and only the train and
 dev Parquets by commit SHA. Verify their hashes and IDs, then save them as a `DatasetDict` with keys

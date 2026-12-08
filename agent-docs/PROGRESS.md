@@ -10,7 +10,8 @@ training run.
 
 - Private Git revision: the ft-mistral commit that adds this entry. Private Hugging Face dataset:
   `neomatrix369/white-circle-halo-hackathon` at immutable revision
-  `4f17a719e8bc51fb6c12cbae84ec1610e834f594`.
+  `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. The license-corrected card is at revision
+  `446ff1997cdd6ac60ce9b96b32eb86c71586d49e`; its rows and Parquets are byte-identical to `4f17a719`.
 - Canonical release: train 12, dev 6, final evaluation 6, regression 8. The
   [dataset card](data/output-prediction-dataset.md) owns the schema, split hashes, archive provenance,
   license status, and excluded-item reasons. Generator and split seeds are both `1729`; generator version is `1`.
@@ -29,7 +30,7 @@ training run.
   repo-relative files; `~/halo-handoff/hf-release-v0.1/` for the private staging layout.
 - Next: confirm train/dev access in Modal, then run a bounded smoke job with the
   [unverified SFT draft](data/output-prediction-dataset.md#halo-sft-and-private-hub-staging).
-  Confirm the scorer and evaluation prompt before the baseline, and verify redistribution rights before public release.
+  Confirm the scorer and evaluation prompt before the baseline.
 
 ## Dataset v0.1 review on 2026-12-08 at 17:41 UTC
 
@@ -41,16 +42,15 @@ training run.
 - The [private staging path](data/output-prediction-dataset.md#halo-sft-and-private-hub-staging) pins
   train and dev hashes and IDs. Release manifest SHA-256:
   `cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047`.
-  The upload function requires redistribution approval; only mocks were exercised.
+  The upload function verifies the configured private destination and freeze.
 - Repository-wide Ruff lint and format passed. The output-prediction and adjacent Halo data suites
   passed 34 tests, and the CPU loader verified 12 train rows and 6 dev rows with no held-out rows.
   The canonical freeze and private release layout rebuilt byte-for-byte.
 - The pipeline/eval lane owns the pending scorer verification, rendered prompt parity, and
   acceptance of the pinned handoff. The baseline waits for all three.
 
-## Private staging approval on 2026-12-08
+## Dataset ownership and license on 2026-12-08
 
-- @neomatrix369 approved staging the eight v0.1 regression rows in the private
-  `neomatrix369/white-circle-halo-hackathon` Hugging Face dataset repository only. Public
-  redistribution rights remain unverified. The dataset card records the approval and names the
-  White Circle Halo Competition. Row data and manifest hashes are unchanged.
+- @neomatrix369 confirmed ownership of the eight v0.1 regression rows from their earlier project and
+  licensed them under the Halo License, the same as the generated rows. The rebuilt local dataset
+  card covers all 32 rows. The previously uploaded Hub revision remains private and unchanged.
