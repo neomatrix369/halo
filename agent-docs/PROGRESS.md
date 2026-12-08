@@ -74,5 +74,7 @@ training run.
   transformers 5.24.1, peft 0.22.0, trl 1.14.2, accelerate 1.11.0, datasets 5.0.1, flash_attn 2.8.3.post1,
   flash_attn_3 3.0.0, liger_kernel 0.8.4, bitsandbytes 0.49.2.
 - Ministral 3 examples in the image: `ministral3-8b-ultrachat-full.yaml` and `ministral3-14b-ultrachat-lora.yaml`.
-  There is no 8B LoRA example, so the ft-mistral LoRA config must be written.
-- Next: a bounded `halo launch sft` smoke run on the v0.1 train split, then check that the checkpoint loads.
+  Neither is an 8B LoRA. The draft `competition/output_prediction/halo_sft/sft_lora_single_h100.yaml`
+  adapts both and has not run on a GPU yet.
+- Next: a bounded `halo launch sft` smoke run of that draft on the v0.1 train split, then check that
+  the checkpoint loads.
