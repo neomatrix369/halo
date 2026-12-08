@@ -54,3 +54,25 @@ training run.
 - @neomatrix369 confirmed ownership of the eight v0.1 regression rows from their earlier project and
   licensed them under the Halo License, the same as the generated rows. The rebuilt local dataset
   card covers all 32 rows. The previously uploaded Hub revision remains private and unchanged.
+
+## Halo runtime on Modal on 2026-12-08 at 23:05 UTC
+
+**Stage:** Halo runtime preparation done. No training run.
+
+- Image: `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, digest
+  `sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5` (same digest as
+  `:hopper`). Release tag `v1.3.0` is the newest Halo tag; the image's `/workspace` is Halo 1.3.0.
+- Competition base: `base_commit` `2e91de0e3aab1387d608845ecc3ec119c7924775` descends from `v1.3.0`.
+  Six commits between them touch `halo/` or `scripts/training/`, and the image runs its own 1.3.0 copy,
+  not this checkout. `halo/competition` has moved on to `d1828363` (fixes #436 to #443).
+- Ran `MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_hopper_smoke.py`
+  (Modal client 1.6.4, workspace neomatrix369, app `ap-MbXIVScj6ov06IrVrwpAIG`). It ran on one
+  NVIDIA H100 80GB HBM3 (driver 620.70.06). The bf16 matmul, `huggingface-secret`, and the `halo-runs`
+  Volume write all passed. `halo launch sft examples/sft/ministral3/ministral3-8b-ultrachat-full.yaml --dry_run`
+  resolved to `/usr/bin/python /workspace/scripts/training/sft.py ...`. The image needs no Docker daemon.
+- Versions in the image: Python 3.12.3, CUDA toolkit 13.2, torch 2.11.0+cu130, cuDNN 91900,
+  transformers 5.24.1, peft 0.22.0, trl 1.14.2, accelerate 1.11.0, datasets 5.0.1, flash_attn 2.8.3.post1,
+  flash_attn_3 3.0.0, liger_kernel 0.8.4, bitsandbytes 0.49.2.
+- Ministral 3 examples in the image: `ministral3-8b-ultrachat-full.yaml` and `ministral3-14b-ultrachat-lora.yaml`.
+  There is no 8B LoRA example, so the ft-mistral LoRA config must be written.
+- Next: a bounded `halo launch sft` smoke run on the v0.1 train split, then check that the checkpoint loads.
