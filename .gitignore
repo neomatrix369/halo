@@ -118,3 +118,5 @@ keys/
 .omc
 internal
 .gate-cache/
+# Added by code-review-graph
+.code-review-graph/
