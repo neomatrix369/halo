@@ -11,11 +11,17 @@ from pathlib import Path
 
 import modal
 
+from competition.output_prediction.evaluation.processes import run_command
+
 PACKAGE = "competition/output_prediction"
 EVALUATION = "competition.output_prediction.evaluation"
+PILOT_RECIPE = "halo_sft/sft_lora_four_update_h100.yaml"
 REMOTE = Path("/root/halo-pilot")
 MOUNT = Path("/mnt/halo")
 IMAGE = "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5"
+# Reserve 30 seconds of the Modal function's 600-second cap for cleanup and Volume commits.
+WORK_BUDGET_SECONDS = 570
+TRACKING_TIMEOUT_SECONDS = 15
 
 app = modal.App("halo-output-pilot")
 image = (
@@ -26,6 +32,7 @@ image = (
             "HF_HOME": str(MOUNT / "hf"),
             "HF_DATASETS_CACHE": str(MOUNT / "hf/datasets"),
             "HALO_DATA_ROOT": str(MOUNT),
+            "PYTHONPATH": str(REMOTE),
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
             "CUDA_DEVICE_MAX_CONNECTIONS": "1",
         }
@@ -37,13 +44,14 @@ if modal.is_local():
         "audit/audit_source.py",
         "evaluation/evaluate.py",
         "evaluation/inference.json",
+        "evaluation/processes.py",
         "evaluation/score.py",
         "evaluation/test_score.py",
         "evaluation/tracking.py",
         "evaluation/train_pilot.py",
         "evaluation/verify_halo_prompt_parity.py",
         "halo_sft/convert.py",
-        "halo_sft/sft_lora_single_h100.yaml",
+        PILOT_RECIPE,
         "splits/freeze_splits.py",
     ):
         path = Path(PACKAGE) / relative
@@ -60,17 +68,19 @@ volume = modal.Volume.from_name("halo-runs", version=2)
     cpu=4,
     memory=32768,
     volumes={str(MOUNT): volume},
-    secrets=[modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"])],
     timeout=600,
     scaledown_window=2,
 )
 def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking: dict[str, str]) -> str:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", run_id):
         raise ValueError("Run ID must be 1–64 lowercase letters, digits or hyphens and start with a letter or digit")
+    deadline = time.monotonic() + WORK_BUDGET_SECONDS
     if shutil.disk_usage(MOUNT).free < 25 * 1024**3:
         raise RuntimeError(f"Less than 25 GiB free at {MOUNT}")
     gpu = subprocess.check_output(
-        ["nvidia-smi", "--query-gpu=name,memory.free,driver_version", "--format=csv,noheader,nounits"], text=True
+        ["nvidia-smi", "--query-gpu=name,memory.free,driver_version", "--format=csv,noheader,nounits"],
+        text=True,
+        timeout=10,
     ).strip()
     if len(gpu.splitlines()) != 1 or int(gpu.split(",")[1].strip()) < 60_000:
         raise RuntimeError(f"Expected one GPU with at least 60,000 MiB free; got {gpu}")
@@ -84,9 +94,15 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
             for command in (
                 [sys.executable, "-m", f"{EVALUATION}.score"],
                 [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"],
-                [sys.executable, "-m", f"{EVALUATION}.verify_halo_prompt_parity"],
+                [
+                    sys.executable,
+                    "-m",
+                    f"{EVALUATION}.verify_halo_prompt_parity",
+                    "--recipe",
+                    str(REMOTE / PACKAGE / PILOT_RECIPE),
+                ],
             ):
-                subprocess.run(command, cwd=REMOTE, check=True, stdout=checks, stderr=subprocess.STDOUT, timeout=120)
+                run_command(command, deadline, 120, cwd=REMOTE, stdout=checks, stderr=subprocess.STDOUT)
         parity_seconds = time.monotonic() - start
         sys.stdout.write(f"Scorer and Halo prompt parity passed in {parity_seconds:.2f} seconds on {gpu}\n")
         sys.stdout.flush()
@@ -99,17 +115,15 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
             "--split",
             "regression",
         ]
-        if tracking["WANDB_MODE"] != "disabled":
-            evaluation.append("--wandb")
         if train:
-            adapter_path = str(train_candidate(destination, run_env))
+            adapter_path = str(train_candidate(destination, run_env, deadline))
         evaluation_started = time.monotonic()
-        scores = {}
+        scores, elapsed = {}, {}
         if final or not adapter_path:
-            scores["base"] = evaluate(evaluation, destination, "baseline", run_env)
+            scores["base"], elapsed["baseline"] = evaluate(evaluation, destination, "baseline", run_env, deadline)
         if adapter_path:
-            scores["adapter"] = evaluate(
-                [*evaluation, "--adapter-path", adapter_path], destination, "adapter", run_env
+            scores["adapter"], elapsed["adapter"] = evaluate(
+                [*evaluation, "--adapter-path", adapter_path], destination, "adapter", run_env, deadline
             )
         timing = {
             "checks_seconds": parity_seconds,
@@ -122,27 +136,60 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
         sys.stdout.write(json.dumps({"mean_accuracy": scores, **timing}) + "\n")
     finally:
         volume.commit()
+    if tracking["WANDB_MODE"] != "disabled":
+        track_evaluations(destination, elapsed, run_env, deadline)
     return str(destination)
 
 
-def evaluate(command: list[str], destination: Path, kind: str, env: dict[str, str]) -> dict[str, float]:
+def evaluate(
+    command: list[str], destination: Path, kind: str, env: dict[str, str], deadline: float
+) -> tuple[dict[str, float], float]:
+    started = time.monotonic()
     command = [*command, "--predictions-dir", str(destination / f"{kind}-predictions")]
     pending = destination / f"{kind}.partial.json"
     with (
         pending.open("w", encoding="utf-8") as output,
         (destination / f"{kind}.log").open("w", encoding="utf-8") as log,
     ):
-        subprocess.run(command, cwd=REMOTE, check=True, stdout=output, stderr=log, timeout=230, env=env)
-    report = json.loads(pending.read_text(encoding="utf-8"))
+        run_command(command, deadline, 230, cwd=REMOTE, stdout=output, stderr=log, env=env)
+    accuracy = json.loads(pending.read_text(encoding="utf-8"))["mean_accuracy"]
     pending.rename(destination / f"{kind}.json")
-    return report["mean_accuracy"]
+    return accuracy, time.monotonic() - started
 
 
-def train_candidate(destination: Path, env: dict[str, str]) -> Path:
-    recipe = REMOTE / PACKAGE / "halo_sft" / "sft_lora_single_h100.yaml"
+def track_evaluations(destination: Path, elapsed: dict[str, float], env: dict[str, str], deadline: float) -> None:
+    for kind, seconds in elapsed.items():
+        report = destination / f"{kind}.json"
+        command = [sys.executable, "-m", f"{EVALUATION}.tracking", str(report), str(seconds)]
+        try:
+            with (destination / f"{kind}-tracking.log").open("w", encoding="utf-8") as log:
+                try:
+                    run_command(
+                        command,
+                        deadline,
+                        TRACKING_TIMEOUT_SECONDS,
+                        cwd=REMOTE,
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                        env=env,
+                    )
+                except (OSError, subprocess.SubprocessError) as exc:
+                    message = f"W&B tracking for {kind} failed ({type(exc).__name__}). Scores are saved.\n"
+                    sys.stderr.write(message)
+                    log.write(message)
+        except OSError as exc:
+            sys.stderr.write(f"Could not write W&B log for {kind} ({type(exc).__name__}). Scores are saved.\n")
+    try:
+        volume.commit()
+    except Exception as exc:
+        sys.stderr.write(f"Could not commit W&B tracking files ({type(exc).__name__}). Scores are saved.\n")
+
+
+def train_candidate(destination: Path, env: dict[str, str], deadline: float) -> Path:
+    recipe = REMOTE / PACKAGE / PILOT_RECIPE
     command = [sys.executable, "-m", f"{EVALUATION}.train_pilot", str(recipe), str(destination)]
     with (destination / "training.log").open("w", encoding="utf-8") as log:
-        subprocess.run(command, cwd=REMOTE, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=270, env=env)
+        run_command(command, deadline, 270, cwd=REMOTE, stdout=log, stderr=subprocess.STDOUT, env=env)
     checkpoint = destination / "training" / "checkpoint-4"
     for name in ("adapter_config.json", "adapter_model.safetensors", "trainer_state.json"):
         if (checkpoint / name).stat().st_size == 0:
@@ -177,4 +224,7 @@ def main(
         tracking["WANDB_PROJECT"] = wandb_project
     if wandb_entity:
         tracking["WANDB_ENTITY"] = wandb_entity
-    sys.stdout.write(run_pilot.remote(run_id, train, adapter_path, final, tracking) + "\n")
+    pilot = run_pilot
+    if wandb_mode == "online":
+        pilot = pilot.with_options(secrets=[modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"])])
+    sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking) + "\n")

@@ -1,0 +1,46 @@
+# Selected four-update Ministral 3 8B LoRA pilot on one H100.
+# The pilot launcher stages the frozen train/dev pair and resolves the dataset and output paths.
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+use_liger_kernel: false
+
+# --- Dataset ---
+dataset: /mnt/halo/data/output-prediction-v0.1-4f17a719e8bc51fb6c12cbae84ec1610e834f594
+conversation_field: messages
+dataloader_num_workers: 0
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 3
+per_device_eval_batch_size: 8
+num_train_epochs: 2.0
+gradient_accumulation_steps: 2
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 0
+max_steps: 4
+seed: 42
+max_length: 2048
+packing: false
+assistant_message_template: "[/INST]"
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/sft-ministral3-8b-op-four-update-lora
+eval_strategy: "no"
+eval_steps: 25
+save_strategy: steps
+save_steps: 4
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none

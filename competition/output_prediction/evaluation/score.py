@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from ..halo_sft.convert import TARGET_INSTRUCTIONS, read_jsonl, write_jsonl
+from ..halo_sft.convert import TARGET_INSTRUCTIONS, read_jsonl, validate_answer, write_jsonl
 from ..splits.freeze_splits import get_sha256, verify_isolation
 
 ROOT = Path(__file__).resolve().parent
@@ -49,10 +49,7 @@ def load_splits():
         for row in rows:
             if row["status"] != "kept" or row["target_mode"] not in TARGET_INSTRUCTIONS:
                 raise ValueError(f"{name}: invalid row {row['id']}")
-            if not isinstance(row["answer"], str) or any(tag in row["answer"] for tag in ("<answer>", "</answer>")):
-                raise ValueError(f"{row['id']}: answer cannot be represented by the scorer")
-            if row["target_mode"] == "first_line" and "\n" in row["answer"]:
-                raise ValueError(f"{row['id']}: first-line reference is multiline")
+            validate_answer(row)
         splits[name] = rows
     return splits
 

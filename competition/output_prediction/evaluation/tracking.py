@@ -1,5 +1,7 @@
 """Configure W&B for the Halo trainer and log aggregate evaluation scores."""
 
+import argparse
+import json
 import os
 from pathlib import Path
 
@@ -34,7 +36,7 @@ def training_tracking(
     }, env
 
 
-def log_evaluation(report: dict, selection: dict, seconds: float) -> None:
+def log_evaluation(report: dict, settings: dict, seconds: float) -> None:
     mode = os.getenv("WANDB_MODE", "online")
     if mode == "disabled":
         return
@@ -45,6 +47,10 @@ def log_evaluation(report: dict, selection: dict, seconds: float) -> None:
 
     group = os.getenv("WANDB_RUN_GROUP")
     variant = "adapter" if report["adapter"] else "baseline"
+    selection = {
+        **{key: report[key] for key in ("base_model", "base_revision", "adapter_revision", "adapter_sha256", "gpu")},
+        **{key: settings[key] for key in ("dataset_version", "dataset_manifest_sha256", "seeds")},
+    }
     with wandb.init(
         project=os.getenv("WANDB_PROJECT") or PROJECT,
         group=group,
@@ -66,3 +72,16 @@ def log_evaluation(report: dict, selection: dict, seconds: float) -> None:
                     for verdict, count in counts["verdict_counts"].items():
                         metrics[f"{prefix}/{verdict}"] = count
         run.log(metrics)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("seconds", type=float)
+    args = parser.parse_args()
+    settings = json.loads(Path(__file__).with_name("inference.json").read_text(encoding="utf-8"))
+    log_evaluation(json.loads(args.report.read_text(encoding="utf-8")), settings, args.seconds)
+
+
+if __name__ == "__main__":
+    main()

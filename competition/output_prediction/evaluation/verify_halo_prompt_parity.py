@@ -1,7 +1,9 @@
 """Verify evaluation tokens against Halo's flat SFT row processor without loading weights."""
 
+import argparse
 import json
 import sys
+from pathlib import Path
 
 import yaml
 from transformers import AutoConfig, GenerationConfig, HfArgumentParser
@@ -17,8 +19,11 @@ from .score import ROOT, load_splits
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    default_recipe = ROOT.parent / "halo_sft" / "sft_lora_four_update_h100.yaml"
+    parser.add_argument("--recipe", type=Path, default=default_recipe)
+    recipe_path = parser.parse_args().recipe
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
-    recipe_path = ROOT.parent / "halo_sft" / "sft_lora_single_h100.yaml"
     recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
     (args,) = HfArgumentParser(SFTScriptArguments).parse_dict(recipe, allow_extra_keys=True)
     model = recipe["model_name_or_path"]

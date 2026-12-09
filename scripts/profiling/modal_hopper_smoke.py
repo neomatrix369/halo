@@ -37,7 +37,7 @@ volume = modal.Volume.from_name("halo-runs", version=2)
     image=image,
     gpu="H100",
     volumes={"/mnt/halo": volume},
-    secrets=[modal.Secret.from_name("huggingface-secret")],
+    secrets=[modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"])],
     timeout=600,
 )
 def smoke() -> dict[str, object]:
@@ -51,6 +51,9 @@ def smoke() -> dict[str, object]:
     import torch  # noqa: PLC0415
 
     import halo  # noqa: PLC0415
+
+    if not os.getenv("HF_TOKEN"):
+        raise RuntimeError("HF_TOKEN is missing from huggingface-secret")
 
     for subdir in ("hf", "tmp", "checkpoints"):
         (Path("/mnt/halo") / subdir).mkdir(parents=True, exist_ok=True)
@@ -107,7 +110,7 @@ def smoke() -> dict[str, object]:
         "packages": packages,
         "halo_launch_dry_run": launch,
         "matmul_s": matmul_s,
-        "hf_token_present": bool(os.getenv("HF_TOKEN")),
+        "hf_token_present": True,
         "volume_write": "ok",
     }
 

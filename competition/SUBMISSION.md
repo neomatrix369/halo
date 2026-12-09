@@ -23,7 +23,7 @@ The base and adapter each scored 0/6 on the held-out asyncio examples at every e
 
 ## How to reproduce
 
-The private workflow stages the frozen data, trains the adapter on one H100, and compares it with the base model using the saved checkpoint. [Private Modal commands](output_prediction/evaluation/README.md#private-modal-pilot)
+The private workflow stages the frozen data, trains the adapter on one H100 with the selected pilot recipe, and compares it with the base model using the saved checkpoint. [Training recipe](output_prediction/halo_sft/sft_lora_four_update_h100.yaml) · [Private Modal commands](output_prediction/evaluation/README.md#private-modal-pilot)
 
 ## What it builds on
 

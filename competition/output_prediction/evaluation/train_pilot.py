@@ -33,15 +33,6 @@ def main():
     config.update(
         dataset=str(staged),
         output_dir=str(args.destination / "training"),
-        per_device_train_batch_size=3,
-        gradient_accumulation_steps=2,
-        num_train_epochs=2.0,
-        warmup_steps=0,
-        max_steps=4,
-        eval_strategy="no",
-        save_steps=4,
-        save_total_limit=1,
-        dataloader_num_workers=0,
     )
     tracking, env = training_tracking(args.destination)
     config.update(tracking)

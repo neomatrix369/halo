@@ -107,11 +107,16 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "competition/output_prediction/halo_sft/sft_lora_single_h100.yaml"
-  command: "python -m competition.output_prediction.evaluation.train_pilot competition/output_prediction/halo_sft/sft_lora_single_h100.yaml /tmp/halo-ft-mistral"
+  recipe: "competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml"
+  # From the submission checkout in the Halo Hopper image, with a fresh scratch directory.
+  command: >-
+    pilot_run_dir=$(mktemp -d /tmp/halo-ft-mistral.XXXXXX) &&
+    WANDB_MODE=disabled python -m competition.output_prediction.evaluation.train_pilot
+    competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml "$pilot_run_dir"
   dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon"  # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/output_prediction/"  # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
+  # Draft baseline command. The adapter comparison uses the saved checkpoint as described in SUBMISSION.md.
   eval_command: "python -m competition.output_prediction.evaluation.evaluate --split final_eval --split regression"
   eval_data: "competition/output_prediction/splits/v0.1/"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)

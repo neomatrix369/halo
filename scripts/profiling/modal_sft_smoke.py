@@ -52,13 +52,15 @@ image = (
 if modal.is_local():
     root = Path(__file__).resolve().parents[2]
     source_dir = root / PILOT
-    tracking_path = Path("competition/output_prediction/evaluation/tracking.py")
+    evaluation = Path("competition/output_prediction/evaluation")
     image = (
         image.add_local_file(source_dir / "sft_lora_single_h100.yaml", str(INPUTS / "sft_lora_single_h100.yaml"))
         .add_local_file(source_dir / "build_hf_release.py", str(INPUTS / PILOT / "build_hf_release.py"))
         .add_local_file(source_dir / "convert.py", str(INPUTS / PILOT / "convert.py"))
-        .add_local_file(root / tracking_path, str(INPUTS / tracking_path))
     )
+    for name in ("processes.py", "tracking.py"):
+        path = evaluation / name
+        image = image.add_local_file(root / path, str(INPUTS / path))
 volume = modal.Volume.from_name("halo-runs", version=2)
 resources = {
     "image": image,
@@ -128,20 +130,15 @@ def stage_data(recipe: str, destination: Path) -> None:
         )
 
 
-@app.function(
-    **resources,
-    secrets=[
-        modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"]),
-        modal.Secret.from_name("huggingface-secret"),
-    ],
-    timeout=600,
-)
+@app.function(**resources, timeout=600)
 def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[str, str]) -> str:
     report("train_enter")
     import yaml  # noqa: PLC0415
 
+    from competition.output_prediction.evaluation.processes import run_command  # noqa: PLC0415
     from competition.output_prediction.evaluation.tracking import training_tracking  # noqa: PLC0415
 
+    deadline = time.monotonic() + 570  # Reserve 30 seconds for the monitor and Volume commit.
     verify_gpu()
     run = MOUNT / "checkpoints" / run_id
     run.mkdir(exist_ok=False)
@@ -185,7 +182,7 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
         query = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "--loop-ms=200"]
         with TemporaryFile(mode="w+t") as samples, subprocess.Popen(query, stdout=samples) as monitor:
             try:
-                subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510, env=env)
+                run_command(command, deadline, 510, cwd=WORKSPACE, env=env)
             finally:
                 monitor.terminate()
                 monitor.wait(timeout=5)
@@ -195,7 +192,7 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
             raise RuntimeError("GPU monitor returned no memory samples")
         report("gpu_memory_sampled", peak_used_mib=max(readings), samples=len(readings), interval_ms=200)
     else:
-        subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510, env=env)
+        run_command(command, deadline, 510, cwd=WORKSPACE, env=env)
     report("launch_complete", seconds=time.monotonic() - start)
     checkpoints = sorted(output.glob("checkpoint-*"), key=lambda path: int(path.name.removeprefix("checkpoint-")))
     if not checkpoints:
@@ -285,7 +282,13 @@ def main(
         tracking["WANDB_PROJECT"] = wandb_project
     if wandb_entity:
         tracking["WANDB_ENTITY"] = wandb_entity
-    checkpoint = train.remote(recipe, run_id, keep_draft_settings, tracking)
+    secrets = []
+    if wandb_mode == "online":
+        secrets.append(modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"]))
+    if recipe == "ministral3":
+        secrets.append(modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"]))
+    training = train.with_options(secrets=secrets) if secrets else train
+    checkpoint = training.remote(recipe, run_id, keep_draft_settings, tracking)
     report("reload_submit", checkpoint=checkpoint)
     generate.remote(recipe, checkpoint)
     report("smoke_passed", run_id=run_id, seconds=time.monotonic() - start)

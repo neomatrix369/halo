@@ -9,15 +9,15 @@ import sys
 import time
 from pathlib import Path
 
-from huggingface_hub import hf_hub_download
-from transformers import AutoTokenizer
-
 from ..halo_sft.convert import to_sft_row
 from .score import ROOT, SPLITS, load_splits, score
 from .tracking import log_evaluation
 
 
 def load_tokenizer(settings):
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415 — needed only for tokenizer loading
+    from transformers import AutoTokenizer  # noqa: PLC0415
+
     model = settings["model"]
     revision = settings["tokenizer"]["revision"]
     for name, metadata in settings["tokenizer"]["files"].items():
@@ -85,6 +85,19 @@ def generate(model, tokenizer, rows, tokens, generation_config):
     return predictions
 
 
+def load_adapter(model, adapter, adapter_revision, settings):
+    from peft import PeftConfig, PeftModel  # noqa: PLC0415 — needed only when evaluating an adapter
+
+    config = PeftConfig.from_pretrained(adapter, revision=adapter_revision)
+    if config.base_model_name_or_path != settings["model"]:
+        raise ValueError(f"Adapter base model {config.base_model_name_or_path!r} does not match {settings['model']!r}")
+    if config.revision != settings["model_revision"]:
+        raise ValueError(f"Adapter base revision {config.revision!r} does not match {settings['model_revision']!r}")
+    return PeftModel.from_pretrained(
+        model, adapter, revision=adapter_revision, config=config, is_trainable=False, strict_adapter_check="error"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=SPLITS, action="append")
@@ -146,9 +159,7 @@ def main():
         trust_remote_code=False,
     )
     if adapter:
-        from peft import PeftModel  # noqa: PLC0415 — needed only when evaluating an adapter
-
-        model = PeftModel.from_pretrained(model, adapter, revision=args.adapter_revision, is_trainable=False)
+        model = load_adapter(model, adapter, args.adapter_revision, settings)
     model.eval()
     config = GenerationConfig(
         **{
@@ -193,17 +204,7 @@ def main():
     }
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
     if args.wandb:
-        selection = {
-            "base_model": report["base_model"],
-            "base_revision": report["base_revision"],
-            "adapter_revision": report["adapter_revision"],
-            "adapter_sha256": report["adapter_sha256"],
-            "dataset_version": settings["dataset_version"],
-            "dataset_manifest_sha256": settings["dataset_manifest_sha256"],
-            "seeds": settings["seeds"],
-            "gpu": report["gpu"],
-        }
-        log_evaluation(report, selection, time.monotonic() - started)
+        log_evaluation(report, settings, time.monotonic() - started)
 
 
 if __name__ == "__main__":
