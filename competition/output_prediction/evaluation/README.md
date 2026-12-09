@@ -51,14 +51,15 @@ python -m competition.output_prediction.evaluation.evaluate --adapter "$ADAPTER_
 
 ## Private Modal pilot
 
-Run from the checkout root with Modal authenticated to the workspace that holds the `halo-runs` Volume. Use a
-unique run ID for each invocation. Run the baseline before training. Training stages the manifest-verified
-`train` and `dev` rows from the checkout as Halo's train/test pair, applies LoRA to the four-update pilot on
-one H100, and scores the local checkpoint with the same development and regression evaluator.
+Run from the checkout root with Modal authenticated to the `main` environment that holds the `halo-runs`
+Volume and the `halo-env` Secret with `WANDB_API_KEY`. Use a unique run ID for each invocation. Run the
+baseline before training. Training stages the manifest-verified `train` and `dev` rows from the checkout
+as Halo's train/test pair, applies LoRA to the four-update pilot on one H100, and scores the local
+checkpoint with the same development and regression evaluator.
 
 ```bash
-modal run competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
-modal run competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-train --train
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-train --train
 ```
 
 The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
@@ -74,3 +75,21 @@ Download a file from the Volume and rescore it against the frozen references wit
 ```bash
 python -m competition.output_prediction.evaluation.score --split dev --predictions dev-seed-17.jsonl
 ```
+
+### Weights & Biases
+
+Both the Modal pilot and [SFT smoke launcher](../../../scripts/profiling/modal_sft_smoke.py) track
+online by default. Set `WANDB_PROJECT` in the `halo-env` Modal Secret to choose a project for both
+launchers. `--wandb-project` overrides it for one invocation. The fallback is `halo-output-prediction`.
+Set `WANDB_ENTITY` in the same Secret or pass `--wandb-entity` to select the W&B account or team.
+
+Filter by the Modal run ID in the W&B **Group** column to see related training and evaluation runs.
+Halo's trainer logs loss, learning rate and other Trainer metrics. Evaluation logs per-seed scores,
+verdict counts, mean exact-match accuracy by split, and elapsed time. Prompts, completions, and
+checkpoints stay on the Volume. Use `--wandb-mode offline` to retain W&B records in the run directory
+without syncing, or `--wandb-mode disabled` to skip tracking.
+
+Standalone `evaluate` uses W&B only when given `--wandb`. It accepts the usual W&B environment
+variables, including `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, and `WANDB_MODE`. The
+standalone SFT YAML keeps `report_to: none` for credential-free judging. The private launchers
+configure tracking when they resolve the recipe.
