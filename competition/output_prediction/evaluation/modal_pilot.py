@@ -75,7 +75,9 @@ if modal.is_local():
 volume = modal.Volume.from_name(VOLUME, environment_name=ENVIRONMENT, version=2)
 
 
-def reject_invalid_run_mode(train: bool, adapter_path: str, final: bool) -> None:
+def reject_invalid_run_mode(train: bool, adapter_path: str, final: bool, training_manifest_sha256: str = "") -> None:
+    if training_manifest_sha256 and (not train or not re.fullmatch(r"[0-9a-f]{64}", training_manifest_sha256)):
+        raise ValueError("--training-manifest-sha256 requires --train and a lowercase SHA-256 digest")
     if train and (adapter_path or final):
         raise ValueError("Training scores development and regression for its new checkpoint")
     if final and not adapter_path:
@@ -95,8 +97,15 @@ def reject_invalid_run_mode(train: bool, adapter_path: str, final: bool) -> None
     timeout=600,
     scaledown_window=2,
 )
-def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking: dict[str, str]) -> str:
-    reject_invalid_run_mode(train, adapter_path, final)
+def run_pilot(
+    run_id: str,
+    train: bool,
+    adapter_path: str,
+    final: bool,
+    tracking: dict[str, str],
+    training_manifest_sha256: str = "",
+) -> str:
+    reject_invalid_run_mode(train, adapter_path, final, training_manifest_sha256)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", run_id):
         raise ValueError("Run ID must be 1–64 lowercase letters, digits or hyphens and start with a letter or digit")
     deadline = time.monotonic() + WORK_BUDGET_SECONDS
@@ -153,7 +162,7 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
             "regression",
         ]
         if train:
-            adapter_path = str(train_candidate(destination, run_env, deadline))
+            adapter_path = str(train_candidate(destination, run_env, deadline, training_manifest_sha256))
         evaluation_started = time.monotonic()
         scores, elapsed = {}, {}
         with TemporaryDirectory(prefix="halo-hub-") as hub_cache:
@@ -226,9 +235,13 @@ def track_evaluations(destination: Path, elapsed: dict[str, float], env: dict[st
         sys.stderr.write(f"Could not commit W&B tracking files ({type(exc).__name__}). Scores are saved.\n")
 
 
-def train_candidate(destination: Path, env: dict[str, str], deadline: float) -> Path:
+def train_candidate(
+    destination: Path, env: dict[str, str], deadline: float, training_manifest_sha256: str = ""
+) -> Path:
     recipe = REMOTE / PACKAGE / PILOT_RECIPE
     command = [sys.executable, "-m", f"{EVALUATION}.train_pilot", str(recipe), str(destination)]
+    if training_manifest_sha256:
+        command.extend(["--training-manifest-sha256", training_manifest_sha256])
     with (destination / "training.log").open("w", encoding="utf-8") as log:
         run_command(command, deadline, 270, cwd=REMOTE, stdout=log, stderr=subprocess.STDOUT, env=env)
     checkpoint = destination / "training" / "checkpoint-4"
@@ -251,8 +264,9 @@ def main(
     wandb_mode: str = "online",
     wandb_project: str = "",
     wandb_entity: str = "",
+    training_manifest_sha256: str = "",
 ):
-    reject_invalid_run_mode(train, adapter_path, final)
+    reject_invalid_run_mode(train, adapter_path, final, training_manifest_sha256)
     if wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("--wandb-mode must be online, offline, or disabled")
     tracking = {"WANDB_MODE": wandb_mode}
@@ -271,4 +285,4 @@ def main(
     else:
         secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
     pilot = run_pilot.with_options(secrets=secrets)
-    sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking) + "\n")
+    sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking, training_manifest_sha256) + "\n")
