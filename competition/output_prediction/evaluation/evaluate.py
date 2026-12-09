@@ -1,0 +1,183 @@
+"""Generate and score the same frozen Python-output prompts for the base model or a LoRA adapter."""
+
+import argparse
+import hashlib
+import importlib.metadata
+import json
+import re
+import sys
+from pathlib import Path
+
+from huggingface_hub import hf_hub_download
+from transformers import AutoTokenizer
+
+from ..halo_sft.convert import to_sft_row
+from .score import ROOT, SPLITS, load_splits, score
+
+
+def load_tokenizer(settings):
+    model = settings["model"]
+    revision = settings["tokenizer"]["revision"]
+    for name, metadata in settings["tokenizer"]["files"].items():
+        path = hf_hub_download(model, name, revision=revision)
+        with open(path, "rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != metadata["sha256"]:
+                raise ValueError(f"{name}: SHA-256 mismatch")
+    return AutoTokenizer.from_pretrained(model, revision=revision, trust_remote_code=False)
+
+
+def preflight(tokenizer, splits, settings):
+    if (tokenizer.eos_token_id, tokenizer.pad_token_id) != (settings["eos_token_id"], settings["pad_token_id"]):
+        raise ValueError("Tokenizer EOS or padding ID differs from the inference settings")
+
+    tokens = {}
+    max_prompt = max_answer = 0
+    for rows in splits.values():
+        for row in rows:
+            messages = to_sft_row(row)["messages"]
+            ids = tokenizer.apply_chat_template(
+                messages[:-1], tokenize=True, add_generation_prompt=True, return_dict=True
+            )["input_ids"]
+            if ids[0] != tokenizer.bos_token_id or ids[-1] != tokenizer.convert_tokens_to_ids("[/INST]"):
+                raise ValueError(f"{row['id']}: missing Ministral input boundaries")
+            sft_ids = tokenizer.apply_chat_template(messages, tokenize=True, return_dict=True)["input_ids"]
+            if sft_ids[: len(ids)] != ids or sft_ids[-1] != settings["eos_token_id"]:
+                raise ValueError(f"{row['id']}: evaluation prompt or EOS differs from SFT formatting")
+            answer_ids = sft_ids[len(ids) :]
+            answer = tokenizer.decode(answer_ids[:-1], skip_special_tokens=False, clean_up_tokenization_spaces=False)
+            if answer != messages[-1]["content"]:
+                raise ValueError(f"{row['id']}: tokenizer changes the reference answer")
+            if len(ids) + settings["max_new_tokens"] > settings["context_limit"]:
+                raise ValueError(f"{row['id']}: insufficient context for generation")
+            if len(answer_ids) > settings["max_new_tokens"]:
+                raise ValueError(f"{row['id']}: answer plus EOS exceeds token budget")
+            tokens[row["id"]] = ids
+            max_prompt = max(max_prompt, len(ids))
+            max_answer = max(max_answer, len(answer_ids))
+    return tokens, {"max_prompt_tokens": max_prompt, "max_answer_tokens_including_eos": max_answer}
+
+
+def generate(model, tokenizer, rows, tokens, generation_config):
+    import torch  # noqa: PLC0415 — optional for tokenizer-only preflight
+
+    predictions = []
+    eos = generation_config.eos_token_id
+    with torch.inference_mode():
+        for row in rows:
+            row_id = row["id"]
+            prompt = torch.tensor([tokens[row_id]], device=model.device)
+            output = model.generate(
+                input_ids=prompt,
+                attention_mask=torch.ones_like(prompt),
+                generation_config=generation_config,
+            )[0, prompt.shape[1] :].tolist()
+            stopped = bool(output) and output[-1] == eos
+            completion = tokenizer.decode(
+                output[:-1] if stopped else output,
+                skip_special_tokens=False,
+                clean_up_tokenization_spaces=False,
+            )
+            predictions.append(
+                {"id": row_id, "completion": completion, "finish_reason": "stop" if stopped else "length"}
+            )
+    return predictions
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--split", choices=SPLITS, action="append")
+    parser.add_argument("--tokenizer-only", action="store_true", help="Check budgets without loading model weights")
+    parser.add_argument("--adapter", help="Hugging Face repo containing a PEFT adapter")
+    parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
+    parser.add_argument("--adapter-path", type=Path, help="Local PEFT checkpoint directory")
+    args = parser.parse_args()
+    if bool(args.adapter) != bool(args.adapter_revision) or (
+        args.adapter_revision and not re.fullmatch(r"[a-f0-9]{40}", args.adapter_revision)
+    ):
+        parser.error("Pass both --adapter and --adapter-revision with a 40-character Hub commit")
+    if args.adapter and args.adapter_path:
+        parser.error("Choose a Hub adapter or a local adapter")
+    adapter = args.adapter
+    adapter_hashes = None
+    if args.adapter_path:
+        adapter = str(args.adapter_path.resolve())
+        adapter_hashes = {}
+        for name in ("adapter_config.json", "adapter_model.safetensors"):
+            with (args.adapter_path / name).open("rb") as source:
+                adapter_hashes[name] = hashlib.file_digest(source, "sha256").hexdigest()
+
+    settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
+    all_splits = load_splits()
+    selected = args.split or (SPLITS if args.tokenizer_only else ("final_eval", "regression"))
+    splits = {name: all_splits[name] for name in selected}
+    tokenizer = load_tokenizer(settings)
+    tokens, budget = preflight(tokenizer, splits, settings)
+    if args.tokenizer_only:
+        sys.stdout.write(json.dumps(budget, indent=2) + "\n")
+        return
+
+    packages = ["torch", "transformers", "tokenizers"] + (["peft"] if adapter else [])
+    versions = {name: importlib.metadata.version(name) for name in packages}
+    for name, installed in versions.items():
+        if installed != settings[name]:
+            raise ValueError(f"{name} {installed} does not match the frozen runtime version {settings[name]}")
+
+    import torch  # noqa: PLC0415 — optional for tokenizer-only preflight
+    from transformers import AutoModelForImageTextToText, GenerationConfig, set_seed  # noqa: PLC0415 — requires torch
+
+    model = AutoModelForImageTextToText.from_pretrained(
+        settings["model"],
+        revision=settings["model_revision"],
+        dtype=settings["dtype"],
+        attn_implementation=settings["attention_implementation"],
+        device_map={"": "cuda:0"},
+        trust_remote_code=False,
+    )
+    if adapter:
+        from peft import PeftModel  # noqa: PLC0415 — needed only when evaluating an adapter
+
+        model = PeftModel.from_pretrained(model, adapter, revision=args.adapter_revision, is_trainable=False)
+    model.eval()
+    config = GenerationConfig(
+        **{
+            key: settings[key]
+            for key in (
+                "do_sample",
+                "num_beams",
+                "num_return_sequences",
+                "eos_token_id",
+                "pad_token_id",
+                "max_new_tokens",
+            )
+        },
+        use_cache=True,
+    )
+    runs = []
+    for seed in settings["seeds"]:
+        set_seed(seed)
+        reports = {}
+        for name, rows in splits.items():
+            predictions = generate(model, tokenizer, rows, tokens, config)
+            reports[name] = score(rows, predictions)
+        runs.append({"seed": seed, "splits": reports})
+
+    report = {
+        "base_model": settings["model"],
+        "base_revision": settings["model_revision"],
+        "adapter": adapter,
+        "adapter_revision": args.adapter_revision,
+        "adapter_sha256": adapter_hashes,
+        "gpu": torch.cuda.get_device_name(0),
+        "cuda": torch.version.cuda,
+        "versions": versions,
+        "token_budget": budget,
+        "runs": runs,
+        "mean_accuracy": {
+            name: sum(run["splits"][name]["groups"]["all"]["accuracy"] for run in runs) / len(runs) for name in splits
+        },
+    }
+    sys.stdout.write(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

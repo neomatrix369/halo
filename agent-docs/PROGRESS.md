@@ -120,3 +120,82 @@ training run.
 - With 12 train rows, the 10-step warmup covers the whole 2-step run and periodic eval/save never trigger. For a quality pilot, consider `warmup_steps: 0`. Revisit for a larger dataset.
 - Peak memory was measured on the short pilot rows, not a worst-case 2,048-token batch.
 - Next: baseline evaluation of the base model on the dev split.
+
+## Python-output evaluation contract on 2026-12-09
+
+**Stage** — v0.1 scorer contract frozen. Split audit, manual scorer cases, and CPU tokenizer preflight passed. Scored GPU runs are pending.
+
+- Reused the v0.1 freeze with 12 training, 6 development, 6 final evaluation, and 8 regression rows. The manifest and four split hashes matched. Across 372 cross-split pairs, there were no ID, family, normalized-AST, or flagged token-similarity matches. The final split covers two asyncio families. [Counts, hashes, and scope](data/output-prediction-dataset.md#frozen-splits)
+- The scorer compares one `<answer>` payload exactly with the stored reference. Full stdout omits one terminal LF. Only explicit first-line prompts use the first-line target. All 12 hand-labeled cases and the missing-prediction check passed. Malformed or truncated generations count against accuracy.
+- Base and LoRA evaluation share the pinned Ministral weights, tokenizer and template, BF16 SDPA, batch size 1, a 2,048-token context, 256 new tokens, and greedy decoding with seeds `17`, `29`, and `43`. CPU preflight verified the SFT template prefix and exact wrapped-reference decode on all 32 rows using Transformers 5.20.2 and tokenizers 0.23.1. Across the 20 evaluation rows, the longest prompt was 181 tokens and the longest reference with EOS was 27. [Scorer contract and commands](../competition/output_prediction/evaluation/README.md) · [Inference pins](../competition/output_prediction/evaluation/inference.json)
+- The public-rules review found a shared base/trained evaluator with three seeds and disjoint training data. Judges check fresh items and regressions. Exact-match stdout is the task metric. [Post-training rules](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/AGENTS.md#post-training-tracks) · [Submission evaluation fields](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/competition/submission.yaml#L101-L115)
+- Parallel reviews covered [public rules](https://app.devin.ai/sessions/9e7d8b581b0e4348b1dc40e852841bcd), [exact stdout scoring](https://app.devin.ai/sessions/1ef965a7c0cc4c99bc20381d73d2a04e), [split design and leakage](https://app.devin.ai/sessions/144c13aafeef41e0bce976d967047300), and [Ministral inference](https://app.devin.ai/sessions/dc01a103b5134cdfbd3006d086229bab).
+- Next, verify rendered prompt parity with the Halo SFT loader in the pinned Hopper runtime (Transformers 5.24.1) and score the base model on development and regression. Reserve final evaluation for the base and selected adapter comparison.
+
+## Base-model baseline on 2026-12-09 at 00:41 UTC
+
+**Stage** — measured on `ft-mistral` (starting revision `f5cc7e15`) after the v0.1 split freeze and before the four-update candidate quality pilot was launched. The two-step SFT smoke runs above preceded this baseline. This run loaded the unadapted base weights. Final evaluation remains reserved for the selected-adapter comparison.
+
+```bash
+modal run --detach competition/output_prediction/evaluation/modal_pilot.py --run-id ministral-baseline-v01-20261209b
+python -m competition.output_prediction.evaluation.evaluate --split dev --split regression
+```
+
+The first command launches the Modal run. The launcher executes the second command inside the pinned Halo Hopper image (`sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5`). Model and tokenizer were `mistralai/Ministral-3-8B-Instruct-2512-BF16` at `fb3313d27dd71163eb24636a1845883489b542f2`. The run used one NVIDIA H100 80GB HBM3, driver 620.70.06, CUDA 13.0, Torch 2.11.0+cu130, Transformers 5.24.1, and Tokenizers 0.23.1. The evaluator uses the shared candidate inference settings and exact `<answer>` extraction in [the frozen contract](../competition/output_prediction/evaluation/README.md).
+
+Frozen v0.1 (Hub revision `4f17a719e8bc51fb6c12cbae84ec1610e834f594`) passed split integrity, scorer fixtures, and Halo SFT token rendering checks on Hopper. Prompt parity covered 12 train, 6 development, and 8 regression rows. The final split was read for the integrity audit only. The run scored all 14 evaluation rows for each of three seeds, for 42 verdicts. Each seed had 6 development output mismatches, 7 regression output mismatches, 1 regression answer outside the extraction contract, and zero truncations.
+
+| Split | Category | Seed 17 | Seed 29 | Seed 43 | Mean accuracy |
+|---|---|---:|---:|---:|---:|
+| Development | All and `full_stdout` | 0/6 | 0/6 | 0/6 | 0% |
+| Development | `generator_send` | 0/3 | 0/3 | 0/3 | 0% |
+| Development | `generator_throw_recovery` | 0/3 | 0/3 | 0/3 | 0% |
+| Regression | All and `full_stdout` | 0/8 | 0/8 | 0/8 | 0% |
+| Regression | `asyncio-gather-exception-type` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `asyncio-task-cancelled` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `asyncio-yield-before-finish` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `generator-exhaustion` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `late-binding-closure` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `mutable-default-arg` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `string-lexicographic-max` | 0/1 | 0/1 | 0/1 | 0% |
+| Regression | `wrong-base-case` | 0/1 | 0/1 | 0/1 | 0% |
+
+- **Time** — 64.60 seconds inside the successful function, including 25.34 seconds for checks and 39.26 seconds for model loading and evaluation. Modal app lifetime was 101 seconds (00:39:53–00:41:34 UTC).
+- **Cost** — $0.11119944 USD for the [successful run](https://modal.com/apps/neomatrix369/main/ap-jxzeZ945kqXEvGjVkPzfh7) and $0.00963236 for the [initial startup failure](https://modal.com/apps/neomatrix369/main/ap-AI0JAAxaRzzak8rDA1NUkJ), $0.12083180 total. Modal-metered usage before credits, queried by exact app ID with `modal billing report --start 2026-12-09 --end 2026-12-10 --resolution h --show-resources --json` at 00:42 UTC. The initial launcher failed before scoring because its repo-root lookup assumed a deeper path than Modal's import location. The retry fixed the launcher and used the frozen inference settings.
+- **Evidence** — `halo-runs:/evaluations/ministral-baseline-v01-20261209b/` contains `baseline.json` (SHA-256 `8247ac816c7b26644830dffba07cafd3cbf2cb429b8d664deea5a96145c54688`), `baseline.log`, `checks.log`, and `timing.json`. All verdict IDs, counts, and category aggregates were independently checked against the frozen rows. [Split provenance](https://app.devin.ai/sessions/552c722a3023433eb79eaa2e6b096f98) · [Model and evaluator review](https://app.devin.ai/sessions/5ddcc82c70334c28932cf8d3058e3c68) · [Billing review](https://app.devin.ai/sessions/fcf311a070ed4af4b6456723578ba354) · [Run evidence review](https://app.devin.ai/sessions/eedd11b5a9a84529930894401d2aafb6)
+
+- **Runtime checks** — `python -m competition.output_prediction.evaluation.score`, `python -m unittest competition.output_prediction.evaluation.test_score`, and `python -m competition.output_prediction.evaluation.verify_halo_prompt_parity`. [Halo SFT prompt rendering](https://app.devin.ai/sessions/9d6f10af991e4461be17107c58ce677b) · [Hopper evaluator compatibility](https://app.devin.ai/sessions/653df7fb222446918bb7eaaed8f7f07e) · [Current competition rules](https://app.devin.ai/sessions/72e617f1043140ca8f43610ccb5f3838)
+
+## Four-update candidate on 2026-12-09
+
+```bash
+modal run --detach competition/output_prediction/evaluation/modal_pilot.py --run-id ministral-pilot-v01-20261209 --train
+```
+
+The launcher hash-verified the same v0.1 dataset, staged 12 training rows and 6 development rows as Halo's train/test pair, and called `halo launch sft /mnt/halo/evaluations/ministral-pilot-v01-20261209/pilot.yaml -n 1`. Only training rows received optimizer updates. It used seed 42, batch 3, gradient accumulation 2, two epochs, no warmup, cosine scheduling at initial learning rate `1e-4`, and a 2,048-token cap. LoRA rank was 16 and alpha was 32. Halo saved and reloaded `checkpoint-4` with PEFT 0.22.0. Trainer-reported mean loss was 0.5193 over four steps.
+
+At each of seeds 17, 29 and 43, the adapter scored 4/6 development (66.7%) and 3/8 regression (37.5%) against the same inference settings as the baseline. All other responses were well-formed wrong answers. Selected this single candidate on development and regression before any held-out generation.
+
+- **Time and cost** — 134.49 seconds inside the function, including 22.54 seconds for checks, 63.04 seconds for training and save, and 48.91 seconds for loading and scoring the adapter. Modal metered $0.18455484 before credits. [Candidate run](https://modal.com/apps/neomatrix369/main/ap-udxoQ6bvPV7teGpgYqqI4M)
+- **Evidence** — `halo-runs:/evaluations/ministral-pilot-v01-20261209/` holds `pilot.yaml`, `training.log`, `timing.json`, `adapter.json` and `training/checkpoint-4`. Adapter weights SHA-256 `cafaa7ffe46726688e6a2c23a477d1edd2a9ab070ce0caf9c9541ea6073acedd` and adapter config SHA-256 `0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8`.
+
+## Held-out comparison on 2026-12-09
+
+```bash
+modal run --detach competition/output_prediction/evaluation/modal_pilot.py \
+  --run-id ministral-final-v01-20261209 \
+  --adapter-path /mnt/halo/evaluations/ministral-pilot-v01-20261209/training/checkpoint-4 --final
+```
+
+Both models ran in one H100 job on the same final evaluation and regression examples with matched settings. The adapter hashes matched the checkpoint selected by the development and regression run.
+
+| Split | Base at each seed | Adapter at each seed | Mean change |
+| --- | ---: | ---: | ---: |
+| Final evaluation | 0/6 | 0/6 | 0 percentage points |
+| Regression | 0/8 | 3/8 | +37.5 percentage points |
+
+All six final answers from each model at each seed had valid tags and mismatched the reference. Greedy evaluation produced identical aggregate counts at seeds 17, 29 and 43. The final split covers two asyncio families. This run verified the training and evaluation pipeline and measured no gain on the headline metric. Reserve these six examples from future training and candidate selection.
+
+- **Time and cost** — 90.45 seconds inside the function, including 21.98 seconds for checks and 68.47 seconds for loading and scoring both models. Modal metered $0.12890276 for this job and $0.43428940 across the four apps for this baseline-to-final sequence, including the startup failure, before credits. [Held-out comparison](https://modal.com/apps/neomatrix369/main/ap-icEFLsVguZ4wmvLuZULF3j)
+- **Evidence** — `halo-runs:/evaluations/ministral-final-v01-20261209/` contains `baseline.json` (SHA-256 `ee6988cf01b2ad73640b3cf78ac24ed9326de0056ff68162177b0125b9cc9c71`), `adapter.json` (SHA-256 `14c3863bc3703c0c33c6a83b37246bf6b61d557dc6a8f43560be8114ed358b2c`), separate evaluation logs and `timing.json`.
+- **Private packaging** — the draft manifest and description record the measured points. The public checkpoint, the judge-compatible clean-checkout reproduction command, and publication remain pending. The private job is reproducible with the Modal commands above.

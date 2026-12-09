@@ -1,4 +1,4 @@
-# Submission
+# Submission draft
 
 <!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
 update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
@@ -15,20 +15,15 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We fine-tuned Ministral on execution-verified Python output-prediction examples using Halo SFT with LoRA. The training and evaluation paths use the same chat template and answer format. A shared evaluator compares the model's predicted stdout with the stored reference and verifies split integrity.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+The base and adapter each scored 0/6 on the held-out asyncio examples at every evaluation seed. Development accuracy rose from 0/6 to 4/6 and regression accuracy rose from 0/8 to 3/8. The comparison used one H100, Halo 1.3.0 Hopper, and the same greedy BF16 generation settings across three seeds. [Run evidence](../agent-docs/PROGRESS.md)
 
 ## How to reproduce
 
-```bash
-# the one command from run.command in submission.yaml
-```
-
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The private workflow stages the frozen data, trains the adapter on one H100, and compares it with the base model using the saved checkpoint. [Private Modal commands](output_prediction/evaluation/README.md#private-modal-pilot)
 
 ## What it builds on
 
@@ -36,7 +31,7 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The six final examples cover two asyncio families. The pilot showed no gain on those examples. The judge-compatible clean-checkout command and public artifact links are pending.
 
 ## Acknowledgment
 

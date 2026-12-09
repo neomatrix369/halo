@@ -10,20 +10,27 @@ The split builder orders whole families with seed `1729`, assigns generated fami
 development, then training, and assigns the kept source rows to regression. The six final rows are 18.75% of
 all verified rows or 25% of generated rows. The manifest lists the families, counts, and source archive hash.
 
-| Split | Rows / families | Canonical JSONL SHA-256 |
-| --- | ---: | --- |
-| `train` | 12 / 4 | `3f468d164dcd5f70f194a9d227d099468f7770b66c88b1b41bb7ab96952600b6` |
-| `dev` | 6 / 2 | `f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab` |
-| `final_eval` | 6 / 2 | `9de277b39476a40b6d47528ad3d009ef4e2583d1556dc648c1132d53a5336ada` |
-| `regression` | 8 / 8 | `cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009` |
+| Split | Rows / families | Full stdout / first line | Canonical JSONL SHA-256 |
+| --- | ---: | ---: | --- |
+| `train` | 12 / 4 | 9 / 3 | `3f468d164dcd5f70f194a9d227d099468f7770b66c88b1b41bb7ab96952600b6` |
+| `dev` | 6 / 2 | 6 / 0 | `f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab` |
+| `final_eval` | 6 / 2 | 3 / 3 | `9de277b39476a40b6d47528ad3d009ef4e2583d1556dc648c1132d53a5336ada` |
+| `regression` | 8 / 8 | 8 / 0 | `cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009` |
 
 Manifest SHA-256: `362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595`.
 All six split pairings (372 row pairs) have zero matches by ID, family, or normalized Python AST.
 The largest token similarity is 0.56701 against a refusal threshold of 0.85; the check masks literal
 values and ignores comments. It does not rule out semantic duplicates.
 
-Keep the final IDs and labels fixed when adding training data. Check new rows against all evaluation
-splits before freezing another release.
+Development covers two generator families and final evaluation covers two asyncio families. Each
+final item moves accuracy by 16.7 percentage points, and the regression split is a smoke check across
+eight source families. For a later evaluation release, the split review proposed 64 development,
+128 final and 64 regression rows, with both generators and asyncio in development and final, and a
+mix of core Python topics in regression. Those are proposed counts for a separate release.
+
+Keep the v0.1 final IDs and labels fixed. Check new rows against all evaluation splits before freezing
+another release. The [evaluation contract](../../competition/output_prediction/evaluation/README.md)
+records the verification commands, scoring rules and inference settings.
 
 ## Record and scoring contract
 
@@ -160,10 +167,7 @@ stage_training_data(
 PY
 ```
 
-The local CPU dry run checks IDs and messages after the real Halo loader reads the staged folder.
-It does not prove the private Hub path is accessible in a Modal job. The draft
-`competition/output_prediction/halo_sft/sft_lora_single_h100.yaml` uses Ministral 3 8B BF16, a
-language-tower LoRA target, `assistant_message_template: "[/INST]"`, and no packing. Its GPU fit,
-throughput, and step schedule remain unverified. Before the scored baseline, the pipeline/eval lane
-must accept the pinned handoff and verify scorer behavior and rendered prompt parity. All three
-checks remain pending.
+The local CPU dry run checks IDs and messages after the Halo loader reads the staged folder. The
+[evaluation contract](../../competition/output_prediction/evaluation/README.md) records the completed
+scorer and tokenizer checks. The [run ledger](../PROGRESS.md) records the Modal smoke run at the draft
+settings and the remaining pinned-runtime evaluation checks.

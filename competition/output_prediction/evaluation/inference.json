@@ -1,0 +1,33 @@
+{
+  "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "tokenizer": {
+    "revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+    "files": {
+      "tokenizer.json": {
+        "sha256": "d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135"
+      },
+      "chat_template.jinja": {
+        "sha256": "338c134a61cf54e1d250a8f6c2e974c788c14ae97dd6e7b2491d5446ec472490"
+      }
+    }
+  },
+  "dataset_version": "v0.1",
+  "dataset_manifest_sha256": "362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595",
+  "runtime": "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+  "transformers": "5.24.1",
+  "torch": "2.11.0+cu130",
+  "tokenizers": "0.23.1",
+  "peft": "0.22.0",
+  "dtype": "bfloat16",
+  "attention_implementation": "sdpa",
+  "batch_size": 1,
+  "context_limit": 2048,
+  "max_new_tokens": 256,
+  "do_sample": false,
+  "num_beams": 1,
+  "num_return_sequences": 1,
+  "eos_token_id": 2,
+  "pad_token_id": 11,
+  "seeds": [17, 29, 43]
+}

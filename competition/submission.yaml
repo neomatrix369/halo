@@ -31,10 +31,10 @@ track: "ft-mistral"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Python output prediction with Ministral and Halo SFT"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A LoRA pilot on execution-verified Python examples, measured with exact stdout matching."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -57,7 +57,7 @@ run:
   command: ""       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -68,18 +68,21 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "Exact stdout match on the v0.1 final evaluation split"
+  unit: "fraction"
+  baseline: 0.0
+  value: 0.0
+  repeats: 3
+  seed: 42
+  conditions: "One H100, Halo 1.3.0 Hopper, BF16 SDPA, batch size 1, context 2048, at most 256 new tokens, greedy decoding, evaluation seeds 17, 29 and 43."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "Development (6 rows, candidate selection)", baseline: 0.0, value: 0.6666666666666666}
+    - {label: "Final evaluation (6 rows)", baseline: 0.0, value: 0.0}
+    - {label: "Regression (8 rows)", baseline: 0.0, value: 0.375}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,13 +107,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  recipe: "competition/output_prediction/halo_sft/sft_lora_single_h100.yaml"
+  command: "python -m competition.output_prediction.evaluation.train_pilot competition/output_prediction/halo_sft/sft_lora_single_h100.yaml /tmp/halo-ft-mistral"
   dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon"  # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/output_prediction/"  # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "python -m competition.output_prediction.evaluation.evaluate --split final_eval --split regression"
+  eval_data: "competition/output_prediction/splits/v0.1/"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -158,8 +161,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents:
   - {name: "Devin", model: "Devin (Cognition AI)"}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "Private pilot draft. See agent-docs/PROGRESS.md for Modal run IDs, costs, checkpoint hashes, and reproduction commands."
+limitations: "The selected adapter improved development and regression scores but both models scored 0/6 on the held-out asyncio split. The split covers two families. A public checkpoint and a judge-compatible clean-checkout rerun remain pending."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

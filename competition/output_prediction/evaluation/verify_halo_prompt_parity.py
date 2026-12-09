@@ -1,0 +1,67 @@
+"""Verify evaluation tokens against Halo's flat SFT row processor without loading weights."""
+
+import json
+import sys
+
+import yaml
+from transformers import AutoConfig, GenerationConfig, HfArgumentParser
+
+from halo.configs.sft import SFTScriptArguments
+from halo.data.pipeline.text_rows import build_chat_row_processor, text_render_kwargs
+from halo.data.turn_markers import resolve_eos_token_ids
+from halo.model_loading.tokenizer_setup import configure_run_tokenizer, load_processing_class, resolve_tokenizer
+
+from ..halo_sft.convert import to_sft_row
+from .evaluate import load_tokenizer, preflight
+from .score import ROOT, load_splits
+
+
+def main():
+    settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
+    recipe_path = ROOT.parent / "halo_sft" / "sft_lora_single_h100.yaml"
+    recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
+    (args,) = HfArgumentParser(SFTScriptArguments).parse_dict(recipe, allow_extra_keys=True)
+    model = recipe["model_name_or_path"]
+    revision = recipe["model_revision"]
+    if (model, revision) != (settings["model"], settings["model_revision"]):
+        raise ValueError("Training and evaluation do not use the same pinned base model")
+    if args.tree_packing or recipe["packing"]:
+        raise ValueError("Prompt parity expects the flat SFT recipe")
+
+    splits = {name: rows for name, rows in load_splits().items() if name != "final_eval"}
+    tokenizer = load_tokenizer(settings)
+    eval_prompts, budget = preflight(tokenizer, splits, settings)
+    training_tokenizer = resolve_tokenizer(load_processing_class(model, revision=revision))
+    training_tokenizer = configure_run_tokenizer(
+        args, None, training_tokenizer, recipe["max_length"], embeddings_sharded=lambda _: False
+    )
+    if training_tokenizer.chat_template != tokenizer.chat_template:
+        raise ValueError("Halo training and evaluation loaded different chat templates")
+    model_config = AutoConfig.from_pretrained(model, revision=revision)
+    generation_config = GenerationConfig.from_pretrained(model, revision=revision)
+    render = {
+        "tokenizer": training_tokenizer,
+        "max_length": recipe["max_length"],
+        "eos_token_ids": resolve_eos_token_ids(training_tokenizer, model_config, generation_config),
+        **text_render_kwargs(args),
+    }
+    halo_prompt = build_chat_row_processor(**render, add_generation_prompt=True)
+    halo_train = build_chat_row_processor(**render)
+    for rows in splits.values():
+        for row in rows:
+            conversation = to_sft_row(row)
+            prompt = eval_prompts[row["id"]]
+            if halo_prompt(conversation)["input_ids"] != prompt:
+                raise ValueError(f"{row['id']}: Halo generation prompt differs from the evaluation prompt")
+            ids = halo_train(conversation)["input_ids"]
+            answer = tokenizer.decode(ids[len(prompt) : -1], clean_up_tokenization_spaces=False)
+            if ids[: len(prompt)] != prompt or ids[-1] != settings["eos_token_id"]:
+                raise ValueError(f"{row['id']}: prompt prefix or EOS differs from Halo SFT")
+            if answer != conversation["messages"][-1]["content"]:
+                raise ValueError(f"{row['id']}: Halo SFT tokenization changes the answer")
+
+    sys.stdout.write(json.dumps({"matched_rows": {name: len(rows) for name, rows in splits.items()}, **budget}) + "\n")
+
+
+if __name__ == "__main__":
+    main()

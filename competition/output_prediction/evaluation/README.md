@@ -1,0 +1,74 @@
+# Python output evaluation v0.1
+
+Use the frozen v0.1 pilot for the first baseline. The [dataset record](../../../agent-docs/data/output-prediction-dataset.md#frozen-splits) holds the raw-byte SHA-256 digests, counts, provenance, and overlap evidence. The evaluator pins that manifest's digest in `inference.json` and verifies all four split files. Development covers 6 generator cases (6 full stdout). Final covers 6 asyncio cases (3 full stdout, 3 first line). The general-Python regression smoke set covers 8 source cases (8 full stdout) across core Python, generators, and asyncio. The final set measures two asyncio families, so scores cannot establish broad Python or generator gains.
+
+## Exact-match contract
+
+Render the system and user turns with the same converter as SFT. Use the frozen `target_mode` on each row. For prompts asking what the program prints, `full_stdout` omits one terminal LF from captured stdout if present. For prompts explicitly asking for the first line, `first_line` takes the text before the first LF. Compare against the already projected `answer` from the verified split file. The terminal-LF convention and answer tags match the existing v0.1 labels and SFT converter.
+
+Extract one complete `<answer>…</answer>` from the assistant continuation. Allow only ASCII space, tab, CR, and LF outside the tags. Compare the payload exactly with the stored answer. This preserves case, Unicode code points, spaces, tabs, and all internal and remaining terminal line breaks. A first-line prompt still requires an exact match of the entire payload. The empty payload is valid for an empty reference. Nested or repeated tags, prose outside the tags, and Markdown fences are malformed. A completion that hits the length cap without EOS scores zero even if its payload matches. Missing, duplicate, or failed requests make the run incomplete.
+
+Report exact correct/total and accuracy for the whole split, by family, and by target mode. Retain per-item verdicts. Use `dev` to compare candidate checkpoints, `regression` for general-Python smoke checks, and `final_eval` for the selected candidate and the matching base. `final_eval` supplies the headline metric. Report each evaluation seed and the arithmetic mean of the three accuracies. Greedy decoding can yield identical scores across seeds.
+
+## Public Halo requirements
+
+Use the same evaluation command for the base and trained models across three evaluation seeds. Keep training data disjoint from evaluation. Judges check for exact and near duplicates, use fresh items, and check for regressions. The public `ft-mistral` materials reviewed specify no separate refusal or fabrication metric. The submission template records the evaluation command and data, baseline and trained values, and measurement conditions. Its `result.seed` field records the training seed. The FAQ says accepted entrants may receive additional track requirements. [Post-training rules](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/AGENTS.md#post-training-tracks) · [Submission template](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/competition/submission.yaml) · [FAQ](https://whitecircle.com/halo/competition#rules)
+
+For the final submission, the public rules call for public code, configs, data generation and evaluation code, plus public Hub data and model or adapter. The judge rerun installs nothing and has no tokens. Record the actual result values only after the scored runs. [Post-training rules](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/AGENTS.md#post-training-tracks) · [Rerun requirements](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/competition/submission.yaml#L44-L61)
+
+## Verification on 2026-12-09
+
+- Manifest and four split digests matched. The isolation audit compared 372 cross-split row pairs and found zero matches by ID, family, normalized AST, or the configured token-similarity threshold.
+- All 12 manually labeled cases passed, along with the missing-prediction check. Cases cover reordered or added lines, whitespace and Unicode, empty output, prose, repeated tags, and a correct-looking answer cut off at the cap.
+- CPU preflight verified the pinned tokenizer and chat-template hashes. On all 32 v0.1 rows, the evaluation prompt IDs matched the prefix of the tokenized SFT conversation and the wrapped reference decoded exactly. Across the 20 evaluation rows, the longest prompt was 181 tokens and the longest wrapped reference plus EOS was 27 tokens. This check used Transformers 5.20.2 and tokenizers 0.23.1. Transformers emitted its Mistral tokenizer regex advisory with the default tokenizer load. Compare prompt IDs with the Halo SFT loader in the pinned Hopper runtime before changing tokenizer settings.
+- Halo's SFT processor matched the evaluator's prompt IDs in the pinned Hopper image on the training, development, and regression rows. The recorded H100 baseline and subsequent pilot runs are in the run ledger. [Run ledger](../../../agent-docs/PROGRESS.md)
+
+## Run
+
+From the checkout root, verify counts, byte hashes, and train/holdout isolation, then run the manually labeled scorer fixtures.
+
+```bash
+python -m competition.output_prediction.evaluation.score
+python -m unittest competition.output_prediction.evaluation.test_score
+```
+
+Use the pinned Halo Hopper image in `inference.json` for generation, on one GPU. The same code loads the Hub-pinned BF16 base and tokenizer for both runs. Pass an immutable Hub revision separately for a LoRA adapter. The pinned chat template receives an explicit system prompt from the SFT converter. Decode only generated IDs, remove only terminal EOS, and disable tokenization cleanup. Batch size is 1, context budget is 2,048 tokens, and response budget is 256 new tokens. There are no newline or tag stops. Use greedy decoding and seeds `17`, `29`, and `43` for both base and adapter. Record the actual GPU and CUDA versions with each result.
+
+```bash
+# CPU budget check only, without model weights
+python -m competition.output_prediction.evaluation.evaluate --tokenizer-only
+
+# Inside the pinned Hopper image, verify Halo's text SFT row processor
+python -m competition.output_prediction.evaluation.verify_halo_prompt_parity
+
+# Baseline development and regression
+python -m competition.output_prediction.evaluation.evaluate --split dev --split regression
+
+# Final base and selected-adapter measurements, each including regression
+python -m competition.output_prediction.evaluation.evaluate
+python -m competition.output_prediction.evaluation.evaluate --adapter "$ADAPTER_REPO" --adapter-revision "$ADAPTER_REVISION"
+```
+
+## Private Modal pilot
+
+Run from the checkout root with Modal authenticated to the workspace that holds the `halo-runs` Volume. Use a
+unique run ID for each invocation. Run the baseline before training. Training stages the manifest-verified
+`train` and `dev` rows from the checkout as Halo's train/test pair, applies LoRA to the four-update pilot on
+one H100, and scores the local checkpoint with the same development and regression evaluator.
+
+```bash
+modal run competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
+modal run competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-train --train
+```
+
+The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
+per-seed JSON report, and timings. Training also stores the resolved recipe, trainer log, and
+`training/checkpoint-4`. To score a saved checkpoint again, pass its absolute Volume path with
+`--adapter-path`. After selecting a checkpoint on development and checking regression, add `--final`
+to score both base and selected adapter on final evaluation and regression in one job.
+
+The scorer can also check an existing prediction file. Each JSONL row contains `id`, `completion`, and `finish_reason` (`stop` or `length`). Every ID in the selected split must appear exactly once.
+
+```bash
+python -m competition.output_prediction.evaluation.score --split dev --predictions /path/to/predictions.jsonl
+```
