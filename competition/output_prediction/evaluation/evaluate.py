@@ -90,7 +90,10 @@ def main():
     parser.add_argument("--adapter", help="Hugging Face repo containing a PEFT adapter")
     parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
     parser.add_argument("--adapter-path", type=Path, help="Local PEFT checkpoint directory")
+    parser.add_argument("--predictions-dir", type=Path, help="New directory for per-split, per-seed prediction JSONL")
     args = parser.parse_args()
+    if args.tokenizer_only and args.predictions_dir is not None:
+        parser.error("--predictions-dir requires generation")
     if bool(args.adapter) != bool(args.adapter_revision) or (
         args.adapter_revision and not re.fullmatch(r"[a-f0-9]{40}", args.adapter_revision)
     ):
@@ -115,6 +118,9 @@ def main():
     if args.tokenizer_only:
         sys.stdout.write(json.dumps(budget, indent=2) + "\n")
         return
+
+    if args.predictions_dir is not None:
+        args.predictions_dir.mkdir(parents=True, exist_ok=False)
 
     packages = ["torch", "transformers", "tokenizers"] + (["peft"] if adapter else [])
     versions = {name: importlib.metadata.version(name) for name in packages}
@@ -158,7 +164,10 @@ def main():
         reports = {}
         for name, rows in splits.items():
             predictions = generate(model, tokenizer, rows, tokens, config)
-            reports[name] = score(rows, predictions)
+            predictions_path = (
+                args.predictions_dir / f"{name}-seed-{seed}.jsonl" if args.predictions_dir is not None else None
+            )
+            reports[name] = score(rows, predictions, predictions_path=predictions_path)
         runs.append({"seed": seed, "splits": reports})
 
     report = {

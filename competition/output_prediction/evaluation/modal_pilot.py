@@ -112,6 +112,7 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool) -> str:
 
 
 def evaluate(command: list[str], destination: Path, kind: str) -> dict[str, float]:
+    command = [*command, "--predictions-dir", str(destination / f"{kind}-predictions")]
     pending = destination / f"{kind}.partial.json"
     with (
         pending.open("w", encoding="utf-8") as output,

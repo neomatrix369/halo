@@ -1,8 +1,11 @@
 """Manually labeled scorer cases, including whitespace and first-line false positives."""
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from .score import verdict
+from ..halo_sft.convert import read_jsonl
+from .score import score, verdict
 
 
 class TestExactAnswer(unittest.TestCase):
@@ -24,6 +27,24 @@ class TestExactAnswer(unittest.TestCase):
         for name, answer, completion, reason, expected in cases:
             with self.subTest(name=name):
                 self.assertEqual(verdict({"id": name, "answer": answer}, completion, reason), expected)
+
+    def test_saved_predictions_replay_without_changing_whitespace_or_verdicts(self):
+        rows = [
+            {"id": "multiline", "answer": " α\t\n", "family": "test", "target_mode": "full_stdout"},
+            {"id": "capped", "answer": "ready", "family": "test", "target_mode": "full_stdout"},
+        ]
+        predictions = [
+            {"id": "multiline", "completion": " <answer> α\t\n</answer>\n", "finish_reason": "stop"},
+            {"id": "capped", "completion": "<answer>ready</answer>", "finish_reason": "length"},
+        ]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "dev-seed-17.jsonl"
+            report = score(rows, predictions, predictions_path=path)
+            saved = read_jsonl(path)
+
+        self.assertEqual(saved, predictions)
+        self.assertEqual(report["per_row"], {"multiline": "correct", "capped": "truncated"})
+        self.assertEqual(score(rows, saved), report)
 
     def test_missing_prediction_is_infrastructure_failure(self):
         with self.assertRaisesRegex(ValueError, "did not return a completion"):

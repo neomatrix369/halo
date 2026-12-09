@@ -67,8 +67,10 @@ per-seed JSON report, and timings. Training also stores the resolved recipe, tra
 `--adapter-path`. After selecting a checkpoint on development and checking regression, add `--final`
 to score both base and selected adapter on final evaluation and regression in one job.
 
-The scorer can also check an existing prediction file. Each JSONL row contains `id`, `completion`, and `finish_reason` (`stop` or `length`). Every ID in the selected split must appear exactly once.
+Modal writes the raw decoded completions under `baseline-predictions/` or `adapter-predictions/` in the run directory. Each `<split>-seed-<seed>.jsonl` file contains `id`, `completion`, and `finish_reason` (`stop` or `length`) for every row in one split. For direct evaluation, pass `--predictions-dir` with a new directory to write the same files.
+
+Download a file from the Volume and rescore it against the frozen references without model inference.
 
 ```bash
-python -m competition.output_prediction.evaluation.score --split dev --predictions /path/to/predictions.jsonl
+python -m competition.output_prediction.evaluation.score --split dev --predictions dev-seed-17.jsonl
 ```

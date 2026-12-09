@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from ..halo_sft.convert import TARGET_INSTRUCTIONS, read_jsonl
+from ..halo_sft.convert import TARGET_INSTRUCTIONS, read_jsonl, write_jsonl
 from ..splits.freeze_splits import get_sha256, verify_isolation
 
 ROOT = Path(__file__).resolve().parent
@@ -57,7 +57,8 @@ def load_splits():
     return splits
 
 
-def score(rows, predictions):
+def score(rows, predictions, *, predictions_path: Path | None = None):
+    """Score all rows and optionally save the validated predictions for replay."""
     by_id = {prediction["id"]: prediction for prediction in predictions}
     expected = {row["id"] for row in rows}
     if len(by_id) != len(predictions) or by_id.keys() != expected:
@@ -72,6 +73,8 @@ def score(rows, predictions):
         per_row[row["id"]] = result
         for group in ("all", f"family/{row['family']}", f"mode/{row['target_mode']}"):
             totals[group][result] += 1
+    if predictions_path is not None:
+        write_jsonl(predictions, predictions_path)
     return {
         "groups": {
             group: {
