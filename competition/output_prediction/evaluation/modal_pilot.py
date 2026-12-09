@@ -26,7 +26,7 @@ PACKAGE = "competition/output_prediction"
 EVALUATION = "competition.output_prediction.evaluation"
 PILOT_RECIPE = "halo_sft/sft_lora_four_update_h100.yaml"
 REMOTE = Path("/root/halo-pilot")
-MOUNT = Path("/mnt/halo")
+MOUNT = Path(os.environ.get("HALO_MODAL_MOUNT", "/mnt/halo"))
 # Reserve 30 seconds of the Modal function's 600-second cap for cleanup and Volume commits.
 WORK_BUDGET_SECONDS = 570
 TRACKING_TIMEOUT_SECONDS = 15
@@ -40,6 +40,7 @@ image = (
             "HF_HOME": str(MOUNT / "hf"),
             "HF_DATASETS_CACHE": str(MOUNT / "hf/datasets"),
             "HALO_DATA_ROOT": str(MOUNT),
+            "HALO_MODAL_MOUNT": str(MOUNT),
             "PYTHONPATH": str(REMOTE),
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
             "CUDA_DEVICE_MAX_CONNECTIONS": "1",
