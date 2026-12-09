@@ -10,12 +10,12 @@ The split builder orders whole families with seed `1729`, assigns generated fami
 development, then training, and assigns the kept source rows to regression. The six final rows are 18.75% of
 all verified rows or 25% of generated rows. The manifest lists the families, counts, and source archive hash.
 
-| Split | Rows / families | Full stdout / first line | Canonical JSONL SHA-256 |
-| --- | ---: | ---: | --- |
-| `train` | 12 / 4 | 9 / 3 | `3f468d164dcd5f70f194a9d227d099468f7770b66c88b1b41bb7ab96952600b6` |
-| `dev` | 6 / 2 | 6 / 0 | `f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab` |
-| `final_eval` | 6 / 2 | 3 / 3 | `9de277b39476a40b6d47528ad3d009ef4e2583d1556dc648c1132d53a5336ada` |
-| `regression` | 8 / 8 | 8 / 0 | `cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009` |
+| Split | Rows / families | Full stdout / first line | Canonical JSONL SHA-256 | Hub Parquet SHA-256 |
+| --- | ---: | ---: | --- | --- |
+| `train` | 12 / 4 | 9 / 3 | `3f468d164dcd5f70f194a9d227d099468f7770b66c88b1b41bb7ab96952600b6` | `aa25b6c6245b37b159346fb212dd83b87e98b2fd12cf6229e4e7beff3d650cc9` |
+| `dev` | 6 / 2 | 6 / 0 | `f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab` | `6ba58fd98e8da909d224d3f2b21a10d826967d7e122813e246170456c3639242` |
+| `final_eval` | 6 / 2 | 3 / 3 | `9de277b39476a40b6d47528ad3d009ef4e2583d1556dc648c1132d53a5336ada` | `68f7766c6b126dd6c0d08d6c590dbd317be02e1a2c43f869a79937518cf54074` |
+| `regression` | 8 / 8 | 8 / 0 | `cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009` | `99bdd43e0a0c8dfbb48b2c828098150826f04283c7b849bc2775d66f4b4bc2a6` |
 
 Manifest SHA-256: `362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595`.
 All six split pairings (372 row pairs) have zero matches by ID, family, or normalized Python AST.
@@ -136,8 +136,9 @@ make the competition release public only at the participant's direction. `upload
 for the configured private repository and frozen manifest and reads `HF_TOKEN` from the environment.
 It verifies the pinned manifest, Parquet hashes and rows, card, and licenses before uploading. Record
 the returned commit SHA and release manifest SHA-256 in the [run ledger](../PROGRESS.md).
-The private v0.1 upload is pinned at `4f17a719e8bc51fb6c12cbae84ec1610e834f594`.
-The license-corrected card is at `446ff1997cdd6ac60ce9b96b32eb86c71586d49e`; its Parquets are byte-identical.
+The private v0.1 upload is pinned at `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. The Hub release manifest
+SHA-256 is `cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047`.
+The license-corrected card is at `446ff1997cdd6ac60ce9b96b32eb86c71586d49e`; the manifest and Parquets are byte-identical.
 
 Halo reserves `@` in a Hub path for split selection. Fetch the release manifest and only the train and
 dev Parquets by commit SHA. Verify their hashes and IDs, then save them as a `DatasetDict` with keys

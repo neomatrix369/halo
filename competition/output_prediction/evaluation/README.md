@@ -55,10 +55,16 @@ python -m competition.output_prediction.evaluation.evaluate --split final_eval -
 ## Private Modal pilot
 
 Run from the checkout root with Modal authenticated to the `main` environment that holds the `halo-runs`
-Volume. Use a unique run ID for each invocation. Run the baseline before training. Training stages
-manifest-verified `train` and `dev` rows from the checkout as Halo's train/test pair, applies LoRA to
-the four-update pilot on one H100, and scores the checkpoint with the same development and regression
-evaluator.
+Volume. Provide the dataset-scoped read token in `HALO_HF_DATASET_READ_TOKEN` through secure environment
+injection. The launcher passes it as a per-run Modal Secret. It can also read the existing `huggingface-secret`
+when that secret holds the approved dataset token.
+
+Use a unique run ID for each invocation. Run the baseline before training. Inside Modal, training downloads
+and verifies the pinned Hub `train` and `dev` Parquets as Halo's train/test pair. The evaluator downloads only
+its requested splits and checks them against the canonical scoring references. Training scores development
+and regression after saving the new checkpoint. A separate `--final` invocation reads the final split.
+See the [dataset record](../../../agent-docs/data/output-prediction-dataset.md#halo-sft-and-private-hub-staging)
+for the exact commit and manifest digest.
 
 ```bash
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
@@ -66,8 +72,9 @@ MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_predict
 ```
 
 The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
-per-seed JSON report, and timings. Training also stores the resolved recipe, trainer log, and
-`training/checkpoint-4`. To score a saved checkpoint again, pass its absolute Volume path with
+per-seed JSON report, and timings. The reports and `training-data.json` record the dataset commit,
+release manifest hash, and each loaded split's count and Parquet hash. Training also stores the resolved
+recipe, trainer log, and `training/checkpoint-4`. To score a saved checkpoint again, pass its absolute Volume path with
 `--adapter-path`. Local and Hub adapters must declare the pinned base model and base revision in
 `adapter_config.json`. Evaluation fails if PEFT reports incomplete or unexpected adapter tensors.
 After selecting a checkpoint on development and checking regression, add `--final` to score both
