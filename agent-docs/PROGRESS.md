@@ -261,3 +261,30 @@ Four nWave reviewers checked `ft-mistral` from `f2fb8822` through `7a13eb99`. Th
 - Verified from `ft-mistral` at `2fc307e5` with the pinned v0.1 splits and Ministral tokenizer (`fb3313d27dd71163eb24636a1845883489b542f2`, Transformers 5.24.1, tokenizers 0.23.1). All 32 frozen targets survived chat-template tokenization and scored `correct`. A payload change, repeated wrapper, and missing EOS each produced 32 `wrong_answer`, `invalid_answer`, and `truncated` verdicts, respectively. Holdout rows were used only for the format check. No weights were loaded.
 - A CPU replay also passed through JSONL and the evaluator's generation decoder using stubbed generation for all 26 non-final rows and seven synthetic cases. Synthetic cases exercised empty answers, both stdout projections, significant whitespace, CRLF, and Unicode. Three independent reviews checked [target round trips](https://app.devin.ai/sessions/2e6054cf1f0d4b27a0b3b4f2daa63707), [extraction](https://app.devin.ai/sessions/468606f2bd7444b0a030b03432c384d4), and [generation boundaries](https://app.devin.ai/sessions/5ccbb01d13134ff5829b16ebcc1b9a8c).
 - Preflight now rejects EOS inside an SFT target. With the pinned tokenizer, literal `</s>` in stdout previously passed preflight even though it would stop generation before `</answer>`. The focused scorer, evaluator, labeler, and training-recipe suite passed 16 tests and 18 subtests. [Evaluation contract](../competition/output_prediction/evaluation/README.md#exact-match-contract)
+
+## First full v0.1 SFT candidate on 2026-12-09
+
+Completed training seed 42 on all 12 frozen train rows for two epochs and four optimizer updates. The clean private `ft-mistral` checkout was `cf9670988446f00b4171e52b164afdb0ac5e2c8a`. The launcher used the named `huggingface-secret`, one NVIDIA H100 80 GB HBM3, and Volume v2 `halo-runs` at `/mnt/halo-runs`. The pinned Halo 1.3.0 Hopper image was `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5`. [Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-gnzL48DcROSKweh5VEIzgW)
+
+The run used Modal CLI 1.6.4. From a clean checkout of that commit, use a fresh run ID for each rerun.
+
+```bash
+RUN_ID=ministral-sft-v01-seed42-20261209
+ENVIRONMENT=white-circle-halo-hackathon
+env -u HALO_HF_DATASET_READ_TOKEN HALO_MODAL_MOUNT=/mnt/halo-runs MODAL_IMAGE_BUILDER_VERSION=2025.06 \
+  modal run --env "$ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py \
+  --run-id "$RUN_ID" --train --wandb-mode disabled
+```
+
+- **Config and inputs.** The launcher ran `halo launch sft /mnt/halo-runs/evaluations/ministral-sft-v01-seed42-20261209/pilot.yaml -n 1`. It resolved the [checked-in recipe](../competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml) with train and output paths under `/mnt/halo-runs`. The resolved YAML SHA-256 is `c41ca48528788499e711fdddaf981b1e0b5e777b4664a5d01ff8ba857f3dac5b`. Model `mistralai/Ministral-3-8B-Instruct-2512-BF16` was pinned to `fb3313d27dd71163eb24636a1845883489b542f2`. The private `neomatrix369/white-circle-halo-hackathon` dataset was pinned to `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. Its release manifest SHA-256 was `cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047` and the verified train Parquet SHA-256 was `aa25b6c6245b37b159346fb212dd83b87e98b2fd12cf6229e4e7beff3d650cc9`.
+- **Checkpoint.** `halo-runs:/evaluations/ministral-sft-v01-seed42-20261209/training/checkpoint-4/`. After the Volume commit, an independent CLI download retrieved all nine files. The downloaded `trainer_state.json` confirmed step 4 and epoch 2. The adapter weights SHA-256 `04179e68f0b0b11cfcc5afc459f7ab3b2a5c9f6f8174501e460556c9116c52e1` and config SHA-256 `0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8` matched the evaluator's hashes. The same run directory holds `pilot.yaml`, `training-data.json`, `training.log`, `adapter.json`, and `timing.json`.
+- **Evaluation.** The saved adapter reloaded and scored 4/6 on development and 3/8 on regression at each of evaluation seeds 17, 29, and 43. This matches the prior pilot scores. The final holdout was not scored in this run.
+- **Runtime and actual cost.** The worker took 181.94 seconds, with 70.13 seconds for training and save and 7.055 seconds reported by the trainer. The Modal app lifetime was 211 seconds (19:26:53–19:30:24 UTC). Modal metered $0.25533393 USD before credits, including $0.23115755 for H100. Cost sums the resource rows matching the exact app and environment from `modal billing report --start 2026-12-09 --end 2026-12-10 --resolution h --show-resources --json`.
+
+Retrieve the checkpoint into an existing local directory.
+
+```bash
+mkdir -p ./halo-checkpoint-copy
+modal volume get --env "$ENVIRONMENT" halo-runs \
+  "/evaluations/$RUN_ID/training/checkpoint-4/" ./halo-checkpoint-copy/
+```
