@@ -104,7 +104,7 @@ training run.
 - Full key-by-key trace and Hub matrix: [competition/ministral3-sft-config-audit.md](../competition/ministral3-sft-config-audit.md).
 - Next: add `model_revision: fb3313d27dd71163eb24636a1845883489b542f2` to the draft, then a bounded run at the draft's batch size and length.
 
-## Draft single-H100 LoRA config run on Modal on 2026-12-09 at 00:30 UTC
+## Draft single-H100 LoRA config run on Modal on 2026-12-09 at 00:05 UTC
 
 **Stage:** the draft config runs end to end at its real settings. No quality evaluation.
 
