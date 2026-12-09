@@ -87,7 +87,7 @@ training run. For a fresh Modal run, use the [current environment commands](../h
 - Generic Qwen3 4B LoRA on UltraChat (32 rows): `checkpoint-2` saved, reloaded and generated "2 plus 2 is 4." This checks the image and launcher only, not Mistral.
 - Ministral 3 8B LoRA on the output-prediction v0.1 pilot (12 train / 6 dev rows), batch size 1, 1,024-token cap: `checkpoint-2` saved, reloaded and generated an answer. Full schedule, peak memory and task quality are not yet tested.
 - GPU: NVIDIA H100 80GB HBM3, image `hopper-1.3.0`. Reported Modal cost $0.58 total for 4 apps, including 2 failed launcher attempts.
-- Commands, YAMLs, timings and costs: [competition/sft-smoke-runs.md](../competition/sft-smoke-runs.md).
+- Commands, YAMLs, timings and costs are in the [smoke run record](../competition/sft-smoke-runs.md). The [two Qwen3 setup failures](../competition/sft-smoke-runs.md#qwen3-sft-smoke-setup-failures) were resolved by client-side input mounting and a fresh trainer output directory. The same SFT+LoRA recipe passed on retry.
 - Next: baseline evaluation of the base model, then a bounded LoRA run from the draft config.
 
 ## Model and SFT config check (Learning Guide 2-2) on 2026-12-08 at 23:55 UTC
@@ -254,7 +254,7 @@ Four nWave reviewers checked `ft-mistral` from `f2fb8822` through `7a13eb99`. Th
 - **Recipe.** `mistralai/Ministral-3-8B-Instruct-2512-BF16` at `fb3313d27dd71163eb24636a1845883489b542f2`, seed 42, LoRA rank 16 and alpha 32, microbatch 3 with 2 accumulation steps, context cap 2,048, no packing, and four updates over two epochs with zero warmup steps. All 12 rows used the same explicit system message. Re-rendering them with different dates produced identical prompts. [Four-update recipe](../competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml)
 - **Inputs.** The smoke read `neomatrix369/white-circle-halo-hackathon` v0.1 at `4f17a719e8bc51fb6c12cbae84ec1610e834f594` from the archived `dataset/train` directory. The train Arrow SHA-256 was `6b9a6f07a6fea63f3319d40b94897b983e9172b6000fd7e2cbfa2b16f44d810d`. Halo normalized 12 train rows and 12 placeholder `test` rows. Both ordered ID lists matched the frozen train split. Tokenization dropped zero rows and the trainer ran no evaluation. The earlier paired pilot loaded six development rows as `test`.
 - **Output.** `/mnt/halo/evaluations/output-prediction-train-only-h100-20261209/training` on `halo-runs`. `checkpoint-4` reloaded and generated eight tokens. The resolved YAML, trainer log, and verification JSON are in the parent run directory.
-- **Modal pilot rerun.** `--run-id output-prediction-train-only-launcher-20261209 --train --wandb-mode disabled` fetched only the pinned train Parquet for SFT. The staged Arrow matched the smoke hash and the trainer repeated the 12 train and 12 placeholder counts, zero dropped rows, and four updates without evaluation. It saved `/mnt/halo/evaluations/output-prediction-train-only-launcher-20261209/training/checkpoint-4`. The separate evaluator loaded the adapter and averaged 4/6 development and 3/8 regression across the three evaluation seeds. The run took 175.73 seconds in the job, including 70.59 seconds for training and save, and cost $0.22110287. [Modal pilot rerun](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-Qs6dIWgS8FQa89LwaT5ZY6)
+- **Modal pilot rerun.** After two [verification wrapper setup failures](#ministral-train-only-sft-launcher-failures-on-2026-12-09), `--run-id output-prediction-train-only-launcher-20261209 --train --wandb-mode disabled` fetched only the pinned train Parquet for SFT. The staged Arrow matched the smoke hash and the trainer repeated the 12 train and 12 placeholder counts, zero dropped rows, and four updates without evaluation. It saved `/mnt/halo/evaluations/output-prediction-train-only-launcher-20261209/training/checkpoint-4`. The separate evaluator loaded the adapter and averaged 4/6 development and 3/8 regression across the three evaluation seeds. The run took 175.73 seconds in the job, including 70.59 seconds for training and save, and cost $0.22110287. [Modal pilot rerun](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-Qs6dIWgS8FQa89LwaT5ZY6)
 
 ## SFT target and evaluation agreement on 2026-12-09
 
@@ -288,3 +288,22 @@ mkdir -p ./halo-checkpoint-copy
 modal volume get --env "$ENVIRONMENT" halo-runs \
   "/evaluations/$RUN_ID/training/checkpoint-4/" ./halo-checkpoint-copy/
 ```
+
+## Ministral train-only SFT launcher failures on 2026-12-09
+
+Two apps failed on the same verification wrapper before it could invoke `halo launch sft`. Both used a private working tree based on `cf0e5c97`, the intended [four-update Ministral SFT+LoRA recipe](../competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml) with seed 42 and the 12 frozen training rows, `huggingface-secret`, `halo-runs` v2 at `/mnt/halo`, and `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5`. The wrapper requested `H100!`. Neither failed attempt generated a resolved trainer YAML or trainer log. [Wrapper source and launch transcript](https://app.devin.ai/sessions/eb317dc7ea344e89994ea073fe6cbe85)
+
+Both failed runs used this command from the scratch checkout, with `MODAL_ENVIRONMENT=white-circle-halo-hackathon` also set:
+
+```bash
+MODAL_IMAGE_BUILDER_VERSION=2025.06 ../.venv/bin/modal run --env white-circle-halo-hackathon verify_training_entry.py::verify_launcher > ../launcher-smoke.log 2>&1
+```
+
+- At 18:37:23 UTC, import of `competition.output_prediction.evaluation.modal_pilot` failed in the remote container. The repeated import errors belong to one Modal app. Modal's resource report lists H100, and the import failed before the worker's GPU preflight. The retry staged `modal_pilot.py` explicitly in the image. [Import failure log](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-CLUbixicfjpxBsuRZudVbJ)
+- At 18:37:56 UTC, the retry got past import and the wrapper's H100 check. Modal metered H100. It then raised `FileExistsError` at `/mnt/halo/evaluations/output-prediction-train-only-launcher-20261209`. The direct launcher had started in the same run directory while the wrapper retry was queued. [Directory collision log](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-0UsjJ1C6RYWIhnRF99A1lM) · [Launch chronology](https://app.devin.ai/sessions/eb317dc7ea344e89994ea073fe6cbe85)
+
+The supported `competition/output_prediction/evaluation/modal_pilot.py` launcher completed the train-only smoke with the same SFT+LoRA recipe and saved `checkpoint-4`. The resolved `pilot.yaml` and `training.log` are in `halo-runs:/evaluations/output-prediction-train-only-launcher-20261209/` in the competition environment. The full v0.1 SFT candidate also passed. Use the supported launcher with a fresh run ID for any future SFT run. [Passing train-only run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-Qs6dIWgS8FQa89LwaT5ZY6) · [Full candidate](#first-full-v01-sft-candidate-on-2026-12-09)
+
+### Handling repeated SFT failures
+
+If the same SFT path fails twice, record both attempts here with the exact commands, resolved configs or the intended recipe if setup prevented resolution, requested and observed GPUs, Halo image, exact errors, private log locations, and the next action. Fix the smallest verified setup or data issue first. A change of training method, including GRPO, requires an explicit plan update and user authorization. Work on a public repository requires separate authorization.

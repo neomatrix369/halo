@@ -37,7 +37,21 @@ Prompt: “What is 2 plus 2? Answer in one sentence.” System message: “You a
 
 Rates checked 2026-12-08 on [Modal pricing](https://modal.com/pricing): H100 $0.001192/s, H200 $0.001386/s. Workspace CLI rates were $4.29/h and $4.99/h, respectively. The estimate excludes time outside the timed function bodies and non-GPU charges. Reported app costs come from `modal billing report --for today --show-resources --json` and include GPU, CPU, RAM and app egress, before applying credits or shared Volume storage charges.
 
-Two earlier Qwen attempts did not train: [startup import](https://modal.com/apps/neomatrix369/main/ap-nJZVN1p0uRQxO1WJVSH6cJ) (`IndexError: 2` resolving the repo root from Modal's flattened remote module; $0.00533979), and [output directory validation](https://modal.com/apps/neomatrix369/main/ap-VwVHAZZMnRd24uTV8mCBuA) (Halo refused an output directory containing the staged dataset and YAML; $0.05757442). The launcher now resolves local input files only in the client and uses a separate, initially nonexistent trainer output directory. The four smoke apps totaled $0.57531152 and all stopped with zero tasks.
+## Qwen3 SFT smoke setup failures
+
+On December 8, two Modal apps on the Qwen3 SFT+LoRA smoke path failed before the first optimizer step. Both used `neomatrix369/main`, `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, Modal Image Builder `2025.06`, and requested one H100. Modal's per-app billing identifies H100 for both apps.
+
+The original submission commands were:
+
+```bash
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe qwen3 --run-id smoke-qwen3-20261208-a > /home/ubuntu/repos/halo-sft-qwen3.log 2>&1
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe qwen3 --run-id smoke-qwen3-20261208-b > /home/ubuntu/repos/halo-sft-qwen3-b.log 2>&1
+```
+
+- `-a` failed during the remote import with `IndexError: 2` at `Path(__file__).resolve().parents[2]`. Modal imported a flattened module, so the launcher moved the repo-root lookup and input mounts to the client. The intended config was the [Qwen3 UltraChat LoRA smoke](#generic-qwen3). The import failed before GPU preflight, config generation, or the inner Halo command. The same client command first failed before app creation because the remote destinations passed to `add_local_file` were `Path` objects. The client passed strings on the retry. Modal metered $0.00533979 for the failed app. [App log](https://modal.com/apps/neomatrix369/main/ap-nJZVN1p0uRQxO1WJVSH6cJ) · [Client session](https://app.devin.ai/sessions/f3c243b24036448c9a806859ffe53fd5)
+- `-b` reported an NVIDIA H100 80GB HBM3 in preflight. It ran `halo launch sft /mnt/halo/checkpoints/smoke-qwen3-20261208-b/smoke.yaml -n 1`, and Halo exited 1 because `output_dir` already held the staged `dataset` and `smoke.yaml`. The original config is at `halo-runs:/checkpoints/smoke-qwen3-20261208-b/smoke.yaml` in Modal `main`, SHA-256 `7da60986cec6747432468526a9af3f2c0b1401691bbff6d8e33dcbcda97605b0`. Its only differences from the [passing YAML](#generic-qwen3) are `dataset` pointing to the `-b` run and `output_dir` pointing to that run's root. The trainer log is at `halo-runs:/checkpoints/smoke-qwen3-20261208-b/log/run.log`. Modal metered $0.05757442. [App log](https://modal.com/apps/neomatrix369/main/ap-VwVHAZZMnRd24uTV8mCBuA)
+
+The launcher set `output_dir` to a fresh `training/` subdirectory. Attempt `-c` used the same SFT+LoRA recipe, completed two steps, saved and reloaded `checkpoint-2`, and generated an answer. The smoke failure is resolved. The four apps totaled $0.57531152 and all stopped with zero tasks. [Passing retry](https://modal.com/apps/neomatrix369/main/ap-Gb2iLQdxiBSb2RkcvS9BPW) · [Historical log and Volume commands](modal-main-history.md#inspect-an-earlier-run)
 
 ## Reproduction
 
