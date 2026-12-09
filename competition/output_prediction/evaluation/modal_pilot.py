@@ -62,6 +62,15 @@ if modal.is_local():
 volume = modal.Volume.from_name("halo-runs", version=2)
 
 
+def reject_invalid_run_mode(train: bool, adapter_path: str, final: bool) -> None:
+    if train and (adapter_path or final):
+        raise ValueError("Training scores development and regression for its new checkpoint")
+    if final and not adapter_path:
+        raise ValueError("Pass the selected private checkpoint with --adapter-path for final evaluation")
+    if adapter_path and not Path(adapter_path).is_relative_to(MOUNT):
+        raise ValueError(f"Pass a checkpoint on the Volume at {MOUNT}")
+
+
 @app.function(
     image=image,
     gpu="H100!",
@@ -72,6 +81,7 @@ volume = modal.Volume.from_name("halo-runs", version=2)
     scaledown_window=2,
 )
 def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking: dict[str, str]) -> str:
+    reject_invalid_run_mode(train, adapter_path, final)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", run_id):
         raise ValueError("Run ID must be 1–64 lowercase letters, digits or hyphens and start with a letter or digit")
     deadline = time.monotonic() + WORK_BUDGET_SECONDS
@@ -211,12 +221,7 @@ def main(
     wandb_project: str = "",
     wandb_entity: str = "",
 ):
-    if train and (adapter_path or final):
-        raise ValueError("Training scores development and regression for its new checkpoint")
-    if final and not adapter_path:
-        raise ValueError("Pass the selected private checkpoint with --adapter-path for final evaluation")
-    if adapter_path and not Path(adapter_path).is_relative_to(MOUNT):
-        raise ValueError(f"Pass a checkpoint on the Volume at {MOUNT}")
+    reject_invalid_run_mode(train, adapter_path, final)
     if wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("--wandb-mode must be online, offline, or disabled")
     tracking = {"WANDB_MODE": wandb_mode}

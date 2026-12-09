@@ -25,6 +25,8 @@ For the final submission, the public rules call for public code, configs, data g
 
 ## Run
 
+Standalone generation and tokenizer preflight default to development and regression. Select the checkpoint before passing `--split final_eval`. Reserve v0.1 final scores and examples from future tuning. If they inform a recipe change, use fresh reviewed families for an independent final comparison.
+
 From the checkout root, verify counts, byte hashes, and train/holdout isolation, then run the manually labeled scorer fixtures.
 
 ```bash
@@ -45,8 +47,9 @@ python -m competition.output_prediction.evaluation.verify_halo_prompt_parity
 python -m competition.output_prediction.evaluation.evaluate --split dev --split regression
 
 # Final base and selected-adapter measurements, each including regression
-python -m competition.output_prediction.evaluation.evaluate
-python -m competition.output_prediction.evaluation.evaluate --adapter "$ADAPTER_REPO" --adapter-revision "$ADAPTER_REVISION"
+python -m competition.output_prediction.evaluation.evaluate --split final_eval --split regression
+python -m competition.output_prediction.evaluation.evaluate --split final_eval --split regression \
+  --adapter "$ADAPTER_REPO" --adapter-revision "$ADAPTER_REVISION"
 ```
 
 ## Private Modal pilot

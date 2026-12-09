@@ -64,7 +64,7 @@ training run.
   `:hopper`). Release tag `v1.3.0` is the newest Halo tag; the image's `/workspace` is Halo 1.3.0.
 - Competition base: `base_commit` `2e91de0e3aab1387d608845ecc3ec119c7924775` descends from `v1.3.0`.
   Six commits between them touch `halo/` or `scripts/training/`, and the image runs its own 1.3.0 copy,
-  not this checkout. `halo/competition` has moved on to `d1828363` (fixes #436 to #443).
+  not this checkout. The upstream `competition` branch had reached `d1828363` (fixes #436 to #443).
 - Ran `MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_hopper_smoke.py`
   (Modal client 1.6.4, workspace neomatrix369, app `ap-MbXIVScj6ov06IrVrwpAIG`). It ran on one
   NVIDIA H100 80GB HBM3 (driver 620.70.06). The bf16 matmul, `huggingface-secret`, and the `halo-runs`
@@ -204,3 +204,9 @@ All six final answers from each model at each seed had valid tags and mismatched
 
 - The pinned H100 image passed prompt parity with the selected four-update recipe and loaded the original checkpoint with strict PEFT validation. The base and adapter reports matched the original held-out reports byte for byte. Replaying 84 predictions across 12 files reproduced every verdict. The Volume contains both reports, timing, prediction files, and two offline W&B runs under `/evaluations/nw-verify-37c97d-r2/`. [Saved-checkpoint verification](https://modal.com/apps/neomatrix369/main/ap-PoxRFxiRMNVRnVSKu3N1vZ)
 - A fresh H100 run using the checked-in recipe completed four updates and reproduced 4/6 development and 3/8 regression at seeds 17, 29 and 43. Its weights SHA-256 was `c530e72de15f2fbb65ff8780d65ee65dde8d84970d2ae02897313d11230c0173`. The previously selected checkpoint remains the source of the held-out results. [Training verification](https://modal.com/apps/neomatrix369/main/ap-rv50tMfea0QITsIdQuDpb1)
+
+## Split freeze audit on 2026-12-09 at 02:27 UTC
+
+- **Verified on `ft-mistral` at `f2fb8822`.** Recomputed the v0.1 manifest and four split hashes from the freeze first committed at `9f05fae7`. The scorer found zero duplicate IDs, family matches, normalized AST matches, or near-duplicates across 372 cross-split pairs. The six final items cover two asyncio families. [Split counts and hashes](data/output-prediction-dataset.md#frozen-splits)
+- **Verified original run inputs.** The saved Modal training dataset matched the 12 frozen train rows and 6 development validation rows after SFT conversion. The baseline and pilot adapter reports contained development and regression only. The final base and adapter reports matched their recorded hashes, and the final adapter matched the checkpoint hashes in the development report.
+- **Guarded future runs.** Standalone evaluation and tokenizer preflight default to development and regression. Final scoring requires explicit split selection, and the Modal worker rejects a request to train and score final in the same run. The evaluator and dataset checks passed locally (49 tests), along with Ruff and the documentation link check. [Evaluation commands](../competition/output_prediction/evaluation/README.md#run)

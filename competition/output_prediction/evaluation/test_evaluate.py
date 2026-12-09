@@ -1,14 +1,35 @@
-"""Check the evaluator's adapter-loading contract with a PEFT test double."""
+"""Check the evaluator's split routing and adapter-loading contract."""
 
 import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from . import evaluate
 from .evaluate import load_adapter
 
 SETTINGS = {"model": "example/base", "model_revision": "a" * 40}
 ADAPTER_REVISION = "b" * 40
+
+
+class TestEvaluationSplits(unittest.TestCase):
+    def test_final_split_requires_explicit_selection(self) -> None:
+        cases = (
+            ([], ("dev", "regression")),
+            (["--tokenizer-only"], ("dev", "regression")),
+            (["--split", "final_eval", "--split", "regression"], ("final_eval", "regression")),
+        )
+        # Interrupt after split selection, before generation can load model weights.
+        for arguments, expected in cases:
+            with self.subTest(arguments=arguments):
+                with (
+                    patch.object(sys, "argv", ["evaluate", *arguments]),
+                    patch.object(evaluate, "load_tokenizer"),
+                    patch.object(evaluate, "preflight", side_effect=RuntimeError("stop at preflight")) as preflight,
+                    self.assertRaisesRegex(RuntimeError, "stop at preflight"),
+                ):
+                    evaluate.main()
+                self.assertEqual(tuple(preflight.call_args.args[1]), expected)
 
 
 class TestAdapterLoading(unittest.TestCase):

@@ -100,7 +100,7 @@ def load_adapter(model, adapter, adapter_revision, settings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=SPLITS, action="append")
+    parser.add_argument("--split", choices=SPLITS, action="append", help="Defaults to dev and regression")
     parser.add_argument("--tokenizer-only", action="store_true", help="Check budgets without loading model weights")
     parser.add_argument("--adapter", help="Hugging Face repo containing a PEFT adapter")
     parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
@@ -130,7 +130,7 @@ def main():
     started = time.monotonic()
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
     all_splits = load_splits()
-    selected = args.split or (SPLITS if args.tokenizer_only else ("final_eval", "regression"))
+    selected = args.split or ("dev", "regression")
     splits = {name: all_splits[name] for name in selected}
     tokenizer = load_tokenizer(settings)
     tokens, budget = preflight(tokenizer, splits, settings)

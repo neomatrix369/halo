@@ -39,6 +39,20 @@ class TestModalPilot(unittest.TestCase):
     def setUp(self):
         self.pilot = load_pilot()
 
+    def test_remote_rejects_invalid_training_and_final_combinations(self) -> None:
+        cases = (
+            (True, "", True, "Training scores development and regression"),
+            (True, str(self.pilot.MOUNT / "adapter"), False, "Training scores development and regression"),
+            (False, "", True, "Pass the selected private checkpoint"),
+        )
+        for train, adapter_path, final, message in cases:
+            with (
+                self.subTest(train=train, adapter_path=adapter_path, final=final),
+                patch.object(self.pilot.shutil, "disk_usage", side_effect=AssertionError("entered run setup")),
+                self.assertRaisesRegex(ValueError, message),
+            ):
+                self.pilot.run_pilot("example", train, adapter_path, final, {"WANDB_MODE": "disabled"})
+
     def test_wandb_error_and_timeout_leave_both_scores_published(self):
         started = []
         deadlines = set()
