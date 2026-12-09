@@ -6,9 +6,10 @@ import json
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from datasets import Dataset, DatasetDict
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, hf_hub_download
 
 from .convert import SYSTEM_PROMPT, convert_records, read_jsonl
 
@@ -18,6 +19,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 LICENSE_FILES = ("LICENSE", "APACHE-2.0.txt")
 RELEASE_FILES = ("README.md", RELEASE_MANIFEST, *LICENSE_FILES, *(f"data/{split}.parquet" for split in SPLITS))
 PRIVATE_STAGING_REPO = "neomatrix369/white-circle-halo-hackathon"
+PILOT_HUB_REVISION = "4f17a719e8bc51fb6c12cbae84ec1610e834f594"
+PILOT_RELEASE_SHA256 = "cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047"
 APPROVED_CANONICAL_SHA256 = "362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595"
 
 
@@ -126,13 +129,43 @@ def build_release(canonical: Path, output: Path) -> None:
         (output / license_file).write_bytes((REPO_ROOT / license_file).read_bytes())
 
 
-def get_verified_parquet(path: Path, split: str, spec: Mapping) -> Dataset:
+def get_verified_parquet(path: Path, split: str, spec: Mapping, *, cache_dir: str | None = None) -> Dataset:
     if get_sha256(path) != spec["sha256"]:
         raise ValueError(f"Parquet SHA-256 mismatch for {split}")
-    dataset = Dataset.from_parquet(str(path))
+    dataset = Dataset.from_parquet(str(path), cache_dir=cache_dir, keep_in_memory=cache_dir is not None)
     if set(dataset.column_names) != {"id", "family", "messages"} or list(dataset["id"]) != spec["ids"]:
         raise ValueError(f"Parquet schema or split IDs mismatch for {split}")
     return dataset
+
+
+def load_pilot_hub_splits(names: tuple[str, ...]) -> tuple[dict[str, Dataset], dict]:
+    """Verify and load only the requested Parquets from the immutable v0.1 release."""
+    token = os.environ.get("HALO_HF_DATASET_READ_TOKEN") or os.environ.get("HF_TOKEN")
+    if not token:
+        raise ValueError("HALO_HF_DATASET_READ_TOKEN or HF_TOKEN is required for the private dataset")
+    hub = {
+        "repo_id": PRIVATE_STAGING_REPO,
+        "repo_type": "dataset",
+        "revision": PILOT_HUB_REVISION,
+        "token": token,
+        "force_download": True,
+    }
+    splits = {}
+    with TemporaryDirectory() as cache:
+        manifest = Path(hf_hub_download(filename=RELEASE_MANIFEST, cache_dir=cache, **hub))
+        if get_sha256(manifest) != PILOT_RELEASE_SHA256:
+            raise ValueError("Release manifest SHA-256 mismatch")
+        specs = json.loads(manifest.read_text(encoding="utf-8"))["splits"]
+        for name in names:
+            spec = specs[name]
+            path = Path(hf_hub_download(filename=f"data/{name}.parquet", cache_dir=cache, **hub))
+            splits[name] = get_verified_parquet(path, name, spec, cache_dir=cache)
+    return splits, {
+        "repo_id": PRIVATE_STAGING_REPO,
+        "revision": PILOT_HUB_REVISION,
+        "release_manifest_sha256": PILOT_RELEASE_SHA256,
+        "splits": {name: {"rows": len(rows), "sha256": specs[name]["sha256"]} for name, rows in splits.items()},
+    }
 
 
 def stage_training_data(train: Path, dev: Path, output: Path, *, manifest: Path, manifest_sha256: str) -> None:

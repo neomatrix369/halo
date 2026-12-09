@@ -50,6 +50,7 @@ if modal.is_local():
         "evaluation/tracking.py",
         "evaluation/train_pilot.py",
         "evaluation/verify_halo_prompt_parity.py",
+        "halo_sft/build_hf_release.py",
         "halo_sft/convert.py",
         PILOT_RECIPE,
         "splits/freeze_splits.py",
@@ -101,8 +102,11 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
     start = time.monotonic()
     try:
         with (destination / "checks.log").open("w", encoding="utf-8") as checks:
+            audit = [sys.executable, "-m", f"{EVALUATION}.score"]
+            if not final:
+                audit.append("--development-audit")
             for command in (
-                [sys.executable, "-m", f"{EVALUATION}.score"],
+                audit,
                 [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"],
                 [
                     sys.executable,
@@ -120,6 +124,7 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
             sys.executable,
             "-m",
             f"{EVALUATION}.evaluate",
+            "--hub-dataset",
             "--split",
             "final_eval" if final else "dev",
             "--split",
@@ -229,7 +234,13 @@ def main(
         tracking["WANDB_PROJECT"] = wandb_project
     if wandb_entity:
         tracking["WANDB_ENTITY"] = wandb_entity
-    pilot = run_pilot
+    secrets = []
     if wandb_mode == "online":
-        pilot = pilot.with_options(secrets=[modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"])])
+        secrets.append(modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"]))
+    # Modal applies secrets in order. The dataset secret takes precedence over halo-env's HF_TOKEN.
+    if os.environ.get("HALO_HF_DATASET_READ_TOKEN"):
+        secrets.append(modal.Secret.from_local_environ(["HALO_HF_DATASET_READ_TOKEN"]))
+    else:
+        secrets.append(modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"]))
+    pilot = run_pilot.with_options(secrets=secrets)
     sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking) + "\n")

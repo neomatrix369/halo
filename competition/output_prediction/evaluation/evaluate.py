@@ -36,7 +36,7 @@ def preflight(tokenizer, splits, settings):
     max_prompt = max_answer = 0
     for rows in splits.values():
         for row in rows:
-            messages = to_sft_row(row)["messages"]
+            messages = row["messages"] if "messages" in row else to_sft_row(row)["messages"]
             ids = tokenizer.apply_chat_template(
                 messages[:-1], tokenize=True, add_generation_prompt=True, return_dict=True
             )["input_ids"]
@@ -102,6 +102,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=SPLITS, action="append", help="Defaults to dev and regression")
     parser.add_argument("--tokenizer-only", action="store_true", help="Check budgets without loading model weights")
+    parser.add_argument(
+        "--hub-dataset", action="store_true", help="Read the selected splits from the pinned Hub release"
+    )
     parser.add_argument("--adapter", help="Hugging Face repo containing a PEFT adapter")
     parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
     parser.add_argument("--adapter-path", type=Path, help="Local PEFT checkpoint directory")
@@ -129,12 +132,24 @@ def main():
 
     started = time.monotonic()
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
-    all_splits = load_splits()
-    selected = args.split or ("dev", "regression")
-    splits = {name: all_splits[name] for name in selected}
+    selected = tuple(dict.fromkeys(args.split or ("dev", "regression")))
+    splits = load_splits(selected)
+    dataset_evidence = {}
+    if args.hub_dataset:
+        from ..halo_sft.build_hf_release import load_pilot_hub_splits  # noqa: PLC0415 — only Hub runs need datasets
+
+        datasets, dataset_evidence = load_pilot_hub_splits(selected)
+        for name, rows in splits.items():
+            hub_rows = list(datasets[name])
+            if hub_rows != [to_sft_row(row) for row in rows]:
+                raise ValueError(f"{name}: pinned Hub rows differ from the frozen scoring references")
+            for row, hub_row in zip(rows, hub_rows, strict=True):
+                row["messages"] = hub_row["messages"]
     tokenizer = load_tokenizer(settings)
     tokens, budget = preflight(tokenizer, splits, settings)
     if args.tokenizer_only:
+        if args.hub_dataset:
+            budget["dataset"] = dataset_evidence
         sys.stdout.write(json.dumps(budget, indent=2) + "\n")
         return
 
@@ -202,6 +217,8 @@ def main():
             name: sum(run["splits"][name]["groups"]["all"]["accuracy"] for run in runs) / len(runs) for name in splits
         },
     }
+    if args.hub_dataset:
+        report["dataset"] = dataset_evidence
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
     if args.wandb:
         log_evaluation(report, settings, time.monotonic() - started)

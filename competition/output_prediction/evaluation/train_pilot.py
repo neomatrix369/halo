@@ -1,14 +1,14 @@
 """Train one four-update Halo SFT/LoRA candidate using the frozen train split."""
 
 import argparse
+import json
 import subprocess
 from pathlib import Path
 
 import yaml
-from datasets import Dataset, DatasetDict
+from datasets import DatasetDict
 
-from ..halo_sft.convert import convert_records
-from .score import load_splits
+from ..halo_sft.build_hf_release import load_pilot_hub_splits
 from .tracking import training_tracking
 
 
@@ -18,16 +18,12 @@ def main():
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
 
-    splits = load_splits()
     staged = args.destination / "dataset"
     if staged.exists():
         raise FileExistsError(staged)
-    DatasetDict(
-        {
-            "train": Dataset.from_list(convert_records(splits["train"])),
-            "test": Dataset.from_list(convert_records(splits["dev"])),
-        }
-    ).save_to_disk(str(staged))
+    splits, evidence = load_pilot_hub_splits(("train", "dev"))
+    DatasetDict({"train": splits["train"], "test": splits["dev"]}).save_to_disk(str(staged))
+    (args.destination / "training-data.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
     config = yaml.safe_load(args.recipe.read_text(encoding="utf-8"))
     config.update(

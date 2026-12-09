@@ -12,23 +12,34 @@ def modal():
 
 
 @pytest.mark.parametrize("mode", ["online", "offline", "disabled"])
-def test_pilot_selects_tracking_secret(modal, monkeypatch, mode):
+@pytest.mark.parametrize("use_scoped_token", [False, True])
+def test_pilot_selects_dataset_and_tracking_secrets(modal, monkeypatch, mode, use_scoped_token):
     pilot = importlib.import_module("competition.output_prediction.evaluation.modal_pilot")
     run = Mock()
     run.remote.return_value = "/mnt/halo/evaluations/test-run"
     run.with_options.return_value = run
-    secret = Mock(return_value="wandb-secret-handle")
+    named_secret = Mock(side_effect=lambda name, **kwargs: name)
+    scoped_secret = Mock(return_value="scoped-dataset-secret")
     monkeypatch.setattr(pilot, "run_pilot", run)
-    monkeypatch.setattr(modal.Secret, "from_name", secret)
+    monkeypatch.setattr(modal.Secret, "from_name", named_secret)
+    monkeypatch.setattr(modal.Secret, "from_local_environ", scoped_secret)
+    monkeypatch.delenv("HALO_HF_DATASET_READ_TOKEN", raising=False)
+    if use_scoped_token:
+        monkeypatch.setenv("HALO_HF_DATASET_READ_TOKEN", "fake")
 
     pilot.main(run_id="test-run", wandb_mode=mode)
 
-    if mode == "online":
-        secret.assert_called_once_with("halo-env", required_keys=["WANDB_API_KEY"])
-        run.with_options.assert_called_once_with(secrets=["wandb-secret-handle"])
+    calls = [call("halo-env", required_keys=["WANDB_API_KEY"])] if mode == "online" else []
+    attached = ["halo-env"] if mode == "online" else []
+    if use_scoped_token:
+        scoped_secret.assert_called_once_with(["HALO_HF_DATASET_READ_TOKEN"])
+        attached.append("scoped-dataset-secret")
     else:
-        secret.assert_not_called()
-        run.with_options.assert_not_called()
+        scoped_secret.assert_not_called()
+        calls.append(call("huggingface-secret", required_keys=["HF_TOKEN"]))
+        attached.append("huggingface-secret")
+    assert named_secret.call_args_list == calls
+    run.with_options.assert_called_once_with(secrets=attached)
     run.remote.assert_called_once_with("test-run", False, "", False, {"WANDB_MODE": mode})
 
 

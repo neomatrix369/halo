@@ -5,6 +5,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from ..halo_sft.convert import to_sft_row
 from . import evaluate
 from .evaluate import load_adapter
 
@@ -30,6 +31,33 @@ class TestEvaluationSplits(unittest.TestCase):
                 ):
                     evaluate.main()
                 self.assertEqual(tuple(preflight.call_args.args[1]), expected)
+
+    def test_hub_evaluation_uses_only_selected_verified_conversations(self):
+        selected = ("final_eval", "regression")
+        hub_rows = {name: [to_sft_row(row) for row in rows] for name, rows in evaluate.load_splits(selected).items()}
+        args = ["evaluate", "--hub-dataset", "--split", "final_eval", "--split", "regression"]
+        load_path = "competition.output_prediction.halo_sft.build_hf_release.load_pilot_hub_splits"
+        with (
+            patch.object(sys, "argv", args),
+            patch(load_path, return_value=(hub_rows, {})) as load,
+            patch.object(evaluate, "load_tokenizer"),
+            patch.object(evaluate, "preflight", side_effect=RuntimeError("stop at preflight")) as preflight,
+            self.assertRaisesRegex(RuntimeError, "stop at preflight"),
+        ):
+            evaluate.main()
+        load.assert_called_once_with(selected)
+        for name, rows in preflight.call_args.args[1].items():
+            self.assertIs(rows[0]["messages"], hub_rows[name][0]["messages"])
+
+        hub_rows["final_eval"][0]["messages"][-1]["content"] = "a different label"
+        with (
+            patch.object(sys, "argv", args),
+            patch(load_path, return_value=(hub_rows, {})),
+            patch.object(evaluate, "load_tokenizer") as tokenizer,
+            self.assertRaisesRegex(ValueError, "pinned Hub rows differ"),
+        ):
+            evaluate.main()
+        tokenizer.assert_not_called()
 
 
 class TestAdapterLoading(unittest.TestCase):

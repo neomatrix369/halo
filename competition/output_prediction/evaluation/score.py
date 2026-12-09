@@ -12,6 +12,7 @@ from ..splits.freeze_splits import get_sha256, verify_isolation
 
 ROOT = Path(__file__).resolve().parent
 SPLITS = ("dev", "final_eval", "regression")
+DEVELOPMENT_SPLITS = ("train", "dev", "regression")
 ANSWER = re.compile(r"[ \t\r\n]*<answer>(.*?)</answer>[ \t\r\n]*", re.DOTALL)
 
 
@@ -30,7 +31,7 @@ def verdict(row, completion, finish_reason):
     return "correct" if answer == row["answer"] else "wrong_answer"
 
 
-def load_splits():
+def load_splits(names: tuple[str, ...] = ("train", *SPLITS)):
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
     directory = ROOT.parent / "splits" / settings["dataset_version"]
     manifest = directory / "manifest.json"
@@ -38,7 +39,7 @@ def load_splits():
         raise ValueError("Frozen data manifest SHA-256 mismatch")
     entries = json.loads(manifest.read_text(encoding="utf-8"))["splits"]
     splits = {}
-    for name in ("train", *SPLITS):
+    for name in names:
         entry = entries[name]
         path = directory / entry["file"]
         if get_sha256(path) != entry["sha256"]:
@@ -90,13 +91,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=SPLITS)
     parser.add_argument("--predictions", type=Path, help="JSONL with id, completion and finish_reason")
+    parser.add_argument("--development-audit", action="store_true", help="Audit train, dev, and regression")
     args = parser.parse_args()
     if bool(args.split) != bool(args.predictions):
         parser.error("Pass both --split and --predictions to score, or neither to verify and audit the frozen splits")
-    splits = load_splits()
     if args.predictions:
+        if args.development_audit:
+            parser.error("Choose either --development-audit or prediction scoring")
+        splits = load_splits((args.split,))
         report = score(splits[args.split], read_jsonl(args.predictions))
     else:
+        splits = load_splits(DEVELOPMENT_SPLITS) if args.development_audit else load_splits()
         report = {"counts": {name: len(rows) for name, rows in splits.items()}, "overlap": verify_isolation(splits)}
     sys.stdout.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
 

@@ -65,6 +65,7 @@ class TestModalPilot(unittest.TestCase):
                     command[3:], ["--recipe", str(self.pilot.REMOTE / self.pilot.PACKAGE / self.pilot.PILOT_RECIPE)]
                 )
             if command[2] == f"{self.pilot.EVALUATION}.evaluate":
+                self.assertEqual(command[3:8], ["--hub-dataset", "--split", "final_eval", "--split", "regression"])
                 self.assertNotIn("--wandb", command)
                 kind = "adapter" if "--adapter-path" in command else "baseline"
                 started.append(kind)

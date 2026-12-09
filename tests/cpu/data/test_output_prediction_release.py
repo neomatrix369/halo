@@ -41,6 +41,41 @@ def test_training_stage_checks_hashes_and_ids(prepared_release, tmp_path):
     assert list(loaded["test"]["id"]) == specs["dev"]["ids"]
 
 
+def test_pilot_downloads_only_selected_splits_at_pinned_revision(prepared_release, monkeypatch):
+    monkeypatch.setenv("HALO_HF_DATASET_READ_TOKEN", "test-dataset-token")
+    manifest = prepared_release / release.RELEASE_MANIFEST
+    digest = release.get_sha256(manifest)
+    monkeypatch.setattr(release, "PILOT_RELEASE_SHA256", digest)
+    download = Mock(side_effect=lambda *, filename, **kwargs: prepared_release / filename)
+    monkeypatch.setattr(release, "hf_hub_download", download)
+
+    splits, evidence = release.load_pilot_hub_splits(("dev", "regression"))
+
+    requests = [call.kwargs for call in download.call_args_list]
+    assert [request["filename"] for request in requests] == [
+        release.RELEASE_MANIFEST,
+        "data/dev.parquet",
+        "data/regression.parquet",
+    ]
+    assert all(request["revision"] == release.PILOT_HUB_REVISION for request in requests)
+    assert all(request["repo_id"] == release.PRIVATE_STAGING_REPO for request in requests)
+    assert all(request["token"] == "test-dataset-token" for request in requests)
+    specs = json.loads(manifest.read_text(encoding="utf-8"))["splits"]
+    assert evidence == {
+        "repo_id": release.PRIVATE_STAGING_REPO,
+        "revision": release.PILOT_HUB_REVISION,
+        "release_manifest_sha256": digest,
+        "splits": {name: {"rows": len(specs[name]["ids"]), "sha256": specs[name]["sha256"]} for name in splits},
+    }
+    assert list(splits["dev"]["id"]) == specs["dev"]["ids"]
+
+    manifest.write_text("{}", encoding="utf-8")
+    download.reset_mock()
+    with pytest.raises(ValueError, match="Release manifest SHA-256 mismatch"):
+        release.load_pilot_hub_splits(("dev",))
+    download.assert_called_once()
+
+
 def test_upload_verifies_release_and_returns_commit(prepared_release, monkeypatch):
     monkeypatch.setenv("HF_TOKEN", "unit-test")
     api = Mock()

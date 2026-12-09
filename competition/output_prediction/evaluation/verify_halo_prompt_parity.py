@@ -15,7 +15,7 @@ from halo.model_loading.tokenizer_setup import configure_run_tokenizer, load_pro
 
 from ..halo_sft.convert import to_sft_row
 from .evaluate import load_tokenizer, preflight
-from .score import ROOT, load_splits
+from .score import DEVELOPMENT_SPLITS, ROOT, load_splits
 
 
 def main():
@@ -33,7 +33,7 @@ def main():
     if args.tree_packing or recipe["packing"]:
         raise ValueError("Prompt parity expects the flat SFT recipe")
 
-    splits = {name: rows for name, rows in load_splits().items() if name != "final_eval"}
+    splits = load_splits(DEVELOPMENT_SPLITS)
     tokenizer = load_tokenizer(settings)
     eval_prompts, budget = preflight(tokenizer, splits, settings)
     training_tokenizer = resolve_tokenizer(load_processing_class(model, revision=revision))
