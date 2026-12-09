@@ -289,6 +289,27 @@ modal volume get --env "$ENVIRONMENT" halo-runs \
   "/evaluations/$RUN_ID/training/checkpoint-4/" ./halo-checkpoint-copy/
 ```
 
+## Frozen general-Python regression comparison on 2026-12-09
+
+Recounted the saved per-item verdicts for the eight frozen v0.1 `full_stdout` cases at seeds 17, 29, and 43. The historical base and pilot adapter were evaluated together. The first full v0.1 candidate is a separate checkpoint. Its saved verdicts matched the pilot adapter on every item and seed, and its comparison against the archived base also yielded a 37.5 percentage-point gain.
+
+| Model | Seed 17 | Seed 29 | Seed 43 | Mean accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| Ministral base | 0/8 | 0/8 | 0/8 | 0% |
+| Selected pilot `checkpoint-4` | 3/8 | 3/8 | 3/8 | 37.5% |
+| First full v0.1 `checkpoint-4` | 3/8 | 3/8 | 3/8 | 37.5% |
+
+Both adapters corrected two stdout mismatches (`asyncio-gather-exception-type`, `asyncio-task-cancelled`) and one invalid answer (`mutable-default-arg`). Five items stayed `wrong_answer` (`asyncio-yield-before-finish`, `generator-exhaustion`, `late-binding-closure`, `string-lexicographic-max`, `wrong-base-case`). There were zero correct-to-incorrect flips, zero new invalid answers, and zero truncations at every seed. The base had no passing cases on this split, so it cannot measure retention of answers the base already gets right. Greedy decoding repeated the same eight cases across the three seeds. The original five Level 1 smoke items were outside these counts.
+
+The Hub baseline and first full candidate reports matched the frozen dataset revision `4f17a719e8bc51fb6c12cbae84ec1610e834f594`, regression Parquet SHA-256 `99bdd43e0a0c8dfbb48b2c828098150826f04283c7b849bc2775d66f4b4bc2a6`, base revision `fb3313d27dd71163eb24636a1845883489b542f2`, and Hopper inference settings. The different reported token maxima describe the evaluated splits (`final_eval` plus `regression` or `dev` plus `regression`). Each example was generated independently with the same pinned 256-token cap. The first full candidate report matched the checkpoint weights hash above. No new inference job was needed for this verification.
+
+| Saved report on `halo-runs` | SHA-256 |
+| --- | --- |
+| `main:/evaluations/output-prediction-hub-final-20261209-r2/baseline.json` | `ea7d0337d570cf2fd756b770a04f7f362bc1f0cfacf932e2711133ef8e7decf3` |
+| `white-circle-halo-hackathon:/evaluations/ministral-sft-v01-seed42-20261209/adapter.json` | `e599b369106793dea8f9dc39de4200345b9b73e80e06d8db2ee50beb291732d5` |
+
+The original paired report hashes are in [Held-out comparison](#held-out-comparison-on-2026-12-09). Independent checks covered the [original pair](https://app.devin.ai/sessions/6a278a3fecb343959bd544572fc4ce97), [first full checkpoint](https://app.devin.ai/sessions/8746aee6db3449d7bfc55b9eb1cb59ad), and [per-item outcomes and benchmark coverage](https://app.devin.ai/sessions/448d8568f9ce4dca82e228af1dedf719).
+
 ## Ministral train-only SFT launcher failures on 2026-12-09
 
 Two apps failed on the same verification wrapper before it could invoke `halo launch sft`. Both used a private working tree based on `cf0e5c97`, the intended [four-update Ministral SFT+LoRA recipe](../competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml) with seed 42 and the 12 frozen training rows, `huggingface-secret`, `halo-runs` v2 at `/mnt/halo`, and `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5`. The wrapper requested `H100!`. Neither failed attempt generated a resolved trainer YAML or trainer log. [Wrapper source and launch transcript](https://app.devin.ai/sessions/eb317dc7ea344e89994ea073fe6cbe85)
