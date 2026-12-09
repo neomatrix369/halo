@@ -52,10 +52,10 @@ python -m competition.output_prediction.evaluation.evaluate --adapter "$ADAPTER_
 ## Private Modal pilot
 
 Run from the checkout root with Modal authenticated to the `main` environment that holds the `halo-runs`
-Volume and the `halo-env` Secret with `WANDB_API_KEY`. Use a unique run ID for each invocation. Run the
-baseline before training. Training stages the manifest-verified `train` and `dev` rows from the checkout
-as Halo's train/test pair, applies LoRA to the four-update pilot on one H100, and scores the local
-checkpoint with the same development and regression evaluator.
+Volume. Use a unique run ID for each invocation. Run the baseline before training. Training stages
+manifest-verified `train` and `dev` rows from the checkout as Halo's train/test pair, applies LoRA to
+the four-update pilot on one H100, and scores the checkpoint with the same development and regression
+evaluator.
 
 ```bash
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
@@ -65,8 +65,10 @@ MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_predict
 The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
 per-seed JSON report, and timings. Training also stores the resolved recipe, trainer log, and
 `training/checkpoint-4`. To score a saved checkpoint again, pass its absolute Volume path with
-`--adapter-path`. After selecting a checkpoint on development and checking regression, add `--final`
-to score both base and selected adapter on final evaluation and regression in one job.
+`--adapter-path`. Local and Hub adapters must declare the pinned base model and base revision in
+`adapter_config.json`. Evaluation fails if PEFT reports incomplete or unexpected adapter tensors.
+After selecting a checkpoint on development and checking regression, add `--final` to score both
+base and selected adapter on final evaluation and regression in one job.
 
 Modal writes the raw decoded completions under `baseline-predictions/` or `adapter-predictions/` in the run directory. Each `<split>-seed-<seed>.jsonl` file contains `id`, `completion`, and `finish_reason` (`stop` or `length`) for every row in one split. For direct evaluation, pass `--predictions-dir` with a new directory to write the same files.
 
@@ -79,15 +81,18 @@ python -m competition.output_prediction.evaluation.score --split dev --predictio
 ### Weights & Biases
 
 Both the Modal pilot and [SFT smoke launcher](../../../scripts/profiling/modal_sft_smoke.py) track
-online by default. Set `WANDB_PROJECT` in the `halo-env` Modal Secret to choose a project for both
-launchers. `--wandb-project` overrides it for one invocation. The fallback is `halo-output-prediction`.
+online by default. Online mode requires the `halo-env` Modal Secret with `WANDB_API_KEY`. Set
+`WANDB_PROJECT` in that Secret to choose a project for both launchers. `--wandb-project` overrides it for one invocation. The fallback is `halo-output-prediction`.
 Set `WANDB_ENTITY` in the same Secret or pass `--wandb-entity` to select the W&B account or team.
 
 Filter by the Modal run ID in the W&B **Group** column to see related training and evaluation runs.
 Halo's trainer logs loss, learning rate and other Trainer metrics. Evaluation logs per-seed scores,
-verdict counts, mean exact-match accuracy by split, and elapsed time. Prompts, completions, and
-checkpoints stay on the Volume. Use `--wandb-mode offline` to retain W&B records in the run directory
-without syncing, or `--wandb-mode disabled` to skip tracking.
+verdict counts, mean exact-match accuracy by split, and elapsed time. The Modal pilot commits
+scores and predictions before attempting evaluation tracking. Check `baseline-tracking.log` and
+`adapter-tracking.log` for tracking errors. Prompts, completions, and checkpoints stay on the Volume. Use `--wandb-mode offline` to retain W&B records in the run directory
+without syncing, or `--wandb-mode disabled` to skip tracking. Offline and disabled modes work
+without the W&B secret. The Ministral SFT smoke launcher still uses `huggingface-secret` with
+`HF_TOKEN` to stage the private dataset.
 
 Standalone `evaluate` uses W&B only when given `--wandb`. It accepts the usual W&B environment
 variables, including `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, and `WANDB_MODE`. The

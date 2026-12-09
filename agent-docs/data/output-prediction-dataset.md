@@ -100,6 +100,11 @@ python -B -m competition.output_prediction.splits.freeze_splits \
 diff -qr "$base/splits/v0.1" "$sources/rebuilt-v0.1"
 ```
 
+The freezer checks new training, development, and regression rows against the pinned v0.1 final split.
+It also checks new final rows against the v0.1 training, development, and regression splits. To check
+another release, pass `--prior-release /path/to/manifest.json` using its verified manifest and split files.
+The checks reject shared IDs, families, normalized code, and near duplicates.
+
 The audit evidence in `competition/output_prediction/audit/run_results.jsonl` preserves raw stdout and stderr,
 projected output, label comparisons and timings. Timing measurements are not byte-reproducible.
 
