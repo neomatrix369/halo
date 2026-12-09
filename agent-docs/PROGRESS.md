@@ -328,3 +328,43 @@ The supported `competition/output_prediction/evaluation/modal_pilot.py` launcher
 ### Handling repeated SFT failures
 
 If the same SFT path fails twice, record both attempts here with the exact commands, resolved configs or the intended recipe if setup prevented resolution, requested and observed GPUs, Halo image, exact errors, private log locations, and the next action. Fix the smallest verified setup or data issue first. A change of training method, including GRPO, requires an explicit plan update and user authorization. Work on a public repository requires separate authorization.
+
+## v0.1 candidate error review and decision on 2026-12-09
+
+**Decision — iterate.** Keep the [full v0.1 checkpoint](#first-full-v01-sft-candidate-on-2026-12-09) as the comparison point. The candidate improves exact-match output and formatting on the smoke sets. Its two development misses are real stdout errors, and the regression base scored 0/8, so the regression set cannot verify retention. The playbook calls for measurable improvement and regression checks before lock. The reviewed records specify no numerical lock threshold.
+
+### Development and regression evidence
+
+Compared the full v0.1 adapter from `cf9670988446f00b4171e52b164afdb0ac5e2c8a` with the matched base rerun from `8d044c66d2c4d4b3d05c8c0cb75e7a26a215830e`. The revisions have identical `competition/output_prediction` trees. Both reports pin the same base, data release and split hashes. Greedy predictions were identical across evaluation seeds 17, 29 and 43. The counts below are per seed and the spread was zero.
+
+| Development family | Base | Full adapter |
+| --- | ---: | ---: |
+| `generator_send` | 0/3 | 3/3 |
+| `generator_throw_recovery` | 0/3 | 1/3 |
+| All development | 0/6 | 4/6 |
+
+| Development case | Base → adapter | Error analysis |
+| --- | --- | --- |
+| `pilot-3ee566bcb66450c98424` | Wrong → correct | Removed extra newlines inside the answer tags. |
+| `pilot-6780d98c10919227b05c` | Wrong → correct | Removed extra newlines inside the answer tags. |
+| `pilot-e4f6a89989bb7084d758` | Wrong → correct | Removed extra newlines inside the answer tags. |
+| `pilot-06654de12c7ec04c3dac` | Wrong → correct | Removed extra newlines inside the answer tags. |
+| `pilot-a9cabf5928c6299084d7` | Wrong → wrong | Base included the expected lines with extra boundary newlines. Adapter stopped normally after two lines and omitted the final yield. |
+| `pilot-c3b0cccc5d3604b7a324` | Wrong → wrong | Base repeated the input as the recovery yield. Adapter printed the offset `10` instead of the input plus `10`. |
+
+Regression was 0/8 → 3/8. The [per-family regression verdicts](#frozen-general-python-regression-comparison-on-2026-12-09) also match this rerun. Two asyncio gains came from removing extra newlines inside the tags. `mutable-default-arg` gained a valid wrapper and the right values. The five remaining adapter errors are an empty payload for `asyncio-yield-before-finish`, reuse of a spent generator for `generator-exhaustion`, and incorrect closure binding, string ordering, and recursion outputs for `late-binding-closure`, `string-lexicographic-max`, and `wrong-base-case`. The base emitted the right `asyncio-yield-before-finish` value with extra newlines, so the empty adapter payload is a loss of valid stdout content even though both exact-match verdicts are wrong. There were no exact correct-to-wrong flips, new malformed responses, or truncations.
+
+Replayed 84 non-final predictions with `python -m competition.output_prediction.evaluation.score --split <split> --predictions <file>` and matched every saved verdict and aggregate. Re-executed the 14 development and regression programs on CPython 3.12.13 and matched every reference under the frozen stdout projection. The three scorer unit tests passed, and the development audit found zero flagged overlaps across 216 train, development and regression pairs. The extra payload newlines violate the [exact-match contract](../competition/output_prediction/evaluation/README.md#exact-match-contract). The replay found no scorer or label defect that warrants a change.
+
+| Saved report in `white-circle-halo-hackathon` on `halo-runs` | SHA-256 |
+| --- | --- |
+| `/evaluations/ministral-baseline-v01-matched-20261209/baseline.json` | `f74cd87342bed568641bf644a7c48ad7fa04aa80e96eee6e4361b54dede97d09` |
+| `/evaluations/ministral-sft-v01-seed42-20261209/adapter.json` | `e599b369106793dea8f9dc39de4200345b9b73e80e06d8db2ee50beb291732d5` |
+
+The raw completions sit beside the reports under `baseline-predictions/` and `adapter-predictions/`. [Matched base run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-ys3ddObWvnbCZ4lhP3ICMU) · [Full adapter run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-gnzL48DcROSKweh5VEIzgW)
+
+### Final-set status and next action
+
+The v0.1 final set is consumed. The [original pilot comparison](#held-out-comparison-on-2026-12-09) and the [paired full-checkpoint comparison](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-YoWFcqsNIiVGIoyScZHnRN) both used the same six final rows after candidate selection. The base and each adapter scored 0/6 at all three seeds. The full comparison ran on `8d044c66d2c4d4b3d05c8c0cb75e7a26a215830e` with the saved full checkpoint and v0.1 Hub pin. No replacement final split has a verified freeze. This error review used development and regression only and did not rerun final inference. [Full comparison and artifact hashes](https://app.devin.ai/sessions/3b59857e866c4590bd4363accccdad1f)
+
+**Next cycle — change training-set composition only.** Prepare a size-matched, execution-verified training variant with distinct templates that exercise exception recovery through the final yield and generator state after exhaustion. Keep the base, LoRA recipe, four-update budget, seed, prompt, inference and scorer fixed. Version the variant and audit it for overlap with all evaluation splits. Compare the new adapter, current adapter and base on the same frozen development and regression rows. Use additional base-correct probes on a separately versioned regression check to measure retention before lock. Reassess against the agreed quality criteria. Once a candidate passes, record the code commit, resolved training and inference config hashes, checkpoint hashes, and immutable dataset revision with split hashes before scoring a fresh, family-disjoint final set.
