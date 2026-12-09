@@ -50,11 +50,14 @@ image = (
     )
 )
 if modal.is_local():
-    source_dir = Path(__file__).resolve().parents[2] / PILOT
+    root = Path(__file__).resolve().parents[2]
+    source_dir = root / PILOT
+    tracking_path = Path("competition/output_prediction/evaluation/tracking.py")
     image = (
         image.add_local_file(source_dir / "sft_lora_single_h100.yaml", str(INPUTS / "sft_lora_single_h100.yaml"))
         .add_local_file(source_dir / "build_hf_release.py", str(INPUTS / PILOT / "build_hf_release.py"))
         .add_local_file(source_dir / "convert.py", str(INPUTS / PILOT / "convert.py"))
+        .add_local_file(root / tracking_path, str(INPUTS / tracking_path))
     )
 volume = modal.Volume.from_name("halo-runs", version=2)
 resources = {
@@ -125,10 +128,19 @@ def stage_data(recipe: str, destination: Path) -> None:
         )
 
 
-@app.function(**resources, secrets=[modal.Secret.from_name("huggingface-secret")], timeout=600)
-def train(recipe: str, run_id: str, keep_draft_settings: bool) -> str:
+@app.function(
+    **resources,
+    secrets=[
+        modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"]),
+        modal.Secret.from_name("huggingface-secret"),
+    ],
+    timeout=600,
+)
+def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[str, str]) -> str:
     report("train_enter")
     import yaml  # noqa: PLC0415
+
+    from competition.output_prediction.evaluation.tracking import training_tracking  # noqa: PLC0415
 
     verify_gpu()
     run = MOUNT / "checkpoints" / run_id
@@ -160,9 +172,10 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool) -> str:
             save_steps=STEPS,
             save_total_limit=1,
             save_only_model=True,
-            report_to="none",
             dataloader_num_workers=0,
         )
+    tracking_config, env = training_tracking(run, overrides={**tracking, "WANDB_RUN_GROUP": run_id})
+    config.update(tracking_config)
     config_path = run / "smoke.yaml"
     config_path.write_text(yaml.safe_dump(config, sort_keys=False))
     command = ["halo", "launch", "sft", str(config_path), "-n", "1"]
@@ -172,7 +185,7 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool) -> str:
         query = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "--loop-ms=200"]
         with TemporaryFile(mode="w+t") as samples, subprocess.Popen(query, stdout=samples) as monitor:
             try:
-                subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510)
+                subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510, env=env)
             finally:
                 monitor.terminate()
                 monitor.wait(timeout=5)
@@ -182,7 +195,7 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool) -> str:
             raise RuntimeError("GPU monitor returned no memory samples")
         report("gpu_memory_sampled", peak_used_mib=max(readings), samples=len(readings), interval_ms=200)
     else:
-        subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510)
+        subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510, env=env)
     report("launch_complete", seconds=time.monotonic() - start)
     checkpoints = sorted(output.glob("checkpoint-*"), key=lambda path: int(path.name.removeprefix("checkpoint-")))
     if not checkpoints:
@@ -248,7 +261,14 @@ def generate(recipe: str, checkpoint: str) -> None:
 
 
 @app.local_entrypoint()
-def main(recipe: str, run_id: str = "", keep_draft_settings: bool = False) -> None:
+def main(
+    recipe: str,
+    run_id: str = "",
+    keep_draft_settings: bool = False,
+    wandb_mode: str = "online",
+    wandb_project: str = "",
+    wandb_entity: str = "",
+) -> None:
     if recipe not in RECIPES:
         raise ValueError(f"Choose a recipe from {', '.join(RECIPES)}")
     if keep_draft_settings and recipe != "ministral3":
@@ -258,7 +278,14 @@ def main(recipe: str, run_id: str = "", keep_draft_settings: bool = False) -> No
         raise ValueError("Run ID must contain only letters, digits, underscores and hyphens")
     start = time.monotonic()
     report("train_submit", run_id=run_id, recipe=recipe, image=IMAGE)
-    checkpoint = train.remote(recipe, run_id, keep_draft_settings)
+    if wandb_mode not in ("online", "offline", "disabled"):
+        raise ValueError("--wandb-mode must be online, offline, or disabled")
+    tracking = {"WANDB_MODE": wandb_mode}
+    if wandb_project:
+        tracking["WANDB_PROJECT"] = wandb_project
+    if wandb_entity:
+        tracking["WANDB_ENTITY"] = wandb_entity
+    checkpoint = train.remote(recipe, run_id, keep_draft_settings, tracking)
     report("reload_submit", checkpoint=checkpoint)
     generate.remote(recipe, checkpoint)
     report("smoke_passed", run_id=run_id, seconds=time.monotonic() - start)

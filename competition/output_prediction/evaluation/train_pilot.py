@@ -9,6 +9,7 @@ from datasets import Dataset, DatasetDict
 
 from ..halo_sft.convert import convert_records
 from .score import load_splits
+from .tracking import training_tracking
 
 
 def main():
@@ -42,9 +43,11 @@ def main():
         save_total_limit=1,
         dataloader_num_workers=0,
     )
+    tracking, env = training_tracking(args.destination)
+    config.update(tracking)
     config_path = args.destination / "pilot.yaml"
     config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
-    subprocess.run(["halo", "launch", "sft", str(config_path), "-n", "1"], cwd="/workspace", check=True)
+    subprocess.run(["halo", "launch", "sft", str(config_path), "-n", "1"], cwd="/workspace", check=True, env=env)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import importlib.metadata
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 from huggingface_hub import hf_hub_download
@@ -13,6 +14,7 @@ from transformers import AutoTokenizer
 
 from ..halo_sft.convert import to_sft_row
 from .score import ROOT, SPLITS, load_splits, score
+from .tracking import log_evaluation
 
 
 def load_tokenizer(settings):
@@ -91,7 +93,10 @@ def main():
     parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
     parser.add_argument("--adapter-path", type=Path, help="Local PEFT checkpoint directory")
     parser.add_argument("--predictions-dir", type=Path, help="New directory for per-split, per-seed prediction JSONL")
+    parser.add_argument("--wandb", action="store_true", help="Log aggregate scores using the W&B environment")
     args = parser.parse_args()
+    if args.tokenizer_only and args.wandb:
+        parser.error("--wandb requires generation")
     if args.tokenizer_only and args.predictions_dir is not None:
         parser.error("--predictions-dir requires generation")
     if bool(args.adapter) != bool(args.adapter_revision) or (
@@ -109,6 +114,7 @@ def main():
             with (args.adapter_path / name).open("rb") as source:
                 adapter_hashes[name] = hashlib.file_digest(source, "sha256").hexdigest()
 
+    started = time.monotonic()
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
     all_splits = load_splits()
     selected = args.split or (SPLITS if args.tokenizer_only else ("final_eval", "regression"))
@@ -186,6 +192,18 @@ def main():
         },
     }
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
+    if args.wandb:
+        selection = {
+            "base_model": report["base_model"],
+            "base_revision": report["base_revision"],
+            "adapter_revision": report["adapter_revision"],
+            "adapter_sha256": report["adapter_sha256"],
+            "dataset_version": settings["dataset_version"],
+            "dataset_manifest_sha256": settings["dataset_manifest_sha256"],
+            "seeds": settings["seeds"],
+            "gpu": report["gpu"],
+        }
+        log_evaluation(report, selection, time.monotonic() - started)
 
 
 if __name__ == "__main__":
