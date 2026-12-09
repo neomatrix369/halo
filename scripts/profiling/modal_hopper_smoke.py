@@ -14,13 +14,17 @@ from pathlib import Path
 
 import modal
 
-from competition.modal_environment import ENVIRONMENT, HF_SECRET, VOLUME
-
-IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+from competition.modal_environment import (
+    ENVIRONMENT,
+    HF_SECRET,
+    HOPPER_IMAGE,
+    VOLUME,
+    require_competition_environment,
+)
 
 app = modal.App("halo-hopper-smoke")
 image = (
-    modal.Image.from_registry(IMAGE)
+    modal.Image.from_registry(HOPPER_IMAGE)
     .entrypoint([])
     .env(
         {
@@ -32,6 +36,7 @@ image = (
     )
 )
 if modal.is_local():
+    require_competition_environment(modal.config.config.get("environment"))
     settings = Path("competition/modal_environment.py")
     root = Path(__file__).resolve().parents[2]
     image = image.add_local_file(root / settings, str(Path("/root") / settings))

@@ -71,8 +71,11 @@ for the exact commit and manifest digest.
 ```bash
 export MODAL_ENVIRONMENT=white-circle-halo-hackathon
 export MODAL_IMAGE_BUILDER_VERSION=2025.06
-modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
-modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-train --train
+RUN_SUFFIX="$(date -u +%Y%m%d-%H%M%S)-$$"
+BASE_RUN_ID="pilot-base-$RUN_SUFFIX"
+TRAIN_RUN_ID="pilot-train-$RUN_SUFFIX"
+modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id "$BASE_RUN_ID"
+modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id "$TRAIN_RUN_ID" --train
 ```
 
 The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
@@ -82,16 +85,17 @@ recipe, trainer log, and `training/checkpoint-4`. To score a saved checkpoint ag
 `--adapter-path`. Local and Hub adapters must declare the pinned base model and base revision in
 `adapter_config.json`. Evaluation fails if PEFT reports incomplete or unexpected adapter tensors.
 After selecting a checkpoint on development and checking regression, add `--final` to score both
-base and selected adapter on final evaluation and regression in one job.
+base and selected adapter on final evaluation and regression in one job. The job verifies the
+checkpoint files and pinned base metadata before reading the holdout, checks Halo prompt parity
+on all splits, and reuses the verified dataset downloads for both scores.
 
 Modal writes the raw decoded completions under `baseline-predictions/` or `adapter-predictions/` in the run directory. Each `<split>-seed-<seed>.jsonl` file contains `id`, `completion`, and `finish_reason` (`stop` or `length`) for every row in one split. For direct evaluation, pass `--predictions-dir` with a new directory to write the same files.
 
-Download a file from the Volume and rescore it against the frozen references without model inference.
+With `BASE_RUN_ID` set to the saved baseline run ID, download a file from the Volume and rescore it against the frozen references without model inference.
 
 ```bash
-RUN_ID=pilot-base
 modal volume get --env "$MODAL_ENVIRONMENT" halo-runs \
-  "/evaluations/$RUN_ID/baseline-predictions/dev-seed-17.jsonl" ./dev-seed-17.jsonl
+  "/evaluations/$BASE_RUN_ID/baseline-predictions/dev-seed-17.jsonl" ./dev-seed-17.jsonl
 python -m competition.output_prediction.evaluation.score --split dev --predictions dev-seed-17.jsonl
 ```
 

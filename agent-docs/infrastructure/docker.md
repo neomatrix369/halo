@@ -356,14 +356,20 @@ container before you raise `dataloader_num_workers` ([Standard training launch](
 A minimal Modal app that runs one SFT recipe and keeps its checkpoints on a volume. Most recipes report to
 Weights & Biases, so it passes `--report_to=none` to run without a key. For the competition
 workspace, select the [Halo Modal environment](../../human-docs/modal.md#halo-competition-environment)
-and use `modal run --env "$MODAL_ENVIRONMENT" <launcher.py>::train`.
+and save the example as `train_halo_modal.py`.
+
+```bash
+modal run --env "$MODAL_ENVIRONMENT" train_halo_modal.py::train
+```
 
 ```python
 import subprocess
 
 import modal
 
-image = modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper").entrypoint([])  # drops the banner
+image = modal.Image.from_registry(
+    "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5"
+).entrypoint([])
 app = modal.App("halo-sft", image=image)
 volume = modal.Volume.from_name("halo-runs", version=2)
 

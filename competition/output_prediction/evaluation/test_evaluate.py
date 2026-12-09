@@ -1,12 +1,16 @@
 """Check the evaluator's split routing and adapter-loading contract."""
 
+import json
+import shutil
 import sys
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from ..halo_sft.convert import to_sft_row
-from . import evaluate
+from . import evaluate, score
 from .evaluate import load_adapter
 
 SETTINGS = {"model": "example/base", "model_revision": "a" * 40}
@@ -15,24 +19,44 @@ ADAPTER_REVISION = "b" * 40
 
 class TestEvaluationSplits(unittest.TestCase):
     def test_final_split_requires_explicit_selection(self) -> None:
-        cases = (
-            ([], ("dev", "regression")),
-            (["--tokenizer-only"], ("dev", "regression")),
-            (["--split", "final_eval", "--split", "regression"], ("final_eval", "regression")),
-        )
-        # Interrupt after split selection, before generation can load model weights.
-        for arguments, expected in cases:
-            with self.subTest(arguments=arguments):
+        """CONTRACT_SHAPE: bounded-change."""
+        settings_file = evaluate.ROOT / "inference.json"
+        settings = json.loads(settings_file.read_text())
+        frozen = evaluate.ROOT.parent / "splits" / settings["dataset_version"]
+        manifest = json.loads((frozen / "manifest.json").read_text())
+        with TemporaryDirectory() as directory:
+            root = Path(directory) / "evaluation"
+            splits = root.parent / "splits" / settings["dataset_version"]
+            root.mkdir()
+            splits.mkdir(parents=True)
+            shutil.copyfile(settings_file, root / "inference.json")
+            shutil.copyfile(frozen / "manifest.json", splits / "manifest.json")
+            for name in ("dev", "regression"):
+                filename = manifest["splits"][name]["file"]
+                shutil.copyfile(frozen / filename, splits / filename)
+            with (
+                patch.object(evaluate, "ROOT", root),
+                patch.object(score, "ROOT", root),
+                patch.object(evaluate, "load_tokenizer"),
+                patch.object(evaluate, "preflight", side_effect=RuntimeError("stop at preflight")) as preflight,
+            ):
+                for args in ([], ["--tokenizer-only"]):
+                    with (
+                        self.subTest(args=args),
+                        patch.object(sys, "argv", ["evaluate", *args]),
+                        self.assertRaisesRegex(RuntimeError, "stop at preflight"),
+                    ):
+                        evaluate.main()
+                    self.assertEqual(tuple(preflight.call_args.args[1]), ("dev", "regression"))
                 with (
-                    patch.object(sys, "argv", ["evaluate", *arguments]),
-                    patch.object(evaluate, "load_tokenizer"),
-                    patch.object(evaluate, "preflight", side_effect=RuntimeError("stop at preflight")) as preflight,
-                    self.assertRaisesRegex(RuntimeError, "stop at preflight"),
+                    patch.object(sys, "argv", ["evaluate", "--split", "final_eval"]),
+                    self.assertRaises(FileNotFoundError) as error,
                 ):
                     evaluate.main()
-                self.assertEqual(tuple(preflight.call_args.args[1]), expected)
+                self.assertEqual(Path(error.exception.filename).name, manifest["splits"]["final_eval"]["file"])
 
     def test_hub_evaluation_uses_only_selected_verified_conversations(self):
+        """CONTRACT_SHAPE: bounded-change."""
         selected = ("final_eval", "regression")
         hub_rows = {name: [to_sft_row(row) for row in rows] for name, rows in evaluate.load_splits(selected).items()}
         args = ["evaluate", "--hub-dataset", "--split", "final_eval", "--split", "regression"]
@@ -45,7 +69,7 @@ class TestEvaluationSplits(unittest.TestCase):
             self.assertRaisesRegex(RuntimeError, "stop at preflight"),
         ):
             evaluate.main()
-        load.assert_called_once_with(selected)
+        load.assert_called_once_with(selected, cache_dir=None, local_files_only=False)
         for name, rows in preflight.call_args.args[1].items():
             self.assertIs(rows[0]["messages"], hub_rows[name][0]["messages"])
 

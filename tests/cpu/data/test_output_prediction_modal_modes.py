@@ -9,7 +9,8 @@ HALO_ENVIRONMENT = "white-circle-halo-hackathon"
 
 
 @pytest.fixture
-def modal():
+def modal(monkeypatch):
+    monkeypatch.setenv("MODAL_ENVIRONMENT", HALO_ENVIRONMENT)
     return pytest.importorskip("modal")
 
 

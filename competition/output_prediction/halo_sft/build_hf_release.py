@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from collections.abc import Mapping
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -138,7 +139,9 @@ def get_verified_parquet(path: Path, split: str, spec: Mapping, *, cache_dir: st
     return dataset
 
 
-def load_pilot_hub_splits(names: tuple[str, ...]) -> tuple[dict[str, Dataset], dict]:
+def load_pilot_hub_splits(
+    names: tuple[str, ...], *, cache_dir: Path | None = None, local_files_only: bool = False
+) -> tuple[dict[str, Dataset], dict]:
     """Verify and load only the requested Parquets from the immutable v0.1 release."""
     token = os.environ.get("HALO_HF_DATASET_READ_TOKEN") or os.environ.get("HF_TOKEN")
     if not token:
@@ -148,10 +151,13 @@ def load_pilot_hub_splits(names: tuple[str, ...]) -> tuple[dict[str, Dataset], d
         "repo_type": "dataset",
         "revision": PILOT_HUB_REVISION,
         "token": token,
-        "force_download": True,
+        "force_download": not local_files_only,
+        "local_files_only": local_files_only,
     }
     splits = {}
-    with TemporaryDirectory() as cache:
+    if local_files_only and cache_dir is None:
+        raise ValueError("Cache-only dataset loading requires a populated cache directory")
+    with TemporaryDirectory() if cache_dir is None else nullcontext(str(cache_dir)) as cache:
         manifest = Path(hf_hub_download(filename=RELEASE_MANIFEST, cache_dir=cache, **hub))
         if get_sha256(manifest) != PILOT_RELEASE_SHA256:
             raise ValueError("Release manifest SHA-256 mismatch")

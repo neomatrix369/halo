@@ -238,3 +238,12 @@ Active Halo jobs use `neomatrix369/white-circle-halo-hackathon`. Jobs from Decem
 | Migrated adapter replay | Verified the Hub development and regression splits and the original adapter hashes. Reproduced 4/6 development and 3/8 regression at seeds 17, 29 and 43 with the selected adapter. Evidence is at `halo-runs:/evaluations/modal-cutover-adapter-smoke-20261209/adapter.json`. | [Adapter replay](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-NLhOboK5z9bwoh5VjbqLYr) |
 
 The SFT and replay jobs used one H100 each, the model revision `fb3313d27dd71163eb24636a1845883489b542f2` and dataset revision `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. W&B tracking was disabled in the GPU checks. The separate Secret check verified W&B authentication.
+
+## Modal review follow-up on 2026-12-09
+
+Four nWave reviewers checked `ft-mistral` from `f2fb8822` through `7a13eb99`. The follow-up rejects a mismatched Modal environment before submission, pins all three competition launchers to the verified Hopper digest, and fixes the smoke and pilot command examples. Final runs validate the selected checkpoint before opening the holdout and reuse one verified Hub download for both evaluations. Development and regression remain the default evaluation splits.
+
+- The H100 runtime smoke passed and a separate CLI lookup found `halo-runs:/smoke/d11557a3cdae4f6f889577d02986e3da.txt`. [Hopper smoke](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-7ufjB1OqUfSVy9hNxYREdb)
+- The two-step SFT smoke committed `halo-runs:/checkpoints/smoke-ministral3-10b900a2e260/training/checkpoint-2` and loaded it in a fresh container that generated an answer. [SFT smoke](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-75eF5vPcz1m6Mp074mTUph)
+- The migrated adapter reproduced 4/6 development and 3/8 regression at seeds 17, 29, and 43. Its report is under `halo-runs:/evaluations/modal-adapter-smoke-20261209-032630-95155/adapter.json`. A separate CPU check validated the migrated adapter with the final checkpoint preflight and matched both historical SHA-256 digests. [Adapter replay](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-HV01pcnR4ZllGbExvDjWeA)
+- The output-prediction CPU suite passed 55 tests and 21 subtests. Modal CLI checks accepted the target and rejected `main` and an unset environment before submission. A local Hugging Face SDK test reused verified cached splits offline and rejected a corrupted Parquet. The smoke runs left the final holdout unscored and used W&B disabled.

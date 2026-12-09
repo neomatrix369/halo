@@ -8,10 +8,18 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import modal
 
-from competition.modal_environment import ENVIRONMENT, HF_SECRET, TRACKING_SECRET, VOLUME
+from competition.modal_environment import (
+    ENVIRONMENT,
+    HF_SECRET,
+    HOPPER_IMAGE,
+    TRACKING_SECRET,
+    VOLUME,
+    require_competition_environment,
+)
 from competition.output_prediction.evaluation.processes import run_command
 
 PACKAGE = "competition/output_prediction"
@@ -19,14 +27,13 @@ EVALUATION = "competition.output_prediction.evaluation"
 PILOT_RECIPE = "halo_sft/sft_lora_four_update_h100.yaml"
 REMOTE = Path("/root/halo-pilot")
 MOUNT = Path("/mnt/halo")
-IMAGE = "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5"
 # Reserve 30 seconds of the Modal function's 600-second cap for cleanup and Volume commits.
 WORK_BUDGET_SECONDS = 570
 TRACKING_TIMEOUT_SECONDS = 15
 
 app = modal.App("halo-output-pilot")
 image = (
-    modal.Image.from_registry(IMAGE)
+    modal.Image.from_registry(HOPPER_IMAGE)
     .entrypoint([])
     .env(
         {
@@ -40,6 +47,7 @@ image = (
     )
 )
 if modal.is_local():
+    require_competition_environment(modal.config.config.get("environment"))
     root = Path(__file__).resolve().parents[3]
     settings = Path("competition/modal_environment.py")
     image = image.add_local_file(root / settings, str(REMOTE / settings))
@@ -71,8 +79,10 @@ def reject_invalid_run_mode(train: bool, adapter_path: str, final: bool) -> None
         raise ValueError("Training scores development and regression for its new checkpoint")
     if final and not adapter_path:
         raise ValueError("Pass the selected private checkpoint with --adapter-path for final evaluation")
-    if adapter_path and not Path(adapter_path).is_relative_to(MOUNT):
-        raise ValueError(f"Pass a checkpoint on the Volume at {MOUNT}")
+    if adapter_path:
+        checkpoint = Path(adapter_path)
+        if not checkpoint.is_relative_to(MOUNT) or ".." in checkpoint.parts:
+            raise ValueError(f"Pass a checkpoint on the Volume at {MOUNT}")
 
 
 @app.function(
@@ -89,6 +99,15 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", run_id):
         raise ValueError("Run ID must be 1–64 lowercase letters, digits or hyphens and start with a letter or digit")
     deadline = time.monotonic() + WORK_BUDGET_SECONDS
+    if adapter_path:
+        from competition.output_prediction.evaluation.evaluate import verify_local_adapter  # noqa: PLC0415
+
+        checkpoint = Path(adapter_path).resolve(strict=True)
+        if not checkpoint.is_relative_to(MOUNT.resolve()):
+            raise ValueError(f"Pass a checkpoint on the Volume at {MOUNT}")
+        settings = json.loads((REMOTE / PACKAGE / "evaluation/inference.json").read_text(encoding="utf-8"))
+        verify_local_adapter(checkpoint, settings)
+        adapter_path = str(checkpoint)
     if shutil.disk_usage(MOUNT).free < 25 * 1024**3:
         raise RuntimeError(f"Less than 25 GiB free at {MOUNT}")
     gpu = subprocess.check_output(
@@ -108,17 +127,16 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
             audit = [sys.executable, "-m", f"{EVALUATION}.score"]
             if not final:
                 audit.append("--development-audit")
-            for command in (
-                audit,
-                [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"],
-                [
-                    sys.executable,
-                    "-m",
-                    f"{EVALUATION}.verify_halo_prompt_parity",
-                    "--recipe",
-                    str(REMOTE / PACKAGE / PILOT_RECIPE),
-                ],
-            ):
+            parity = [
+                sys.executable,
+                "-m",
+                f"{EVALUATION}.verify_halo_prompt_parity",
+                "--recipe",
+                str(REMOTE / PACKAGE / PILOT_RECIPE),
+            ]
+            if final:
+                parity.append("--include-final")
+            for command in (audit, [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"], parity):
                 run_command(command, deadline, 120, cwd=REMOTE, stdout=checks, stderr=subprocess.STDOUT)
         parity_seconds = time.monotonic() - start
         sys.stdout.write(f"Scorer and Halo prompt parity passed in {parity_seconds:.2f} seconds on {gpu}\n")
@@ -137,12 +155,16 @@ def run_pilot(run_id: str, train: bool, adapter_path: str, final: bool, tracking
             adapter_path = str(train_candidate(destination, run_env, deadline))
         evaluation_started = time.monotonic()
         scores, elapsed = {}, {}
-        if final or not adapter_path:
-            scores["base"], elapsed["baseline"] = evaluate(evaluation, destination, "baseline", run_env, deadline)
-        if adapter_path:
-            scores["adapter"], elapsed["adapter"] = evaluate(
-                [*evaluation, "--adapter-path", adapter_path], destination, "adapter", run_env, deadline
-            )
+        with TemporaryDirectory(prefix="halo-hub-") as hub_cache:
+            evaluation.extend(["--hub-cache-dir", hub_cache])
+            if final or not adapter_path:
+                scores["base"], elapsed["baseline"] = evaluate(evaluation, destination, "baseline", run_env, deadline)
+            if adapter_path:
+                if final:
+                    evaluation.append("--hub-cache-only")
+                scores["adapter"], elapsed["adapter"] = evaluate(
+                    [*evaluation, "--adapter-path", adapter_path], destination, "adapter", run_env, deadline
+                )
         timing = {
             "checks_seconds": parity_seconds,
             "training_and_save_seconds": evaluation_started - start - parity_seconds if train else None,

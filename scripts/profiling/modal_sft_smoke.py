@@ -20,9 +20,15 @@ from uuid import uuid4
 
 import modal
 
-from competition.modal_environment import ENVIRONMENT, HF_SECRET, TRACKING_SECRET, VOLUME
+from competition.modal_environment import (
+    ENVIRONMENT,
+    HF_SECRET,
+    HOPPER_IMAGE,
+    TRACKING_SECRET,
+    VOLUME,
+    require_competition_environment,
+)
 
-IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 MOUNT = Path("/mnt/halo")
 WORKSPACE = Path("/workspace")
 INPUTS = Path("/root/halo-sft-smoke")
@@ -39,7 +45,7 @@ STEPS = 2
 
 app = modal.App("halo-sft-checkpoint-smoke")
 image = (
-    modal.Image.from_registry(IMAGE)
+    modal.Image.from_registry(HOPPER_IMAGE)
     .entrypoint([])
     .env(
         {
@@ -54,6 +60,7 @@ image = (
     )
 )
 if modal.is_local():
+    require_competition_environment(modal.config.config.get("environment"))
     root = Path(__file__).resolve().parents[2]
     settings = Path("competition/modal_environment.py")
     image = image.add_local_file(root / settings, str(INPUTS / settings))
@@ -280,7 +287,7 @@ def main(
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]+", run_id):
         raise ValueError("Run ID must contain only letters, digits, underscores and hyphens")
     start = time.monotonic()
-    report("train_submit", run_id=run_id, recipe=recipe, image=IMAGE)
+    report("train_submit", run_id=run_id, recipe=recipe, image=HOPPER_IMAGE)
     if wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("--wandb-mode must be online, offline, or disabled")
     tracking = {"WANDB_MODE": wandb_mode}

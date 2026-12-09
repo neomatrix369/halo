@@ -22,7 +22,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     default_recipe = ROOT.parent / "halo_sft" / "sft_lora_four_update_h100.yaml"
     parser.add_argument("--recipe", type=Path, default=default_recipe)
-    recipe_path = parser.parse_args().recipe
+    parser.add_argument("--include-final", action="store_true", help="Check the held-out prompts in a final run")
+    options = parser.parse_args()
+    recipe_path = options.recipe
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
     recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
     (args,) = HfArgumentParser(SFTScriptArguments).parse_dict(recipe, allow_extra_keys=True)
@@ -33,7 +35,7 @@ def main():
     if args.tree_packing or recipe["packing"]:
         raise ValueError("Prompt parity expects the flat SFT recipe")
 
-    splits = load_splits(DEVELOPMENT_SPLITS)
+    splits = load_splits() if options.include_final else load_splits(DEVELOPMENT_SPLITS)
     tokenizer = load_tokenizer(settings)
     eval_prompts, budget = preflight(tokenizer, splits, settings)
     training_tokenizer = resolve_tokenizer(load_processing_class(model, revision=revision))

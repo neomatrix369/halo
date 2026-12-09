@@ -24,7 +24,8 @@ modal volume ls --env "$MODAL_ENVIRONMENT" halo-runs /
 modal shell --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_hopper_smoke.py::smoke
 ```
 
-Replace `APP_ID` with the ID printed by `modal run` to read a different job’s logs. For the December 8
+The launchers check the selected environment before submitting a job. Replace `APP_ID` with the ID
+printed by `modal run` to read a different job’s logs. For the December 8
 and early December 9, 2026 runs, use the `main` environment and the app IDs in the
 [cutover record](../competition/modal-main-history.md#inspect-an-earlier-run).
 
@@ -58,7 +59,7 @@ Run these from the repository root after setting `MODAL_ENVIRONMENT` and
 
    ```bash
    ADAPTER_PATH=/mnt/halo/evaluations/ministral-pilot-v01-20261209/training/checkpoint-4
-   RUN_ID="modal-adapter-smoke-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+   RUN_ID="modal-adapter-smoke-$(date -u +%Y%m%d-%H%M%S)-$$"
    env -u HALO_HF_DATASET_READ_TOKEN modal run --env "$MODAL_ENVIRONMENT" \
      competition/output_prediction/evaluation/modal_pilot.py \
      --run-id "$RUN_ID" --adapter-path "$ADAPTER_PATH" --wandb-mode disabled
@@ -69,6 +70,9 @@ Run these from the repository root after setting `MODAL_ENVIRONMENT` and
    for the original adapter hashes and run link.
 
 ## Prerequisites for an independent setup
+
+Use this setup for the example apps below. The three competition launchers require
+`white-circle-halo-hackathon` for app placement and resource lookup.
 
 1. Install Modal and authenticate:
 

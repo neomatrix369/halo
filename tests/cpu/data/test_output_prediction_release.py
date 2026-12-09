@@ -41,7 +41,8 @@ def test_training_stage_checks_hashes_and_ids(prepared_release, tmp_path):
     assert list(loaded["test"]["id"]) == specs["dev"]["ids"]
 
 
-def test_pilot_downloads_only_selected_splits_at_pinned_revision(prepared_release, monkeypatch):
+def test_pilot_downloads_only_selected_splits_at_pinned_revision(prepared_release, monkeypatch, tmp_path):
+    """CONTRACT_SHAPE: bounded-change."""
     monkeypatch.setenv("HALO_HF_DATASET_READ_TOKEN", "test-dataset-token")
     manifest = prepared_release / release.RELEASE_MANIFEST
     digest = release.get_sha256(manifest)
@@ -68,6 +69,17 @@ def test_pilot_downloads_only_selected_splits_at_pinned_revision(prepared_releas
         "splits": {name: {"rows": len(specs[name]["ids"]), "sha256": specs[name]["sha256"]} for name in splits},
     }
     assert list(splits["dev"]["id"]) == specs["dev"]["ids"]
+
+    download.reset_mock()
+    cached, cached_evidence = release.load_pilot_hub_splits(
+        ("dev", "regression"), cache_dir=tmp_path, local_files_only=True
+    )
+    assert list(cached["dev"]) == list(splits["dev"])
+    assert cached_evidence == evidence
+    for request in (call.kwargs for call in download.call_args_list):
+        assert request["cache_dir"] == str(tmp_path)
+        assert request["local_files_only"] is True
+        assert request["force_download"] is False
 
     manifest.write_text("{}", encoding="utf-8")
     download.reset_mock()

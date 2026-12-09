@@ -85,14 +85,36 @@ def generate(model, tokenizer, rows, tokens, generation_config):
     return predictions
 
 
+def verify_adapter_base(base_model, base_revision, settings):
+    if base_model != settings["model"]:
+        raise ValueError(f"Adapter base model {base_model!r} does not match {settings['model']!r}")
+    if base_revision != settings["model_revision"]:
+        raise ValueError(f"Adapter base revision {base_revision!r} does not match {settings['model_revision']!r}")
+
+
+def verify_local_adapter(checkpoint: Path, settings: dict) -> dict[str, str]:
+    from safetensors import safe_open  # noqa: PLC0415 — only local adapters require file validation
+
+    hashes = {}
+    for name in ("adapter_config.json", "adapter_model.safetensors"):
+        path = checkpoint / name
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Missing or empty checkpoint file: {path}")
+        with path.open("rb") as source:
+            hashes[name] = hashlib.file_digest(source, "sha256").hexdigest()
+    config = json.loads((checkpoint / "adapter_config.json").read_text(encoding="utf-8"))
+    verify_adapter_base(config.get("base_model_name_or_path"), config.get("revision"), settings)
+    with safe_open(checkpoint / "adapter_model.safetensors", framework="np") as weights:
+        if not weights.keys():
+            raise ValueError(f"Checkpoint has no adapter tensors: {checkpoint}")
+    return hashes
+
+
 def load_adapter(model, adapter, adapter_revision, settings):
     from peft import PeftConfig, PeftModel  # noqa: PLC0415 — needed only when evaluating an adapter
 
     config = PeftConfig.from_pretrained(adapter, revision=adapter_revision)
-    if config.base_model_name_or_path != settings["model"]:
-        raise ValueError(f"Adapter base model {config.base_model_name_or_path!r} does not match {settings['model']!r}")
-    if config.revision != settings["model_revision"]:
-        raise ValueError(f"Adapter base revision {config.revision!r} does not match {settings['model_revision']!r}")
+    verify_adapter_base(config.base_model_name_or_path, config.revision, settings)
     return PeftModel.from_pretrained(
         model, adapter, revision=adapter_revision, config=config, is_trainable=False, strict_adapter_check="error"
     )
@@ -105,6 +127,8 @@ def main():
     parser.add_argument(
         "--hub-dataset", action="store_true", help="Read the selected splits from the pinned Hub release"
     )
+    parser.add_argument("--hub-cache-dir", type=Path, help="Use a job-local cache for the pinned Hub release")
+    parser.add_argument("--hub-cache-only", action="store_true", help="Read the pinned files from the job-local cache")
     parser.add_argument("--adapter", help="Hugging Face repo containing a PEFT adapter")
     parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
     parser.add_argument("--adapter-path", type=Path, help="Local PEFT checkpoint directory")
@@ -121,24 +145,27 @@ def main():
         parser.error("Pass both --adapter and --adapter-revision with a 40-character Hub commit")
     if args.adapter and args.adapter_path:
         parser.error("Choose a Hub adapter or a local adapter")
+    if args.hub_cache_dir is not None and not args.hub_dataset:
+        parser.error("--hub-cache-dir requires --hub-dataset")
+    if args.hub_cache_only and args.hub_cache_dir is None:
+        parser.error("--hub-cache-only requires --hub-cache-dir")
+
+    started = time.monotonic()
+    settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
     adapter = args.adapter
     adapter_hashes = None
     if args.adapter_path:
         adapter = str(args.adapter_path.resolve())
-        adapter_hashes = {}
-        for name in ("adapter_config.json", "adapter_model.safetensors"):
-            with (args.adapter_path / name).open("rb") as source:
-                adapter_hashes[name] = hashlib.file_digest(source, "sha256").hexdigest()
-
-    started = time.monotonic()
-    settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
+        adapter_hashes = verify_local_adapter(Path(adapter), settings)
     selected = tuple(dict.fromkeys(args.split or ("dev", "regression")))
     splits = load_splits(selected)
     dataset_evidence = {}
     if args.hub_dataset:
         from ..halo_sft.build_hf_release import load_pilot_hub_splits  # noqa: PLC0415 — only Hub runs need datasets
 
-        datasets, dataset_evidence = load_pilot_hub_splits(selected)
+        datasets, dataset_evidence = load_pilot_hub_splits(
+            selected, cache_dir=args.hub_cache_dir, local_files_only=args.hub_cache_only
+        )
         for name, rows in splits.items():
             hub_rows = list(datasets[name])
             if hub_rows != [to_sft_row(row) for row in rows]:

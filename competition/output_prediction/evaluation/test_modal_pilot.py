@@ -13,7 +13,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
 
-from . import processes
+import numpy as np
+from safetensors import SafetensorError
+from safetensors.numpy import save_file
+
+from . import evaluate, processes
 
 
 def load_pilot():
@@ -40,6 +44,7 @@ class TestModalPilot(unittest.TestCase):
         self.pilot = load_pilot()
 
     def test_remote_rejects_invalid_training_and_final_combinations(self) -> None:
+        """CONTRACT_SHAPE: rejection."""
         cases = (
             (True, "", True, "Training scores development and regression"),
             (True, str(self.pilot.MOUNT / "adapter"), False, "Training scores development and regression"),
@@ -53,8 +58,33 @@ class TestModalPilot(unittest.TestCase):
             ):
                 self.pilot.run_pilot("example", train, adapter_path, final, {"WANDB_MODE": "disabled"})
 
+    def test_final_run_checks_checkpoint_before_holdout(self):
+        """CONTRACT_SHAPE: rejection."""
+        with tempfile.TemporaryDirectory() as temp:
+            mount = Path(temp).resolve()
+            checkpoint = mount / "adapter"
+            checkpoint.mkdir()
+            tracking = {"WANDB_MODE": "disabled"}
+            with (
+                patch.object(self.pilot, "MOUNT", mount),
+                patch.object(self.pilot, "REMOTE", evaluate.ROOT.parents[2]),
+                patch.object(self.pilot, "run_command") as run,
+            ):
+                with self.assertRaisesRegex(ValueError, "Missing or empty checkpoint file"):
+                    self.pilot.run_pilot("example", False, str(checkpoint), True, tracking)
+                settings = json.loads((evaluate.ROOT / "inference.json").read_text())
+                (checkpoint / "adapter_config.json").write_text(
+                    json.dumps({"base_model_name_or_path": settings["model"], "revision": settings["model_revision"]})
+                )
+                (checkpoint / "adapter_model.safetensors").write_bytes(b"truncated checkpoint")
+                with self.assertRaises(SafetensorError):
+                    self.pilot.run_pilot("example", False, str(checkpoint), True, tracking)
+            run.assert_not_called()
+            self.assertFalse((mount / "evaluations").exists())
+
     def test_wandb_error_and_timeout_leave_both_scores_published(self):
         started = []
+        cache_paths = set()
         deadlines = set()
         results = {"mean_accuracy": {"final_eval": 0.5}}
 
@@ -62,12 +92,19 @@ class TestModalPilot(unittest.TestCase):
             deadlines.add(deadline)
             if command[2] == f"{self.pilot.EVALUATION}.verify_halo_prompt_parity":
                 self.assertEqual(
-                    command[3:], ["--recipe", str(self.pilot.REMOTE / self.pilot.PACKAGE / self.pilot.PILOT_RECIPE)]
+                    command[3:],
+                    [
+                        "--recipe",
+                        str(self.pilot.REMOTE / self.pilot.PACKAGE / self.pilot.PILOT_RECIPE),
+                        "--include-final",
+                    ],
                 )
             if command[2] == f"{self.pilot.EVALUATION}.evaluate":
                 self.assertEqual(command[3:8], ["--hub-dataset", "--split", "final_eval", "--split", "regression"])
                 self.assertNotIn("--wandb", command)
                 kind = "adapter" if "--adapter-path" in command else "baseline"
+                self.assertEqual("--hub-cache-only" in command, kind == "adapter")
+                cache_paths.add(Path(command[command.index("--hub-cache-dir") + 1]))
                 started.append(kind)
                 stdout.write(json.dumps(results))
             if command[2] == f"{self.pilot.EVALUATION}.tracking":
@@ -82,11 +119,19 @@ class TestModalPilot(unittest.TestCase):
                 raise subprocess.TimeoutExpired(command, timeout)
 
         with tempfile.TemporaryDirectory() as temp:
-            mount = Path(temp)
+            mount = Path(temp).resolve()
+            checkpoint = mount / "adapter"
+            checkpoint.mkdir()
+            settings = json.loads((evaluate.ROOT / "inference.json").read_text())
+            (checkpoint / "adapter_config.json").write_text(
+                json.dumps({"base_model_name_or_path": settings["model"], "revision": settings["model_revision"]})
+            )
+            save_file({"adapter.weight": np.zeros(1, dtype=np.float32)}, checkpoint / "adapter_model.safetensors")
             destination = mount / "evaluations" / "example"
             errors = io.StringIO()
             with (
                 patch.object(self.pilot, "MOUNT", mount),
+                patch.object(self.pilot, "REMOTE", evaluate.ROOT.parents[2]),
                 patch.object(self.pilot.shutil, "disk_usage", return_value=SimpleNamespace(free=26 * 1024**3)),
                 patch.object(self.pilot.subprocess, "check_output", return_value="H100, 80000, test"),
                 patch.object(self.pilot, "run_command", side_effect=run),
@@ -94,6 +139,8 @@ class TestModalPilot(unittest.TestCase):
                 redirect_stderr(errors),
             ):
                 result = self.pilot.run_pilot("example", False, str(mount / "adapter"), True, {"WANDB_MODE": "online"})
+            self.assertEqual(len(cache_paths), 1)
+            self.assertFalse(next(iter(cache_paths)).exists())
             self.assertEqual(result, str(destination))
             self.assertEqual(json.loads((destination / "baseline.json").read_text()), results)
             self.assertEqual(json.loads((destination / "adapter.json").read_text()), results)
