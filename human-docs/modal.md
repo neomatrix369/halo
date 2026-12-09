@@ -5,7 +5,70 @@ a multi-node RDMA cluster. The jobs use Halo's prebuilt images from Amazon ECR
 Public and keep their files on Modal Volumes v2, so you need no local GPU and
 no image build.
 
-## Prerequisites
+## Halo competition environment
+
+Run competition jobs in [`neomatrix369/white-circle-halo-hackathon`](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon).
+The environment contains the `halo-runs` Volume v2 at `/mnt/halo` and the `huggingface-secret`
+and `halo-env` Secrets. Authenticate to the `neomatrix369` workspace, then pass
+`--env "$MODAL_ENVIRONMENT"` (`-e` is its short form) when targeting the competition environment. All three
+competition launchers share their resource settings in [the Modal configuration module](../competition/modal_environment.py).
+
+```bash
+export MODAL_ENVIRONMENT=white-circle-halo-hackathon
+export MODAL_IMAGE_BUILDER_VERSION=2025.06
+APP_ID=ap-10Km6LnYldWagzjDXrjflJ
+modal app list --env "$MODAL_ENVIRONMENT"
+modal app logs --env "$MODAL_ENVIRONMENT" "$APP_ID"
+modal secret list --env "$MODAL_ENVIRONMENT"
+modal volume ls --env "$MODAL_ENVIRONMENT" halo-runs /
+modal shell --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_hopper_smoke.py::smoke
+```
+
+Replace `APP_ID` with the ID printed by `modal run` to read a different job’s logs. For the December 8
+and early December 9, 2026 runs, use the `main` environment and the app IDs in the
+[cutover record](../competition/modal-main-history.md#inspect-an-earlier-run).
+
+## Competition smoke tests
+
+Run these from the repository root after setting `MODAL_ENVIRONMENT` and
+`MODAL_IMAGE_BUILDER_VERSION` above. Start with the Hopper probe before using a GPU for training or scoring.
+
+1. Check the Hopper runtime, CUDA, the mounted Volume and `HF_TOKEN` injection.
+
+   ```bash
+   modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_hopper_smoke.py
+   ```
+
+   Look for `hf_token_present: True` and `volume_write: ok`. To check the file from a separate
+   process, copy the path printed as `volume_probe`, omit the `/mnt/halo` mount prefix, then
+   run `modal volume ls --env "$MODAL_ENVIRONMENT" halo-runs "$PROBE_PATH"` with `PROBE_PATH` set to that path.
+
+2. Run two SFT steps on the verified private dataset and test that a fresh container can load
+   the saved LoRA checkpoint and generate an answer. The launcher generates a unique run ID.
+
+   ```bash
+   modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_sft_smoke.py \
+     --recipe ministral3 --wandb-mode disabled
+   ```
+
+   Look for `checkpoint-2` under `/mnt/halo/checkpoints/` followed by the `generated` event.
+
+3. Replay the migrated Ministral adapter on the development and regression splits. Unset the
+   per-run token override for this command to exercise `huggingface-secret`.
+
+   ```bash
+   ADAPTER_PATH=/mnt/halo/evaluations/ministral-pilot-v01-20261209/training/checkpoint-4
+   RUN_ID="modal-adapter-smoke-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+   env -u HALO_HF_DATASET_READ_TOKEN modal run --env "$MODAL_ENVIRONMENT" \
+     competition/output_prediction/evaluation/modal_pilot.py \
+     --run-id "$RUN_ID" --adapter-path "$ADAPTER_PATH" --wandb-mode disabled
+   ```
+
+   Look for successful scorer and prompt parity checks. The saved `adapter.json` should reproduce
+   4/6 development and 3/8 regression for seeds 17, 29, and 43. See the [run ledger](../agent-docs/PROGRESS.md#four-update-candidate-on-2026-12-09)
+   for the original adapter hashes and run link.
+
+## Prerequisites for an independent setup
 
 1. Install Modal and authenticate:
 
@@ -15,11 +78,13 @@ no image build.
    modal setup
    ```
 
-2. Create a Modal secret for Hugging Face, and one for W&B if you log there:
+2. Set `MODAL_ENVIRONMENT` to your own Modal environment name. Create a `halo-runs` Volume v2
+   there and use that environment's
+   [Secrets page](https://modal.com/docs/guide/secrets) to add `huggingface-secret` with `HF_TOKEN`
+   and, for W&B, `halo-env` with `WANDB_API_KEY`.
 
    ```bash
-   modal secret create huggingface-secret HF_TOKEN=hf_...
-   modal secret create wandb-secret WANDB_API_KEY=...
+   modal volume create --env "$MODAL_ENVIRONMENT" --version=2 halo-runs
    ```
 
 ## Modal GPUs and Halo images
@@ -77,7 +142,7 @@ image = (
     )
 )
 
-volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
+volume = modal.Volume.from_name("halo-runs", version=2)
 
 
 @app.function(
@@ -125,7 +190,7 @@ def main(hub_model_id: str = "") -> None:
 Run it from your machine:
 
 ```bash
-modal run train_halo_modal.py --hub-model-id <YOUR_USER>/qwen3-4b-ultrachat-lora
+modal run --env "$MODAL_ENVIRONMENT" train_halo_modal.py --hub-model-id <YOUR_USER>/qwen3-4b-ultrachat-lora
 ```
 
 This job, like every job on this page, runs the Halo 1.3.0 that the image
@@ -185,7 +250,7 @@ def train_custom() -> int:
 Run this function by name:
 
 ```bash
-modal run train_halo_modal.py::train_custom
+modal run --env "$MODAL_ENVIRONMENT" train_halo_modal.py::train_custom
 ```
 
 `whitehalo launch` and `halo launch` also work from a `subprocess` call inside
@@ -195,7 +260,7 @@ a Modal function.
 
 Request eight GPUs and pass `nproc=8`, and `whitehalo` starts
 `torchrun --nproc_per_node=8`. To log to Weights & Biases, attach
-`modal.Secret.from_name("wandb-secret")` and drop the `report_to` override:
+`modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"])` and drop the `report_to` override:
 
 ```python
 @app.function(
@@ -228,7 +293,7 @@ def train_8gpu() -> int:
 Run it with:
 
 ```bash
-modal run train_halo_modal.py::train_8gpu
+modal run --env "$MODAL_ENVIRONMENT" train_halo_modal.py::train_8gpu
 ```
 
 ## Multi-node training
@@ -292,10 +357,10 @@ def train_multinode() -> None:
 ```
 
 Run it with the command below. To log to W&B, add
-`modal.Secret.from_name("wandb-secret")` and drop `--report_to=none`.
+`modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"])` and drop `--report_to=none`.
 
 ```bash
-modal run train_halo_modal.py::train_multinode
+modal run --env "$MODAL_ENVIRONMENT" train_halo_modal.py::train_multinode
 ```
 
 ## Online and environmental GRPO
@@ -311,8 +376,8 @@ starts the server and the trainer as two jobs
 List and download them with:
 
 ```bash
-modal volume ls halo-runs /checkpoints
-modal volume get halo-runs /checkpoints/qwen3-4b-lora ./local-qwen3-4b-lora
+modal volume ls --env "$MODAL_ENVIRONMENT" halo-runs /checkpoints
+modal volume get --env "$MODAL_ENVIRONMENT" halo-runs /checkpoints/qwen3-4b-lora ./local-qwen3-4b-lora
 ```
 
 ## Volume and image settings

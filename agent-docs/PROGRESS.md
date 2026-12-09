@@ -2,7 +2,7 @@
 
 The lead records each dataset handoff and training run here. Use the recorded dataset and model
 revisions when resuming. Record the config, provider, GPU, seed, runtime, cost, and metrics for each
-training run.
+training run. For a fresh Modal run, use the [current environment commands](../human-docs/modal.md#halo-competition-environment). Earlier entries retain their original commands and app links.
 
 ## Dataset v0.1 on 2026-12-08 at 17:28 UTC
 
@@ -226,3 +226,15 @@ Both jobs used the pinned Halo Hopper image (`sha256:aaeab65bf047504335f83964f88
 - `--run-id output-prediction-hub-train-20261209 --train --wandb-mode disabled` took 175.64 seconds inside the job and cost $0.23681551. [Training and candidate evaluation](https://modal.com/apps/neomatrix369/main/ap-srUeV9YhTAsmPF5welkmK8)
 - `--run-id output-prediction-hub-final-20261209-r2 --adapter-path /mnt/halo/evaluations/ministral-pilot-v01-20261209/training/checkpoint-4 --final --wandb-mode disabled` took 100.50 seconds and cost $0.12890501. The first attempt saved the baseline report, then hit a Hugging Face connection reset while downloading the manifest for the adapter. That attempt cost $0.09615146. [Completed held-out evaluation](https://modal.com/apps/neomatrix369/main/ap-rAk34wCviTTLIIKytZOjGU) · [First attempt](https://modal.com/apps/neomatrix369/main/ap-89ooB0Zb4HDtDcwQHidFgS)
 - Passed 47 targeted CPU tests, Ruff lint and format checks, and the full 372-pair split audit. Downloaded the Modal reports and checked that the commit, manifest hash, and split counts agreed across training, candidate evaluation, and held-out evaluation.
+
+## Modal environment cutover on 2026-12-09
+
+Active Halo jobs use `neomatrix369/white-circle-halo-hackathon`. Jobs from December 8 and early December 9 used `neomatrix369/main`. For both environments’ resource IDs, copy verification and original run URLs, see the [cutover record](../competition/modal-main-history.md#environment-cutover-on-december-9-2026-utc). For the exact `--env` flags and rerun commands, see the [Modal guide](../human-docs/modal.md#competition-smoke-tests).
+
+| Smoke check in the new environment | Result and persisted evidence | Modal app |
+| --- | --- | --- |
+| Hopper runtime | Halo 1.3.0 imported on an H100 with CUDA 13.0, ran a BF16 matmul and resolved a Halo SFT dry run. HF injection passed. The CLI found the committed probe at `halo-runs:/smoke/2c135b3b80bc44e3ae8f1beab9d185b0.txt`. | [Hopper smoke](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-10Km6LnYldWagzjDXrjflJ) |
+| Two-step Ministral SFT and reload | Loaded the pinned Hub train/dev data, trained for two steps, committed `halo-runs:/checkpoints/modal-cutover-sft-smoke-20261209/training/checkpoint-2`, reloaded the adapter in a fresh H100 container and generated the expected answer to the arithmetic prompt. | [SFT smoke](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-sDemqryYsvHjNmn0gEpceI) |
+| Migrated adapter replay | Verified the Hub development and regression splits and the original adapter hashes. Reproduced 4/6 development and 3/8 regression at seeds 17, 29 and 43 with the selected adapter. Evidence is at `halo-runs:/evaluations/modal-cutover-adapter-smoke-20261209/adapter.json`. | [Adapter replay](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-NLhOboK5z9bwoh5VjbqLYr) |
+
+The SFT and replay jobs used one H100 each, the model revision `fb3313d27dd71163eb24636a1845883489b542f2` and dataset revision `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. W&B tracking was disabled in the GPU checks. The separate Secret check verified W&B authentication.

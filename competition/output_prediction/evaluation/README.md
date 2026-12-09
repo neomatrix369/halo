@@ -54,10 +54,12 @@ python -m competition.output_prediction.evaluation.evaluate --split final_eval -
 
 ## Private Modal pilot
 
-Run from the checkout root with Modal authenticated to the `main` environment that holds the `halo-runs`
-Volume. Provide the dataset-scoped read token in `HALO_HF_DATASET_READ_TOKEN` through secure environment
-injection. The launcher passes it as a per-run Modal Secret. It can also read the existing `huggingface-secret`
-when that secret holds the approved dataset token.
+Run from the checkout root with Modal authenticated to the `neomatrix369` workspace. Target
+`white-circle-halo-hackathon`, which holds the `halo-runs` Volume at `/mnt/halo`. The launcher uses
+`huggingface-secret` for dataset access. You can override it for one run by securely injecting a
+scoped `HALO_HF_DATASET_READ_TOKEN`. See the [Modal cutover and run history](../../modal-main-history.md)
+for earlier jobs and the [Modal smoke tests](../../../human-docs/modal.md#competition-smoke-tests)
+for a repeatable setup check.
 
 Use a unique run ID for each invocation. Run the baseline before training. Inside Modal, training downloads
 and verifies the pinned Hub `train` and `dev` Parquets as Halo's train/test pair. The evaluator downloads only
@@ -67,8 +69,10 @@ See the [dataset record](../../../agent-docs/data/output-prediction-dataset.md#h
 for the exact commit and manifest digest.
 
 ```bash
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run -e main competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-train --train
+export MODAL_ENVIRONMENT=white-circle-halo-hackathon
+export MODAL_IMAGE_BUILDER_VERSION=2025.06
+modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-base
+modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id pilot-train --train
 ```
 
 The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
@@ -85,6 +89,9 @@ Modal writes the raw decoded completions under `baseline-predictions/` or `adapt
 Download a file from the Volume and rescore it against the frozen references without model inference.
 
 ```bash
+RUN_ID=pilot-base
+modal volume get --env "$MODAL_ENVIRONMENT" halo-runs \
+  "/evaluations/$RUN_ID/baseline-predictions/dev-seed-17.jsonl" ./dev-seed-17.jsonl
 python -m competition.output_prediction.evaluation.score --split dev --predictions dev-seed-17.jsonl
 ```
 

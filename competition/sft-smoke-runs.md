@@ -41,7 +41,14 @@ Two earlier Qwen attempts did not train: [startup import](https://modal.com/apps
 
 ## Reproduction
 
-Run from the Halo private checkout with Modal authenticated, the existing `halo-runs` Volume v2, and the `huggingface-secret` Modal Secret able to read the private pilot dataset. Omit `--run-id` to generate a fresh one, or use an unused ID; the recorded IDs are already taken.
+For new runs from the private checkout, set the environment and image builder as shown in the [Modal guide](../human-docs/modal.md#halo-competition-environment). The launcher generates a fresh run ID when you omit `--run-id`.
+
+```bash
+modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_sft_smoke.py --recipe qwen3 --wandb-mode disabled
+modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_sft_smoke.py --recipe ministral3 --wandb-mode disabled
+```
+
+The commands below are the original invocations in `main`. See the [cutover record](modal-main-history.md) for their environment and app IDs.
 
 ```bash
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe qwen3 --run-id smoke-qwen3-20261208-c
@@ -155,7 +162,7 @@ The periodic eval/save thresholds (25 / 50) were not reached; both actions ran a
 Reproduce with a fresh run ID (the launcher uses the same Modal and dataset prerequisites as above):
 
 ```bash
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3 --keep-draft-settings
+modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_sft_smoke.py --recipe ministral3 --keep-draft-settings --wandb-mode disabled
 ```
 
 The supplied YAML for the measured run is `checkpoints/ministral3-draft-h100-20261209-b/smoke.yaml` relative to the Volume mount; it differs from the draft only in `dataset` and `output_dir`. The trainer log is `training/log/run.log` under that run root.
