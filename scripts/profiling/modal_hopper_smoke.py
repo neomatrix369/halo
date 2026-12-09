@@ -3,17 +3,18 @@
 Checks that an H100 (Modal may serve an H200) runs a bf16 matmul, that ``halo`` imports, that
 ``halo launch`` resolves the Ministral 3 8B SFT example (``--dry_run``), that the ``huggingface-secret``
 reaches the container and that the ``halo-runs`` Volume v2 persists a write. It also reports the
-image's package versions for the run ledger:
+image's package versions for the run ledger. Set MODAL_ENVIRONMENT as described in the Modal
+guide before running:
 
-    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_hopper_smoke.py
-
-Create the Volume and Secret first (human-docs/modal.md):
-
-    modal volume create halo-runs --version=2
-    modal secret create huggingface-secret HF_TOKEN=hf_...
+    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run --env "$MODAL_ENVIRONMENT" \
+        scripts/profiling/modal_hopper_smoke.py
 """
 
+from pathlib import Path
+
 import modal
+
+from competition.modal_environment import ENVIRONMENT, HF_SECRET, VOLUME
 
 IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 
@@ -30,14 +31,19 @@ image = (
         }
     )
 )
-volume = modal.Volume.from_name("halo-runs", version=2)
+if modal.is_local():
+    settings = Path("competition/modal_environment.py")
+    root = Path(__file__).resolve().parents[2]
+    image = image.add_local_file(root / settings, str(Path("/root") / settings))
+
+volume = modal.Volume.from_name(VOLUME, environment_name=ENVIRONMENT, version=2)
 
 
 @app.function(
     image=image,
     gpu="H100",
     volumes={"/mnt/halo": volume},
-    secrets=[modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"])],
+    secrets=[modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"])],
     timeout=600,
 )
 def smoke() -> dict[str, object]:
@@ -46,7 +52,7 @@ def smoke() -> dict[str, object]:
     import subprocess  # noqa: PLC0415
     import time  # noqa: PLC0415
     from importlib.metadata import version  # noqa: PLC0415
-    from pathlib import Path  # noqa: PLC0415
+    from uuid import uuid4  # noqa: PLC0415
 
     import torch  # noqa: PLC0415
 
@@ -100,7 +106,9 @@ def smoke() -> dict[str, object]:
         )
     }
 
-    Path("/mnt/halo/smoke.txt").write_text(f"{gpu}\n{time.ctime()}\n")
+    probe = Path("/mnt/halo/smoke") / f"{uuid4().hex}.txt"
+    probe.parent.mkdir(exist_ok=True)
+    probe.write_text(f"{gpu}\n{time.ctime()}\n")
     volume.commit()
     return {
         "gpu": gpu,
@@ -112,6 +120,7 @@ def smoke() -> dict[str, object]:
         "matmul_s": matmul_s,
         "hf_token_present": True,
         "volume_write": "ok",
+        "volume_probe": str(probe),
     }
 
 

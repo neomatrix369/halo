@@ -11,6 +11,7 @@ from pathlib import Path
 
 import modal
 
+from competition.modal_environment import ENVIRONMENT, HF_SECRET, TRACKING_SECRET, VOLUME
 from competition.output_prediction.evaluation.processes import run_command
 
 PACKAGE = "competition/output_prediction"
@@ -40,6 +41,8 @@ image = (
 )
 if modal.is_local():
     root = Path(__file__).resolve().parents[3]
+    settings = Path("competition/modal_environment.py")
+    image = image.add_local_file(root / settings, str(REMOTE / settings))
     for relative in (
         "audit/audit_source.py",
         "evaluation/evaluate.py",
@@ -60,7 +63,7 @@ if modal.is_local():
     split_path = Path(PACKAGE) / "splits/v0.1"
     image = image.add_local_dir(root / split_path, str(REMOTE / split_path))
 
-volume = modal.Volume.from_name("halo-runs", version=2)
+volume = modal.Volume.from_name(VOLUME, environment_name=ENVIRONMENT, version=2)
 
 
 def reject_invalid_run_mode(train: bool, adapter_path: str, final: bool) -> None:
@@ -236,11 +239,13 @@ def main(
         tracking["WANDB_ENTITY"] = wandb_entity
     secrets = []
     if wandb_mode == "online":
-        secrets.append(modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"]))
+        secrets.append(
+            modal.Secret.from_name(TRACKING_SECRET, environment_name=ENVIRONMENT, required_keys=["WANDB_API_KEY"])
+        )
     # Modal applies secrets in order. The dataset secret takes precedence over halo-env's HF_TOKEN.
     if os.environ.get("HALO_HF_DATASET_READ_TOKEN"):
         secrets.append(modal.Secret.from_local_environ(["HALO_HF_DATASET_READ_TOKEN"]))
     else:
-        secrets.append(modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"]))
+        secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
     pilot = run_pilot.with_options(secrets=secrets)
     sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking) + "\n")

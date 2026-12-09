@@ -1,8 +1,10 @@
 """Run a bounded SFT check, commit the LoRA checkpoint, then generate in a fresh Modal container.
 
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe qwen3
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3 --keep-draft-settings
+Set MODAL_ENVIRONMENT and MODAL_IMAGE_BUILDER_VERSION as described in the Modal guide and run:
+
+    modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_sft_smoke.py --recipe ministral3
+
+Use --recipe qwen3 for Qwen3, or add --keep-draft-settings to run the Ministral draft unchanged.
 """
 
 import json
@@ -17,6 +19,8 @@ from tempfile import TemporaryFile
 from uuid import uuid4
 
 import modal
+
+from competition.modal_environment import ENVIRONMENT, HF_SECRET, TRACKING_SECRET, VOLUME
 
 IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 MOUNT = Path("/mnt/halo")
@@ -51,6 +55,8 @@ image = (
 )
 if modal.is_local():
     root = Path(__file__).resolve().parents[2]
+    settings = Path("competition/modal_environment.py")
+    image = image.add_local_file(root / settings, str(INPUTS / settings))
     source_dir = root / PILOT
     evaluation = Path("competition/output_prediction/evaluation")
     image = (
@@ -61,7 +67,7 @@ if modal.is_local():
     for name in ("processes.py", "tracking.py"):
         path = evaluation / name
         image = image.add_local_file(root / path, str(INPUTS / path))
-volume = modal.Volume.from_name("halo-runs", version=2)
+volume = modal.Volume.from_name(VOLUME, environment_name=ENVIRONMENT, version=2)
 resources = {
     "image": image,
     "gpu": "H100",
@@ -284,9 +290,11 @@ def main(
         tracking["WANDB_ENTITY"] = wandb_entity
     secrets = []
     if wandb_mode == "online":
-        secrets.append(modal.Secret.from_name("halo-env", required_keys=["WANDB_API_KEY"]))
+        secrets.append(
+            modal.Secret.from_name(TRACKING_SECRET, environment_name=ENVIRONMENT, required_keys=["WANDB_API_KEY"])
+        )
     if recipe == "ministral3":
-        secrets.append(modal.Secret.from_name("huggingface-secret", required_keys=["HF_TOKEN"]))
+        secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
     training = train.with_options(secrets=secrets) if secrets else train
     checkpoint = training.remote(recipe, run_id, keep_draft_settings, tracking)
     report("reload_submit", checkpoint=checkpoint)

@@ -5,6 +5,8 @@ from unittest.mock import Mock, call
 
 import pytest
 
+HALO_ENVIRONMENT = "white-circle-halo-hackathon"
+
 
 @pytest.fixture
 def modal():
@@ -29,14 +31,18 @@ def test_pilot_selects_dataset_and_tracking_secrets(modal, monkeypatch, mode, us
 
     pilot.main(run_id="test-run", wandb_mode=mode)
 
-    calls = [call("halo-env", required_keys=["WANDB_API_KEY"])] if mode == "online" else []
+    calls = (
+        [call("halo-env", environment_name=HALO_ENVIRONMENT, required_keys=["WANDB_API_KEY"])]
+        if mode == "online"
+        else []
+    )
     attached = ["halo-env"] if mode == "online" else []
     if use_scoped_token:
         scoped_secret.assert_called_once_with(["HALO_HF_DATASET_READ_TOKEN"])
         attached.append("scoped-dataset-secret")
     else:
         scoped_secret.assert_not_called()
-        calls.append(call("huggingface-secret", required_keys=["HF_TOKEN"]))
+        calls.append(call("huggingface-secret", environment_name=HALO_ENVIRONMENT, required_keys=["HF_TOKEN"]))
         attached.append("huggingface-secret")
     assert named_secret.call_args_list == calls
     run.with_options.assert_called_once_with(secrets=attached)
@@ -67,7 +73,9 @@ def test_sft_smoke_selects_secrets_for_recipe_and_mode(modal, monkeypatch, recip
 
     smoke.main(recipe=recipe, run_id="test-run", wandb_mode=mode)
 
-    assert secret.call_args_list == [call(name, required_keys=[keys[name]]) for name in names]
+    assert secret.call_args_list == [
+        call(name, environment_name=HALO_ENVIRONMENT, required_keys=[keys[name]]) for name in names
+    ]
     if names:
         train.with_options.assert_called_once_with(secrets=names)
     else:
