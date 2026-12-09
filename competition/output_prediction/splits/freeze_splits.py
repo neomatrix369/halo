@@ -13,11 +13,15 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from ..audit.audit_source import SOURCE_ASSUMPTIONS
+from ..halo_sft.convert import validate_answer
 
 HOLDOUT_FRACTION = 0.2
 NEAR_DUPLICATE_THRESHOLD = 0.85
 IGNORED_TOKENS = {tokenize.COMMENT, tokenize.NL, tokenize.ENDMARKER}
 NORMALIZED_TOKENS = {tokenize.NUMBER, tokenize.STRING, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT}
+V01_MANIFEST = Path(__file__).with_name("v0.1") / "manifest.json"
+V01_MANIFEST_SHA256 = "362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595"
+TRAINING_AND_SELECTION = ("train", "dev", "regression")
 
 
 def get_sha256(path):
@@ -25,8 +29,11 @@ def get_sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def get_rows(path):
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+def get_rows(path, *, expected_sha256=None):
+    payload = path.read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError(f"Prior split checksum mismatch: {path}")
+    return [json.loads(line.decode("utf-8")) for line in io.BytesIO(payload)]
 
 
 def build_splits(generated, audited, seed):
@@ -110,6 +117,33 @@ def verify_isolation(splits):
     return overlaps
 
 
+def verify_prior_release(splits, manifest_path, *, expected_sha256=None):
+    """Keep training and selection separate from final evaluation across releases."""
+    payload = manifest_path.read_bytes()
+    if expected_sha256 is not None and hashlib.sha256(payload).hexdigest() != expected_sha256:
+        raise ValueError(f"Prior release manifest checksum mismatch: {manifest_path}")
+    entries = json.loads(payload)["splits"]
+    prior = {
+        name: get_rows(manifest_path.parent / entries[name]["file"], expected_sha256=entries[name]["sha256"])
+        for name in (*TRAINING_AND_SELECTION, "final_eval")
+    }
+    try:
+        verify_isolation(
+            {
+                "training_and_selection": [row for name in TRAINING_AND_SELECTION for row in splits[name]],
+                "prior_final_eval": prior["final_eval"],
+            }
+        )
+        verify_isolation(
+            {
+                "prior_training_and_selection": [row for name in TRAINING_AND_SELECTION for row in prior[name]],
+                "final_eval": splits["final_eval"],
+            }
+        )
+    except ValueError as exc:
+        raise ValueError(f"Prior release {manifest_path}: {exc}") from exc
+
+
 def build_exclusions(generated, audited, py_bug_trace_archive):
     exclusions = [
         {"id": row["id"], "source": row["source"], "reason": row["exclusion_reason"]}
@@ -125,14 +159,20 @@ def build_exclusions(generated, audited, py_bug_trace_archive):
     return exclusions
 
 
-def build_release(args):
+def build_release(args, *, prior_releases=()):
     generated = get_rows(args.pilot)
     audited = get_rows(args.audit)
     py_bug_trace_sha = get_sha256(args.py_bug_trace_archive)
     if any(f"sha256:{py_bug_trace_sha}" not in row["provenance"] for row in audited):
         raise ValueError("The supplied py_bug_trace archive does not match the audit provenance")
     splits = build_splits(generated, audited, args.seed)
+    for rows in splits.values():
+        for row in rows:
+            validate_answer(row)
     overlap = verify_isolation(splits)
+    verify_prior_release(splits, V01_MANIFEST, expected_sha256=V01_MANIFEST_SHA256)
+    for manifest_path in prior_releases:
+        verify_prior_release(splits, manifest_path)
     total = sum(map(len, splits.values()))
     manifest = {
         "version": args.version,
@@ -190,7 +230,15 @@ def main():
     parser.add_argument("--generator-seed", type=int, required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--output", type=Path, required=True, help="New release directory; never overwrites a freeze")
-    build_release(parser.parse_args())
+    parser.add_argument(
+        "--prior-release",
+        type=Path,
+        action="append",
+        default=[],
+        help="Manifest of an additional prior release to check (repeatable). The committed v0.1 is always checked.",
+    )
+    args = parser.parse_args()
+    build_release(args, prior_releases=args.prior_release)
 
 
 if __name__ == "__main__":

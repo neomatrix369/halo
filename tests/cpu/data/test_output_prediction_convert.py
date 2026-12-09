@@ -39,6 +39,13 @@ def test_full_stdout_mode_keeps_an_intentional_final_blank_line():
     assert row["messages"][2]["content"] == "<answer>  first\nlast\n</answer>"
 
 
+@pytest.mark.parametrize("answer", ["literal <answer>", "literal </answer>"])
+def test_converter_rejects_unrepresentable_tag_delimiters(answer):
+    record = read_jsonl(SAMPLE)[0] | {"answer": answer}
+    with pytest.raises(ValueError, match="answer cannot be represented"):
+        to_sft_row(record)
+
+
 def test_cli_roundtrip(tmp_path):
     out = tmp_path / "sft.jsonl"
     assert main([str(SAMPLE), str(out)]) == 0

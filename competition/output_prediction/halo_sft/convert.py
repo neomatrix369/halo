@@ -24,11 +24,18 @@ def user_content(record: dict) -> str:
     return f"{record['question']}\n{instruction}\n\n```python\n{record['code']}\n```"
 
 
+def validate_answer(record: dict) -> None:
+    answer = record["answer"]
+    if not isinstance(answer, str) or "<answer>" in answer or "</answer>" in answer:
+        raise ValueError(f"{record['id']}: answer cannot be represented by the scorer")
+    if record["target_mode"] == "first_line" and "\n" in answer:
+        raise ValueError(f"{record['id']}: first-line reference is multiline")
+
+
 def to_sft_row(record: dict) -> dict:
     if record["status"] != "kept":
         raise ValueError(f"record {record['id']} has status {record['status']!r}; only kept records convert")
-    if not isinstance(record["answer"], str):
-        raise ValueError(f"record {record['id']} answer must be a string")
+    validate_answer(record)
     return {
         "id": record["id"],
         "family": record["family"],

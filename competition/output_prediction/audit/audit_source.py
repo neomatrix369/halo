@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 import logging
 import re
@@ -39,10 +40,11 @@ def requested_output(stdout: str, target_mode: str) -> str:
 
 def load_source(archive_path: Path) -> list[dict]:
     """Read the reviewed release and verify every payload member against the manifest."""
-    digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    payload = archive_path.read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
     if digest != ARCHIVE_SHA256:
         raise ValueError(f"Unreviewed archive SHA-256: {digest}; review snippets before execution")
-    with ZipFile(archive_path) as archive:
+    with ZipFile(io.BytesIO(payload)) as archive:
         manifest_path = ARCHIVE_ROOT + "MANIFEST.sha256"
         checksums = {}
         for line in archive.read(manifest_path).decode("utf-8").splitlines():

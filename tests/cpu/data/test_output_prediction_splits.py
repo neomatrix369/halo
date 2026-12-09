@@ -1,10 +1,17 @@
 """Exercise partition and leakage rules for the output-prediction release."""
 
+import json
+from argparse import Namespace
 from itertools import combinations
+from pathlib import Path
 
 import pytest
 
-from competition.output_prediction.splits.freeze_splits import build_splits, verify_isolation
+from competition.output_prediction.audit.audit_source import ARCHIVE_SHA256, save_jsonl
+from competition.output_prediction.splits import freeze_splits
+from competition.output_prediction.splits.freeze_splits import build_splits, get_rows, verify_isolation
+
+DATA = Path(__file__).resolve().parents[3] / "competition/output_prediction"
 
 
 def build_row(item_id, family, code, status="kept"):
@@ -69,6 +76,53 @@ def test_isolation_reports_all_split_pairs():
     assert set(overlap) == {f"{left}:{right}" for left, right in combinations(splits, 2)}
     assert all(pair["pairs_compared"] == 1 and pair["near_duplicate_matches"] == 0 for pair in overlap.values())
     assert overlap["dev:regression"]["closest_pair_ids"] == ["2", "4"]
+
+
+def test_freeze_preserves_unicode_line_separators_in_exact_stdout(tmp_path):
+    rows = [{"answer": "before\u2028after\u2029and\u0085more"}]
+    path = tmp_path / "labels.jsonl"
+    save_jsonl(path, rows)
+    assert get_rows(path) == rows
+
+
+@pytest.mark.parametrize("overlap_split", [None, "train", "regression", "final_eval"])
+def test_new_freeze_preserves_holdout_isolation_across_releases(tmp_path, monkeypatch, overlap_split):
+    release_dir = tmp_path / "v0.2"
+    archive = tmp_path / "py_bug_trace_dataset.zip"
+    get_sha256 = freeze_splits.get_sha256
+    monkeypatch.setattr(
+        freeze_splits, "get_sha256", lambda path: ARCHIVE_SHA256 if path == archive else get_sha256(path)
+    )
+    monkeypatch.setattr(freeze_splits, "build_exclusions", lambda *_: [])
+    args = Namespace(
+        pilot=DATA / "pilot/candidates.jsonl",
+        audit=DATA / "audit/audited_source.jsonl",
+        py_bug_trace_archive=archive,
+        seed=42 if overlap_split is None else 1729,
+        generator_version="1",
+        generator_seed=1729,
+        version=release_dir.name,
+        output=release_dir,
+    )
+
+    if overlap_split is None:
+        with pytest.raises(ValueError, match=r"Prior release.*v0\.1.*Duplicate ID"):
+            freeze_splits.build_release(args)
+    else:
+        prior_split = "train" if overlap_split == "final_eval" else "final_eval"
+        row = get_rows(DATA / f"splits/v0.1/{overlap_split}.jsonl")[0]
+        entries = {}
+        for name in ("train", "dev", "regression", "final_eval"):
+            path = tmp_path / f"{name}.jsonl"
+            rows = [row | {"id": "historical-example", "family": "historical-family"}] if name == prior_split else []
+            save_jsonl(path, rows)
+            entries[name] = {"file": path.name, "sha256": get_sha256(path)}
+        prior = tmp_path / "prior-manifest.json"
+        prior.write_text(json.dumps({"splits": entries}), encoding="utf-8")
+        with pytest.raises(ValueError, match=r"Prior release.*prior-manifest.*Normalized code overlap"):
+            freeze_splits.build_release(args, prior_releases=[prior])
+
+    assert not release_dir.exists()
 
 
 if __name__ == "__main__":
