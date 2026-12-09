@@ -132,3 +132,30 @@ assistant_message_template: "[/INST]"
 model_revision: fb3313d27dd71163eb24636a1845883489b542f2
 max_steps: 2
 ```
+
+## Ministral 3 8B LoRA — full single-H100 draft, 2026-12-09 UTC
+
+The [measured run](https://modal.com/apps/neomatrix369/main/ap-shiLWBE8Ukm9CQJnrxshBW) used the competition [draft YAML](output_prediction/halo_sft/sft_lora_single_h100.yaml) without training overrides. It ran on one NVIDIA H100 80GB HBM3 with the same Halo 1.3.0 image and FlashAttention 3 as above. The pinned BF16 model and v0.1 pilot data revisions were unchanged; only the 12 train and 6 dev rows were staged, with dev as `test`.
+
+| Metric | Result |
+|---|---|
+| Schedule | Train/eval batch size 8, gradient accumulation 2, max length 2,048, no packing; 2 epochs and 2 of 2 optimizer steps completed |
+| Peak observed GPU memory | 22,360 MiB (~21.8 GiB), device-wide maximum sampled during the Halo training subprocess (250 samples at 200 ms); not an allocator peak or a worst-case 2,048-token stress test |
+| Training loss | 0.754975 at both steps |
+| Evaluation | Ran at step 2 on all 6 dev rows: loss 0.487141, mean token accuracy 0.925926 |
+| Save and reload | Saved at step 2 and committed `checkpoints/ministral3-draft-h100-20261209-b/training/checkpoint-2` on `halo-runs`; pinned base, adapter and saved tokenizer loaded in a fresh H100 container |
+| Generated text | “The sum of 2 plus 2 is **4**.” (same prompt and decoding settings as above) |
+| Timing | Trainer runtime 4.71 s; launcher wall time 105.90 s |
+| Modal charges | $0.11080503 H100 / $0.12237251 total app usage |
+
+An [initial run without device memory sampling](https://modal.com/apps/neomatrix369/main/ap-gApYNP0QbXFg305aunOYnF) also completed two steps, evaluated, and saved and reloaded `checkpoint-2`. Halo's efficiency callback skipped both steps as measurement warmup, so the measured run used `nvidia-smi` sampling instead. The first app cost $0.18797121; both apps together cost $0.31034372 per `modal billing report --for today --show-resources --json` (before credits or shared Volume storage).
+
+The periodic eval/save thresholds (25 / 50) were not reached; both actions ran at training end. The 10-step LR warmup covered the entire pilot (logged LR 0 at step 1 and 1e-5 at step 2, versus the configured peak of 1e-4). For a subsequent two-step pilot quality run, propose `warmup_steps: 0`; if intermediate evaluation or saving is useful, set the corresponding interval to 1. Neither change is required to validate training or checkpoint usability, and neither was applied. This run does not measure output-prediction task quality.
+
+Reproduce with a fresh run ID (the launcher uses the same Modal and dataset prerequisites as above):
+
+```bash
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3 --keep-draft-settings
+```
+
+The supplied YAML for the measured run is `checkpoints/ministral3-draft-h100-20261209-b/smoke.yaml` relative to the Volume mount; it differs from the draft only in `dataset` and `output_dir`. The trainer log is `training/log/run.log` under that run root.

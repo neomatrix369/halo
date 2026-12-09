@@ -103,3 +103,20 @@ training run.
 - Unresolved: no per-track "Track Rules" page for `ft-mistral` was found (Terms 2.4 refers to one), so it is not confirmed whether the track accepts any Mistral model or only the Halo-supported Ministral 3 / Mistral Small 4 releases. No Hub revision is mandated; the pin above is our choice, and Terms 4.2 asks us to list model and dataset versions. The draft's batch 8, 2,048-token cap and full schedule have not run.
 - Full key-by-key trace and Hub matrix: [competition/ministral3-sft-config-audit.md](../competition/ministral3-sft-config-audit.md).
 - Next: add `model_revision: fb3313d27dd71163eb24636a1845883489b542f2` to the draft, then a bounded run at the draft's batch size and length.
+
+## Draft single-H100 LoRA config run on Modal on 2026-12-09 at 00:30 UTC
+
+**Stage:** the draft config runs end to end at its real settings. No quality evaluation.
+
+- The draft `competition/output_prediction/halo_sft/sft_lora_single_h100.yaml` now pins `model_revision: fb3313d27dd71163eb24636a1845883489b542f2`. Its launch and packing comments were corrected.
+- `scripts/profiling/modal_sft_smoke.py --keep-draft-settings` runs the draft unchanged (only dataset and output paths are set) and samples GPU memory.
+- [Measured run](https://modal.com/apps/neomatrix369/main/ap-shiLWBE8Ukm9CQJnrxshBW) on one H100 80GB, image `hopper-1.3.0`: batch 8, grad accumulation 2, 2,048-token cap, 2 epochs = 2 of 2 optimizer steps, no OOM. Peak device memory 21.8 GiB. Train loss 0.755, final dev loss 0.487. Eval and save ran at the final step. `checkpoint-2` reloaded with the pinned base and generated an answer. Cost $0.12 for this run, $0.31 including one run without memory reporting.
+- Details: [competition/sft-smoke-runs.md](../competition/sft-smoke-runs.md).
+
+### Non-critical notes (none blocks progress)
+
+- No `ft-mistral` track-rules page found; public pages say "a Mistral model". Confirm with organisers before submission, not before training.
+- No Hub revision is mandated; our pin covers the Terms 4.2 request to list model versions.
+- With 12 train rows, the 10-step warmup covers the whole 2-step run and periodic eval/save never trigger. For a quality pilot, consider `warmup_steps: 0`. Revisit for a larger dataset.
+- Peak memory was measured on the short pilot rows, not a worst-case 2,048-token batch.
+- Next: baseline evaluation of the base model on the dev split.

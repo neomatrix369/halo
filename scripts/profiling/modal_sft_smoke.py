@@ -1,7 +1,8 @@
-"""Train for two steps, commit the LoRA checkpoint, then generate in a fresh Modal container.
+"""Run a bounded SFT check, commit the LoRA checkpoint, then generate in a fresh Modal container.
 
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe qwen3
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run scripts/profiling/modal_sft_smoke.py --recipe ministral3 --keep-draft-settings
 """
 
 import json
@@ -12,6 +13,7 @@ import subprocess
 import time
 from importlib.metadata import version
 from pathlib import Path
+from tempfile import TemporaryFile
 from uuid import uuid4
 
 import modal
@@ -124,7 +126,7 @@ def stage_data(recipe: str, destination: Path) -> None:
 
 
 @app.function(**resources, secrets=[modal.Secret.from_name("huggingface-secret")], timeout=600)
-def train(recipe: str, run_id: str) -> str:
+def train(recipe: str, run_id: str, keep_draft_settings: bool) -> str:
     report("train_enter")
     import yaml  # noqa: PLC0415
 
@@ -138,40 +140,62 @@ def train(recipe: str, run_id: str) -> str:
     report("data_staged", seconds=time.monotonic() - start)
     source, revision = RECIPES[recipe]
     config = yaml.safe_load(source.read_text())
-    config.update(
-        model_revision=revision,
-        dataset=str(data),
-        output_dir=str(output),
-        per_device_train_batch_size=1,
-        per_device_eval_batch_size=1,
-        gradient_accumulation_steps=1,
-        max_steps=STEPS,
-        max_length=1024,
-        warmup_steps=0,
-        seed=42,
-        packing=False,
-        eval_strategy="no",
-        save_strategy="steps",
-        save_steps=STEPS,
-        save_total_limit=1,
-        save_only_model=True,
-        report_to="none",
-        dataloader_num_workers=0,
-    )
+    config.update(dataset=str(data), output_dir=str(output))
+    if keep_draft_settings:
+        if config["model_revision"] != revision:
+            raise ValueError("Draft model revision does not match the reload revision")
+    else:
+        config.update(
+            model_revision=revision,
+            per_device_train_batch_size=1,
+            per_device_eval_batch_size=1,
+            gradient_accumulation_steps=1,
+            max_steps=STEPS,
+            max_length=1024,
+            warmup_steps=0,
+            seed=42,
+            packing=False,
+            eval_strategy="no",
+            save_strategy="steps",
+            save_steps=STEPS,
+            save_total_limit=1,
+            save_only_model=True,
+            report_to="none",
+            dataloader_num_workers=0,
+        )
     config_path = run / "smoke.yaml"
     config_path.write_text(yaml.safe_dump(config, sort_keys=False))
     command = ["halo", "launch", "sft", str(config_path), "-n", "1"]
     report("launch", command=shlex.join(command), config=config)
     start = time.monotonic()
-    subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510)
+    if keep_draft_settings:
+        query = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "--loop-ms=200"]
+        with TemporaryFile(mode="w+t") as samples, subprocess.Popen(query, stdout=samples) as monitor:
+            try:
+                subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510)
+            finally:
+                monitor.terminate()
+                monitor.wait(timeout=5)
+                samples.seek(0)
+                readings = [int(line) for line in samples if line.strip().isdecimal()]
+        if not readings:
+            raise RuntimeError("GPU monitor returned no memory samples")
+        report("gpu_memory_sampled", peak_used_mib=max(readings), samples=len(readings), interval_ms=200)
+    else:
+        subprocess.run(command, cwd=WORKSPACE, check=True, timeout=510)
     report("launch_complete", seconds=time.monotonic() - start)
-    checkpoint = output / f"checkpoint-{STEPS}"
+    checkpoints = sorted(output.glob("checkpoint-*"), key=lambda path: int(path.name.removeprefix("checkpoint-")))
+    if not checkpoints:
+        raise RuntimeError("Trainer exited without saving a checkpoint")
+    checkpoint = checkpoints[-1]
     for name in ("adapter_config.json", "adapter_model.safetensors", "trainer_state.json"):
         if (checkpoint / name).stat().st_size == 0:
             raise RuntimeError(f"Empty checkpoint file: {checkpoint / name}")
     state = json.loads((checkpoint / "trainer_state.json").read_text())
-    if state["global_step"] != STEPS:
-        raise RuntimeError(f"Unexpected global step: {state['global_step']}")
+    expected_steps = state["max_steps"] if keep_draft_settings else STEPS
+    if state["global_step"] != expected_steps or checkpoint.name != f"checkpoint-{expected_steps}":
+        raise RuntimeError(f"Expected final checkpoint at step {expected_steps}, got {checkpoint}")
+    report("trainer_state", **{key: state[key] for key in ("global_step", "max_steps", "epoch", "log_history")})
     start = time.monotonic()
     volume.commit()
     report("checkpoint_committed", checkpoint=str(checkpoint), seconds=time.monotonic() - start)
@@ -224,15 +248,17 @@ def generate(recipe: str, checkpoint: str) -> None:
 
 
 @app.local_entrypoint()
-def main(recipe: str, run_id: str = "") -> None:
+def main(recipe: str, run_id: str = "", keep_draft_settings: bool = False) -> None:
     if recipe not in RECIPES:
         raise ValueError(f"Choose a recipe from {', '.join(RECIPES)}")
+    if keep_draft_settings and recipe != "ministral3":
+        raise ValueError("--keep-draft-settings requires the ministral3 recipe")
     run_id = run_id or f"smoke-{recipe}-{uuid4().hex[:12]}"
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]+", run_id):
         raise ValueError("Run ID must contain only letters, digits, underscores and hyphens")
     start = time.monotonic()
     report("train_submit", run_id=run_id, recipe=recipe, image=IMAGE)
-    checkpoint = train.remote(recipe, run_id)
+    checkpoint = train.remote(recipe, run_id, keep_draft_settings)
     report("reload_submit", checkpoint=checkpoint)
     generate.remote(recipe, checkpoint)
     report("smoke_passed", run_id=run_id, seconds=time.monotonic() - start)
