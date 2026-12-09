@@ -1,3 +1,5 @@
+"""Keep the measured pilot recipe connected to the training entry point."""
+
 import json
 import shlex
 import sys
@@ -5,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
 import yaml
 from datasets import Dataset, load_from_disk
 
@@ -35,17 +38,16 @@ def test_train_pilot_passes_recipe_settings_through(tmp_path, monkeypatch):
     monkeypatch.setenv("WANDB_MODE", "disabled")
 
     evidence = {"revision": "a" * 40}
-    load = Mock(return_value=({name: Dataset.from_dict({"id": [name]}) for name in ("train", "dev")}, evidence))
+    load = Mock(return_value=({"train": Dataset.from_dict({"id": ["train"]})}, evidence))
     monkeypatch.setattr(train_pilot, "load_pilot_hub_splits", load)
     run = Mock()
     monkeypatch.setattr(train_pilot, "subprocess", SimpleNamespace(run=run))
     train_pilot.main()
 
-    load.assert_called_once_with(("train", "dev"))
+    load.assert_called_once_with(("train",))
     staged = load_from_disk(str(destination / "dataset"))
-    assert set(staged) == {"train", "test"}
-    assert list(staged["train"]["id"]) == ["train"]
-    assert list(staged["test"]["id"]) == ["dev"]
+    assert isinstance(staged, Dataset)
+    assert list(staged["id"]) == ["train"]
     assert json.loads((destination / "training-data.json").read_text(encoding="utf-8")) == evidence
     run.assert_called_once()
     command = run.call_args.args[0]
@@ -55,3 +57,7 @@ def test_train_pilot_passes_recipe_settings_through(tmp_path, monkeypatch):
         "output_dir": str(destination / "training"),
         "report_to": "none",
     }
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

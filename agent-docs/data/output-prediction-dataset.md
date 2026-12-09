@@ -140,11 +140,14 @@ The private v0.1 upload is pinned at `4f17a719e8bc51fb6c12cbae84ec1610e834f594`.
 SHA-256 is `cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047`.
 The license-corrected card is at `446ff1997cdd6ac60ce9b96b32eb86c71586d49e`; the manifest and Parquets are byte-identical.
 
-Halo reserves `@` in a Hub path for split selection. Fetch the release manifest and only the train and
-dev Parquets by commit SHA. Verify their hashes and IDs, then save them as a `DatasetDict` with keys
-`train` and `test`. Set the draft config's `dataset` to
-that folder and leave `test_size` unset. Setting it combines and re-splits the curated
-pair; pointing Halo at a single file without a test split can create an evaluation set from train rows.
+The [four-update Modal pilot](../../competition/output_prediction/evaluation/README.md#private-modal-pilot)
+uses a single staged train Dataset from this revision. Halo 1.3.0 derives a placeholder `test` view from
+its first 100 training rows when `test_size` is unset. The pilot disables trainer evaluation.
+
+The earlier draft smoke and its loader dry run use the paired setup below. Halo reserves `@` in a Hub
+path for split selection, so fetch the release manifest and the train and dev Parquets by commit SHA.
+Verify their hashes and IDs, then save them as a `DatasetDict` with keys `train` and `test`. Point the
+draft config at that folder with `test_size` unset to preserve the curated pair.
 
 ```sh
 HF_DATASET_REPO='neomatrix369/white-circle-halo-hackathon' \

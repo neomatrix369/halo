@@ -61,10 +61,11 @@ scoped `HALO_HF_DATASET_READ_TOKEN`. See the [Modal cutover and run history](../
 for earlier jobs and the [Modal smoke tests](../../../human-docs/modal.md#competition-smoke-tests)
 for a repeatable setup check.
 
-Use a unique run ID for each invocation. Run the baseline before training. Inside Modal, training downloads
-and verifies the pinned Hub `train` and `dev` Parquets as Halo's train/test pair. The evaluator downloads only
-its requested splits and checks them against the canonical scoring references. Training scores development
-and regression after saving the new checkpoint. A separate `--final` invocation reads the final split.
+Use a unique run ID for each invocation. Run the baseline before training. The training command downloads
+and verifies only the pinned Hub `train` Parquet. Halo 1.3.0 loads a `test` placeholder from the same
+training rows with trainer evaluation disabled. After saving the checkpoint, the separate evaluator loads
+and scores `dev` and `regression` against the canonical scoring references. A `--final` invocation reads
+the final split.
 See the [dataset record](../../../agent-docs/data/output-prediction-dataset.md#halo-sft-and-private-hub-staging)
 for the exact commit and manifest digest.
 
