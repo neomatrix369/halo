@@ -17,6 +17,29 @@ SETTINGS = {"model": "example/base", "model_revision": "a" * 40}
 ADAPTER_REVISION = "b" * 40
 
 
+class TestAnswerPreflight(unittest.TestCase):
+    def test_rejects_eos_token_inside_supervised_answer(self):
+        """CONTRACT_SHAPE: bounded-change."""
+        row = {
+            "id": "literal-eos",
+            "messages": [
+                {"role": "user", "content": "What does print('</s>') print?"},
+                {"role": "assistant", "content": "<answer></s></answer>"},
+            ],
+        }
+        tokenizer = Mock(bos_token_id=1, eos_token_id=2, pad_token_id=11)
+        tokenizer.convert_tokens_to_ids.return_value = 4
+        tokenizer.apply_chat_template.side_effect = (
+            {"input_ids": [1, 4]},
+            {"input_ids": [1, 4, 7, 2, 8, 2]},
+        )
+        tokenizer.decode.return_value = row["messages"][-1]["content"]
+        settings = {"eos_token_id": 2, "pad_token_id": 11, "max_new_tokens": 16, "context_limit": 32}
+
+        with self.assertRaisesRegex(ValueError, "literal-eos: reference answer contains an EOS token"):
+            evaluate.preflight(tokenizer, {"train": [row]}, settings)
+
+
 class TestEvaluationSplits(unittest.TestCase):
     def test_final_split_requires_explicit_selection(self) -> None:
         """CONTRACT_SHAPE: bounded-change."""

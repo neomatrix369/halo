@@ -29,7 +29,8 @@ def load_tokenizer(settings):
 
 
 def preflight(tokenizer, splits, settings):
-    if (tokenizer.eos_token_id, tokenizer.pad_token_id) != (settings["eos_token_id"], settings["pad_token_id"]):
+    eos = settings["eos_token_id"]
+    if (tokenizer.eos_token_id, tokenizer.pad_token_id) != (eos, settings["pad_token_id"]):
         raise ValueError("Tokenizer EOS or padding ID differs from the inference settings")
 
     tokens = {}
@@ -43,9 +44,11 @@ def preflight(tokenizer, splits, settings):
             if ids[0] != tokenizer.bos_token_id or ids[-1] != tokenizer.convert_tokens_to_ids("[/INST]"):
                 raise ValueError(f"{row['id']}: missing Ministral input boundaries")
             sft_ids = tokenizer.apply_chat_template(messages, tokenize=True, return_dict=True)["input_ids"]
-            if sft_ids[: len(ids)] != ids or sft_ids[-1] != settings["eos_token_id"]:
+            if sft_ids[: len(ids)] != ids or sft_ids[-1] != eos:
                 raise ValueError(f"{row['id']}: evaluation prompt or EOS differs from SFT formatting")
             answer_ids = sft_ids[len(ids) :]
+            if eos in answer_ids[:-1]:
+                raise ValueError(f"{row['id']}: reference answer contains an EOS token before the end of the answer")
             answer = tokenizer.decode(answer_ids[:-1], skip_special_tokens=False, clean_up_tokenization_spaces=False)
             if answer != messages[-1]["content"]:
                 raise ValueError(f"{row['id']}: tokenizer changes the reference answer")
