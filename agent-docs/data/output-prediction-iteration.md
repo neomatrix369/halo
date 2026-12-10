@@ -138,6 +138,26 @@ The predeclared gate required an improvement on the independent confirmation pan
 
 Replaying the 360 completions across the two adapters reproduced all saved verdicts. v0.4.2 failed promotion and its checkpoint remains on the private Modal Volume. v0.4.1 stays selected with its existing one-shot result. Modal metered $0.52623 across v0.4.2 training and the three separate frozen evaluation jobs. [Comparison receipt](../../competition/output_prediction/evaluation/v0.4.2-comparison.json) · [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-YKGkMyIPeBiNL8Xz8akpb6) · [Confirmation](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-ivfnBqquugLaEUpOIfxxaI) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-II24CbMMzQSIG4LqIcJEbf)
 
+## v0.4.3 one-row recursion challenger on 2026-12-10
+
+The [v0.4.3 freeze](../../competition/output_prediction/splits/v0.4.3/manifest.json) replaces the redundant asyncio row `pilot-935aeb0c353f518764c6` at its existing position with `sign-rail-capacity`, a full-stdout example of recursive early termination and return propagation. The other 14 training rows stayed in order and development and regression stayed byte-identical. A separate author produced the [fresh panel](../../competition/output_prediction/splits/diagnostic-challenger-v0.1/manifest.json) with six recursive cases and six controls. The lead reproduced all 13 new labels in five isolated CPython 3.12.16 executions per case. The freeze found zero flagged overlaps against earlier splits or between the panel and the replacement. [Training example](https://app.devin.ai/sessions/e26b6b6a93414f8b85d8a31a763d2c3f) · [Panel authoring](https://app.devin.ai/sessions/c1ef321c30f3420dae1a31a648c405f2)
+
+The resolved recipe matched v0.4.1 apart from the dataset and output paths. The seed-42 run used all 15 rows and completed six optimizer updates over two epochs on one H100. The saved state and downloaded adapter hashes verified `checkpoint-6`. The worker took 151.39 seconds, including 64.49 seconds for training and save. Modal metered $0.76989 before credits across training and the five new evaluation jobs. [Training run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-ZKbX0VabonzJHUvzda4Av3) · [Comparison and evidence hashes](../../competition/output_prediction/evaluation/v0.4.3-comparison.json)
+
+| Split | v0.4.1 | v0.4.3 |
+| --- | ---: | ---: |
+| Development | 6/6 | 6/6 |
+| Regression | 5/8 | 5/8 |
+| Original diagnostics | 4/12 | 3/12 |
+| Independent confirmation | 3/12 | 3/12 |
+| Base-correct retention | 22/22 | 22/22 |
+| Fresh full stdout | 0/12 | 0/12 |
+| Fresh recursion subset | 0/6 | 0/6 |
+
+Replaying all 360 completions reproduced the saved verdicts at inference seeds 17, 29, and 43. Both adapters ran on the fresh panel with identical evaluator sources and runtime. For the historical splits, replay used the stored v0.4.1 completions. The original diagnostic and retention locks recorded earlier launcher revisions and matching generation, prompt, and scorer sources. The only pass lost was the original lexical-order control `v04-diag-4-01`. Every fresh answer stopped normally and still differed from the reference after removing boundary whitespace. [v0.4.1 fresh run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-PwLDF41LyUItudt3ScPb4Q) · [v0.4.3 fresh run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-PFKaia3F5IvLaHPEbLFkYS)
+
+**v0.4.1 stays selected.** The challenger gained no fresh cases and lost an existing pass. Its checkpoint remains on the private Modal Volume. A second training seed, data scaling, and a new sealed-final evaluation require a passing challenger.
+
 ## Private Hugging Face versions
 
 | Dataset tag and commit | Modal run and model tag | Model commit |

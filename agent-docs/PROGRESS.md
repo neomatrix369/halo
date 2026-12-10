@@ -381,3 +381,9 @@ The private Hub backfill was verified for three dataset tags and four trained ad
 the original v0.1 pilot. Each saved run has a Modal receipt with the paired immutable commits. A
 v0.3 retry from the saved checkpoint returned the same pair. Future training runs publish the pair
 after saving the checkpoint and development and regression reports. [Published versions](data/output-prediction-iteration.md#private-hugging-face-versions) · [Operator commands](../competition/output_prediction/evaluation/README.md#publish-trained-versions)
+
+## v0.4.3 controlled challenger on 2026-12-10
+
+Replaced one v0.4.1 asyncio training example in place with a recursive return trace. The staged freeze had 15 rows. Seed 42 completed six updates and two epochs with the v0.4.1 recipe on one H100. The completed checkpoint is `halo-runs:/evaluations/ministral-sft-v043-seed42-20261210/training/checkpoint-6`. Modal metered $0.76989 before credits across training and five new evaluation jobs. [Iteration record](data/output-prediction-iteration.md#v043-one-row-recursion-challenger-on-2026-12-10) · [Run evidence](../competition/output_prediction/evaluation/v0.4.3-comparison.json)
+
+At inference seeds 17, 29, and 43, both adapters scored 0/12 on the fresh panel and retained 22/22 base-correct cases. v0.4.3 kept the same development, regression, and confirmation passes. It lost the original lexical-order control `v04-diag-4-01`. Replay reproduced all 360 verdicts. **v0.4.1 remains selected.** The first seed failed promotion, so the second training seed and new sealed-final evaluation remain gated.
