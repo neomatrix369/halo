@@ -1,5 +1,6 @@
 """Run the frozen Halo output-prediction baseline or train and score one pilot on Modal."""
 
+import io
 import json
 import os
 import re
@@ -265,10 +266,20 @@ def main(
     wandb_project: str = "",
     wandb_entity: str = "",
     training_manifest_sha256: str = "",
+    publish_existing: bool = False,
 ):
     reject_invalid_run_mode(train, adapter_path, final, training_manifest_sha256)
+    if publish_existing:
+        if train or adapter_path or final:
+            raise ValueError("--publish-existing cannot be combined with training or evaluation")
+        publish_adapter(run_id)
+        return
     if wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("--wandb-mode must be online, offline, or disabled")
+    if train:
+        from competition.output_prediction.evaluation.publish_adapter import prepare_model_repo  # noqa: PLC0415
+
+        prepare_model_repo()
     tracking = {"WANDB_MODE": wandb_mode}
     if wandb_project:
         tracking["WANDB_PROJECT"] = wandb_project
@@ -286,3 +297,14 @@ def main(
         secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
     pilot = run_pilot.with_options(secrets=secrets)
     sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking, training_manifest_sha256) + "\n")
+    if train:
+        publish_adapter(run_id)
+
+
+def publish_adapter(run_id: str) -> None:
+    from competition.output_prediction.evaluation.publish_adapter import publish_saved_run  # noqa: PLC0415
+
+    receipt = json.dumps(publish_saved_run(volume, run_id)) + "\n"
+    with volume.batch_upload(force=True) as upload:
+        upload.put_file(io.BytesIO(receipt.encode("utf-8")), f"/evaluations/{run_id}/hub-model.json")
+    sys.stdout.write(receipt)

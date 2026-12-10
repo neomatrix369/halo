@@ -58,6 +58,29 @@ class TestModalPilot(unittest.TestCase):
             ):
                 self.pilot.run_pilot("example", train, adapter_path, final, {"WANDB_MODE": "disabled"})
 
+    def test_training_publishes_after_the_remote_result_returns(self):
+        lifecycle = Mock()
+        lifecycle.remote.return_value = "/mnt/halo/evaluations/example"
+        with (
+            patch.dict(self.pilot.os.environ, clear=True),
+            patch.object(self.pilot, "run_pilot", Mock(with_options=Mock(return_value=lifecycle))),
+            patch.object(self.pilot, "publish_adapter", lifecycle.publish),
+            patch("competition.output_prediction.evaluation.publish_adapter.prepare_model_repo", lifecycle.prepare),
+            redirect_stdout(io.StringIO()),
+        ):
+            self.pilot.main("example", train=True, wandb_mode="disabled")
+            self.assertEqual([call[0] for call in lifecycle.mock_calls], ["prepare", "remote", "publish"])
+            lifecycle.publish.assert_called_once_with("example")
+
+    def test_publish_existing_does_not_start_a_gpu_run(self):
+        with (
+            patch.object(self.pilot, "run_pilot", Mock()) as pilot,
+            patch.object(self.pilot, "publish_adapter") as publish,
+        ):
+            self.pilot.main("example", publish_existing=True)
+            pilot.with_options.assert_not_called()
+            publish.assert_called_once_with("example")
+
     def test_final_run_checks_checkpoint_before_holdout(self):
         """CONTRACT_SHAPE: rejection."""
         with tempfile.TemporaryDirectory() as temp:

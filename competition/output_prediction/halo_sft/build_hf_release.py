@@ -7,6 +7,7 @@ import os
 from collections.abc import Mapping
 from contextlib import nullcontext
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 from datasets import Dataset, DatasetDict
@@ -19,6 +20,8 @@ RELEASE_MANIFEST = "release-manifest.json"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LICENSE_FILES = ("LICENSE", "APACHE-2.0.txt")
 RELEASE_FILES = ("README.md", RELEASE_MANIFEST, *LICENSE_FILES, *(f"data/{split}.parquet" for split in SPLITS))
+CANONICAL_FILES = ("manifest.json", *(f"{split}.jsonl" for split in SPLITS))
+ITERATION_FILES = (*RELEASE_FILES, *(f"canonical/{name}" for name in CANONICAL_FILES))
 PRIVATE_STAGING_REPO = "neomatrix369/white-circle-halo-hackathon"
 PILOT_HUB_REVISION = "4f17a719e8bc51fb6c12cbae84ec1610e834f594"
 PILOT_RELEASE_SHA256 = "cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047"
@@ -51,13 +54,16 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
     assumptions = "\n".join(
         f"- `{item_id}`: {note}" for item_id, note in manifest["label_runtime_assumptions"].items()
     )
-    regression_license = (
-        "The eight audited `py_bug_trace` regression rows come from an earlier project owned by "
-        "@neomatrix369, who confirmed ownership and licensed them on 2026-12-08. "
-        "All four splits in v0.1 are released under the [Halo License](LICENSE)."
-        if canonical_sha256 == APPROVED_CANONICAL_SHA256
-        else "The v0.1 regression license declaration does not cover this freeze."
-    )
+    if canonical_sha256 == APPROVED_CANONICAL_SHA256:
+        provenance = (
+            f"The original pilot generator v{manifest['generator_version']} (seed {manifest['generator_seed']}) "
+            "supplies train, dev, and final_eval under the repository's Halo License. "
+            "The eight audited `py_bug_trace` regression rows come from an earlier project owned by "
+            "@neomatrix369, who confirmed ownership and licensed them on 2026-12-08. "
+            "All four splits in v0.1 are released under the [Halo License](LICENSE)."
+        )
+    else:
+        provenance = "The [canonical manifest](canonical/manifest.json) records this iteration's training changes."
     return (
         f"{yaml}\n\n# Python output prediction {manifest['version']}\n\n"
         "For the White Circle Halo Competition, track `ft-mistral`, "
@@ -72,9 +78,7 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
         f"## System prompt\n\n> {SYSTEM_PROMPT}\n\n"
         f"## Splits\n\n{split_table}\n\n"
         "## Provenance and license\n\n"
-        f"The original pilot generator v{manifest['generator_version']} (seed {manifest['generator_seed']}) "
-        "supplies train, dev, and final_eval under the repository's Halo License. "
-        f"{regression_license}\n\n"
+        f"{provenance}\n\n"
         f"{sources}\n\n## Label runtime assumptions\n\n{assumptions}\n"
     )
 
@@ -128,6 +132,10 @@ def build_release(canonical: Path, output: Path) -> None:
     )
     for license_file in LICENSE_FILES:
         (output / license_file).write_bytes((REPO_ROOT / license_file).read_bytes())
+    if release_manifest["canonical_manifest_sha256"] != APPROVED_CANONICAL_SHA256:
+        (output / "canonical").mkdir()
+        for name in CANONICAL_FILES:
+            copyfile(canonical / name, output / "canonical" / name)
 
 
 def get_verified_parquet(path: Path, split: str, spec: Mapping, *, cache_dir: str | None = None) -> Dataset:
@@ -209,6 +217,10 @@ def verify_release(canonical: Path, release: Path, manifest_sha256: str) -> None
     for license_file in LICENSE_FILES:
         if get_sha256(release / license_file) != get_sha256(REPO_ROOT / license_file):
             raise ValueError(f"License file does not match the repository: {license_file}")
+    if manifest_sha256 != APPROVED_CANONICAL_SHA256:
+        for name in CANONICAL_FILES:
+            if get_sha256(release / "canonical" / name) != get_sha256(canonical / name):
+                raise ValueError(f"Release changed the frozen canonical file: {name}")
 
 
 def upload_release(
