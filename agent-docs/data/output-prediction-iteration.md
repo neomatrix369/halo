@@ -158,6 +158,55 @@ Replaying all 360 completions reproduced the saved verdicts at inference seeds 1
 
 **v0.4.1 stays selected.** The challenger gained no fresh cases and lost an existing pass. Its checkpoint remains on the private Modal Volume. A second training seed, data scaling, and a new sealed-final evaluation require a passing challenger.
 
+## v0.4.8 and v0.4.9 execution-state comparison on 2026-12-10
+
+The [corpus build](output-prediction-dataset.md#execution-state-drills-and-cpu-checks) kept all 15 v0.4.1
+anchors and added 15 drills for terminal frames, caller returns, and iterator consumption. Both matched
+arms attended the same token sequence on every row. v0.4.9 added loss on the execution trace in a second
+assistant reply after the official answer. Both seed-42 adapters completed two epochs and ten optimizer
+updates. Evaluation used the pinned answer-only prompt.
+
+| Model | Fresh targeted | Controls | Protected historical | Retention | Seen drills |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v0.4.1 incumbent | 0/12 | 2/2 | 20/20 | 22/22 | 0/15 |
+| v0.4.8 answer-only | 0/12 | 2/2 | 19/20 | 22/22 | 7/15 |
+| v0.4.9 auxiliary trace | 0/12 | 2/2 | 17/20 | 22/22 | 4/15 |
+
+**v0.4.1 stays selected.** The trace arm gained no fresh targeted exact passes and lost three protected
+passes. On generator exhaustion, the correct payload is `(12, 0)`. The answer-only arm printed `12, 0`
+and the trace arm printed `12, 12`. The comparison stopped at development. The independent blind set
+remains unscored and seed-73 replication was gated on a qualifying result. [Selection run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-LfAAAdjmHVgvuYWNj4qdU5)
+
+## Final answer-only data comparison (v0.4.10 and v0.4.11)
+
+The final iteration tested three new paired exercises on object identity and iterator state. Both
+arms used one-turn completion-only supervision, 30 rows, two epochs, 10 updates, and training
+seed 42 in the pinned Halo image. The treatment replaced six drill slots and kept the 15 anchors
+and nine other drills at the same positions. The pinned collator and official evaluator agreed on
+the prompt and answer spans. The control saw 1,136 answer-plus-EOS tokens and the treatment saw
+1,242, a 9.3% increase. Each saw 60 shared reply markers and zero trace labels.
+
+| Model | Fresh development | Fresh targeted | Controls | Protected historical | Retention |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v0.4.1 incumbent | 3/14 | 1/12 | 2/2 | 20/20 | 22/22 |
+| v0.4.10 answer-only control | 3/14 | 1/12 | 2/2 | 19/20 | 22/22 |
+| v0.4.11 paired-data treatment | 4/14 | 2/12 | 2/2 | 19/20 | 22/22 |
+
+The treatment gained one easy iterator solve over both comparators. It printed `5`, `8/11`, and
+`dry` on the three required lines. Both comparators printed `2`, `5/8`, and `dry`. Both trained
+arms lost the protected exhaustion case by printing `12, 0` without the tuple parentheses.
+All three greedy seeds produced identical completions within each arm.
+
+**Stop at development and retain v0.4.1.** The gate required two net genuine solves across skills,
+a gain at medium or transfer difficulty, and full protection and retention. The reserved blind
+panel, seed-73 replication, and the locked final stayed closed. The frozen evidence and replay
+commands are in the private session handoff. [Selection run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-xdXgyLfQxoWg0BV3n94AM5)
+
+The post-decision replay scored the six original diagnostics with the saved checkpoints. The incumbent
+scored 4/6 and both new arms scored 3/6. Every model answered both generator resumption cases correctly
+and missed the snapshot variant of the closure pair. The treatment missed both iterator reuse variants.
+[Diagnostic run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-XJmch48wjEEljqsJsWp9hX)
+
 ## Private Hugging Face versions
 
 | Dataset tag and commit | Modal run and model tag | Model commit |
@@ -172,6 +221,10 @@ Replaying all 360 completions reproduced the saved verdicts at inference seeds 1
 | [v0.4.5](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/d436d8b74f831275d61fb94d99c54283be25b816) | `ministral-sft-v045-matched-f6923339` | [`12b9e95`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/12b9e9574dfb39cc9ba0e3f08c3d2281760e61a0) |
 | [v0.4.6](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/bde620d3a4f698dfb7d56463d3eccf1bdbfbace8) | `ministral-sft-v046-matched-f6923339` | [`aae8079`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/aae807955fafa7789a4c9d7969ed574daab697e0) |
 | [v0.4.7](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/ecd078bb2d728b6934d557fc9327e1635285283e) | `ministral-sft-v047-matched-f6923339` | [`a4fd7d6`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/a4fd7d66ce943d2e3d18ebde3e4a8d3a301d8d21) |
+| [v0.4.8](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/b0c6748726acbf9125fa711bb335124e3ac4d9b5) | `ministral-sft-v048-state-seed42-0f8e9b77` | [`8eae71a`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/8eae71aedffd464c5d5774378f82eedbb20b6358) |
+| [v0.4.9](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/a4fca5ff494e9d0671377bd3bcb403253ef56444) | `ministral-sft-v049-state-seed42-0f8e9b77` | [`24c8698`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/24c8698304b97c8babcc368ae5f4b08884b9f70d) |
+| [v0.4.10](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/80eb0a663346d4b810f0d57c49530bbf07b30009) | `ministral-sft-v0410-data-seed42-0f8e9b77` | [`7346578`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/7346578c89f6f5b2e4f99f95421e9ccad89430f6) |
+| [v0.4.11](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/be619db81c73c384453a2787e1877656e2dc34a6) | `ministral-sft-v0411-data-seed42-0f8e9b77` | [`0bb5bab`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/0bb5babc7936a6d7293d5c914d17e15fb7784a7f) |
 
 The [v0.4.4 run record](output-prediction-v0.4.4.md) records the 30-row experiment and the failed promotion decision. Its private dataset release includes the four non-final splits. The 12-case final panel remains sealed and unscored.
 

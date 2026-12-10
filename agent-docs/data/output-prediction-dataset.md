@@ -108,6 +108,34 @@ The checks reject shared IDs, families, normalized code, and near duplicates.
 The audit evidence in `competition/output_prediction/audit/run_results.jsonl` preserves raw stdout and stderr,
 projected output, label comparisons and timings. Timing measurements are not byte-reproducible.
 
+### Execution-state drills and CPU checks
+
+From the checkout root, use CPython 3.12.16 and a fresh output path. The regular corpus build
+copies the 15 v0.4.1 anchors byte for byte and labels 15 original terminal-frame, caller-return,
+and iterator-state drills. It compares instrumented stdout with the ordinary labels and replays
+each trace under five hash seeds. The maintenance check runs eight variants that deliberately apply
+an incorrect execution rule and requires each to change exact stdout.
+
+```sh
+python -m competition.output_prediction.pilot.execution_state.check_state_failure_modes
+python -m competition.output_prediction.pilot.execution_state.build_state_corpus \
+  --anchors competition/output_prediction/splits/v0.4.1/train.jsonl \
+  --output /path/to/new/execution-state-corpus
+```
+
+Rebuilds on Linux and macOS produce identical trace bytes. The training JSONL records the full
+interpreter build string for new rows, so its hash can vary across interpreter builds. The checks
+run trusted authored programs with wall and CPU time limits on macOS. Linux enforces an additional
+address-space limit on the trace worker. The working directory receives only training rows and
+trace data, while evaluation cases are managed separately.
+
+The final data comparison keeps those 15 anchors and nine original drills. The v0.4.11 treatment
+changes three pairs in fixed slots to test a closure's live view, fresh versus exhausted iterators,
+and the value sent into a generator after an exception. Both arms have 30 rows and train on one-turn
+stdout answers with the same Halo completion mask. The original six retrospective fixtures remain
+separate from both training sets and the independent development panel.
+[Final data comparison](output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411)
+
 ## Halo SFT and private Hub staging
 
 The [SFT conversation format](dataset-formats.md) uses `conversation_field: messages` here. Each row

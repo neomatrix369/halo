@@ -158,7 +158,12 @@ Publication uses the launcher's local Hugging Face login or `HF_TOKEN`. The cred
 [private model repo](https://huggingface.co/neomatrix369/white-circle-halo-hackathon). After the checkpoint and
 its development and regression scores are saved, the launcher verifies the adapter against the scoring report
 and syncs the frozen dataset before uploading the adapter. For v0.4.4, the dataset tag includes `train`,
-`dev`, `regression`, and `diagnostic`. The matched releases from v0.4.5 through v0.4.9 declare and sync only `train`. Older evaluation files can remain in the Hub revision from prior releases. The matched experiment stores its new evaluation panels and verified Hub receipts in the private run evidence. The separately sealed final payload stays outside both Hub repos.
+`dev`, `regression`, and `diagnostic`. The matched releases from v0.4.5 through v0.4.7 declare and sync
+only `train`. Those revisions can inherit evaluation files from earlier releases. The v0.4.8 through
+v0.4.11 comparisons use dedicated private revisions with canonical training rows, a baked training
+archive, and a training manifest. Their verified file inventories contain no evaluation data.
+These comparisons keep evaluation panels and Hub receipts in the private run evidence.
+The separately sealed final payload stays outside both Hub repos.
 This private sync records each run independently of promotion. The dataset tag is its frozen split version.
 The model tag is its run ID, including for repeat training runs on the same dataset. Both commit SHAs are printed
 and saved to `hub-model.json` in the Modal run directory. Use
