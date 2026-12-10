@@ -57,7 +57,7 @@
       font-size: 1.35cqw;
       line-height: 1.25;
     }
-    .foot a { color: inherit; text-underline-offset: 0.2em; }
+    .foot a, .section-label a { color: inherit; text-underline-offset: 0.2em; }
     h1 {
       font: 400 5.5cqw / 1.02 var(--serif);
       letter-spacing: -0.035em;
@@ -122,12 +122,12 @@
       </div>
       <section class="comparison" aria-label="Training mix before and after">
         <article>
-          <span class="section-label">Before / v0.1</span>
+          <span class="section-label">Before / <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/4f17a719e8bc51fb6c12cbae84ec1610e834f594" aria-label="v0.1 dataset on Hugging Face">v0.1</a></span>
           <h2>Original pilot mix</h2>
           <p>The adapter still missed the final yield after recovery and reused a spent generator.</p>
         </article>
         <article>
-          <span class="section-label">After / v0.3</span>
+          <span class="section-label">After / <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/64ed84f0ebed0760d320d2405a015b1a32034a4c" aria-label="v0.3 dataset on Hugging Face">v0.3</a></span>
           <h2>Replace four of 12 examples</h2>
           <p>Add targeted recovery and exhaustion cases. Keep the model, prompt and training recipe fixed.</p>
         </article>
