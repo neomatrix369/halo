@@ -6,12 +6,19 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import modal
 
-from competition.modal_environment import ENVIRONMENT, HF_SECRET, HOPPER_IMAGE, VOLUME, require_competition_environment
+from competition.modal_environment import (
+    ENVIRONMENT,
+    HF_SECRET,
+    HOPPER_IMAGE,
+    VOLUME,
+    require_competition_environment,
+)
 from competition.output_prediction.evaluation.score import get_sha256, load_splits
 
 CHECKPOINT_FILES = ("adapter_config.json", "adapter_model.safetensors")
@@ -70,6 +77,9 @@ image = (
     )
 )
 if modal.is_local():
+    from competition.output_prediction.evaluation import modal_tracking
+
+    app.include(modal_tracking.app)
     for source in SOURCES:
         image = image.add_local_file(ROOT / source, str(REMOTE / source))
 volume = modal.Volume.from_name(VOLUME, environment_name=ENVIRONMENT, version=2)
@@ -82,7 +92,8 @@ def check_protocol(split, manifest_sha256, adapter, run_id, count):
         if "path" in adapter:
             if (
                 not re.fullmatch(
-                    r"evaluations/[a-z0-9][a-z0-9-]{0,63}/training/checkpoint-[1-9][0-9]*", adapter["path"]
+                    r"evaluations/[a-z0-9][a-z0-9-]{0,63}/training/checkpoint-[1-9][0-9]*",
+                    adapter["path"],
                 )
                 or set(adapter["sha256"]) != set(CHECKPOINT_FILES)
                 or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in adapter["sha256"].values())
@@ -158,20 +169,40 @@ def run_frozen(run_id: str, split: str, lock: dict, manifest_bytes: bytes, rows_
         if checkpoint:
             command.extend(["--adapter-path", str(checkpoint)])
         elif adapter:
-            command.extend(["--adapter", adapter["repo"], "--adapter-revision", adapter["revision"]])
+            command.extend(
+                [
+                    "--adapter",
+                    adapter["repo"],
+                    "--adapter-revision",
+                    adapter["revision"],
+                ]
+            )
         if split == "final_eval":
             command.extend(["--seed", "17"])
         env = {**os.environ, "HF_HUB_OFFLINE": "1"} if run_id == V041_FINAL_RUN_ID else None
         pending = destination / "report.partial.json"
+        started = time.monotonic()
         try:
             with (
                 pending.open("w", encoding="utf-8") as output,
                 (destination / "worker.log").open("w", encoding="utf-8") as log,
             ):
-                subprocess.run(command, cwd=REMOTE, env=env, stdout=output, stderr=log, timeout=545, check=True)
+                subprocess.run(
+                    command,
+                    cwd=REMOTE,
+                    env=env,
+                    stdout=output,
+                    stderr=log,
+                    timeout=545,
+                    check=True,
+                )
             report = json.loads(pending.read_text(encoding="utf-8"))
             pending.rename(destination / "report.json")
         finally:
+            (destination / "timing.json").write_text(
+                json.dumps({"evaluation_seconds": time.monotonic() - started}) + "\n",
+                encoding="utf-8",
+            )
             volume.commit()
     return {"destination": str(destination), "mean_accuracy": report["mean_accuracy"]}
 
@@ -187,8 +218,12 @@ def main(
     adapter_revision: str = "",
     checkpoint: str = "",
     checkpoint_report: str = "",
+    wandb_mode: str = "online",
+    wandb_project: str = "",
+    wandb_entity: str = "",
 ):
     require_competition_environment(modal.config.config.get("environment"))
+    options = modal_tracking.tracking_options(wandb_mode, wandb_project, wandb_entity)
     manifest_path = Path(manifest)
     rows = load_splits((split,), manifest=manifest_path, manifest_sha256=manifest_sha256)[split]
     revision = adapter_revision or (ADAPTER_REVISION if candidate else "")
@@ -226,3 +261,5 @@ def main(
         lock["final_freeze"] = frozen
     result = run_frozen.remote(run_id, split, lock, raw_manifest, raw_rows)
     sys.stdout.write(json.dumps(result) + "\n")
+    if split != "final_eval":
+        modal_tracking.require_sync(modal_tracking.sync_saved_run(run_id, options))

@@ -17,7 +17,6 @@ from competition.modal_environment import (
     ENVIRONMENT,
     HF_SECRET,
     HOPPER_IMAGE,
-    TRACKING_SECRET,
     VOLUME,
     require_competition_environment,
 )
@@ -30,7 +29,6 @@ REMOTE = Path("/root/halo-pilot")
 MOUNT = Path(os.environ.get("HALO_MODAL_MOUNT", "/mnt/halo"))
 # Reserve 30 seconds of the Modal function's 600-second cap for cleanup and Volume commits.
 WORK_BUDGET_SECONDS = 570
-TRACKING_TIMEOUT_SECONDS = 15
 
 app = modal.App("halo-output-pilot")
 image = (
@@ -49,6 +47,9 @@ image = (
     )
 )
 if modal.is_local():
+    from competition.output_prediction.evaluation import modal_tracking
+
+    app.include(modal_tracking.app)
     require_competition_environment(modal.config.config.get("environment"))
     root = Path(__file__).resolve().parents[3]
     settings = Path("competition/modal_environment.py")
@@ -103,7 +104,6 @@ def run_pilot(
     train: bool,
     adapter_path: str,
     final: bool,
-    tracking: dict[str, str],
     training_manifest_sha256: str = "",
 ) -> str:
     reject_invalid_run_mode(train, adapter_path, final, training_manifest_sha256)
@@ -122,7 +122,11 @@ def run_pilot(
     if shutil.disk_usage(MOUNT).free < 25 * 1024**3:
         raise RuntimeError(f"Less than 25 GiB free at {MOUNT}")
     gpu = subprocess.check_output(
-        ["nvidia-smi", "--query-gpu=name,memory.free,driver_version", "--format=csv,noheader,nounits"],
+        [
+            "nvidia-smi",
+            "--query-gpu=name,memory.free,driver_version",
+            "--format=csv,noheader,nounits",
+        ],
         text=True,
         timeout=10,
     ).strip()
@@ -131,7 +135,7 @@ def run_pilot(
 
     destination = MOUNT / "evaluations" / run_id
     destination.mkdir(parents=True, exist_ok=False)
-    run_env = {**os.environ, **tracking, "WANDB_RUN_GROUP": run_id, "WANDB_DIR": str(destination)}
+    run_env = {**os.environ, "WANDB_MODE": "disabled"}
     start = time.monotonic()
     try:
         with (destination / "checks.log").open("w", encoding="utf-8") as checks:
@@ -147,8 +151,19 @@ def run_pilot(
             ]
             if final:
                 parity.append("--include-final")
-            for command in (audit, [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"], parity):
-                run_command(command, deadline, 120, cwd=REMOTE, stdout=checks, stderr=subprocess.STDOUT)
+            for command in (
+                audit,
+                [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"],
+                parity,
+            ):
+                run_command(
+                    command,
+                    deadline,
+                    120,
+                    cwd=REMOTE,
+                    stdout=checks,
+                    stderr=subprocess.STDOUT,
+                )
             if training_manifest_sha256:
                 manifest = MOUNT / "datasets" / training_manifest_sha256 / "manifest.json"
                 run_command(
@@ -181,16 +196,20 @@ def run_pilot(
         if train:
             adapter_path = str(train_candidate(destination, run_env, deadline, training_manifest_sha256))
         evaluation_started = time.monotonic()
-        scores, elapsed = {}, {}
+        scores = {}
         with TemporaryDirectory(prefix="halo-hub-") as hub_cache:
             evaluation.extend(["--hub-cache-dir", hub_cache])
             if final or not adapter_path:
-                scores["base"], elapsed["baseline"] = evaluate(evaluation, destination, "baseline", run_env, deadline)
+                scores["base"] = evaluate(evaluation, destination, "baseline", run_env, deadline)
             if adapter_path:
                 if final:
                     evaluation.append("--hub-cache-only")
-                scores["adapter"], elapsed["adapter"] = evaluate(
-                    [*evaluation, "--adapter-path", adapter_path], destination, "adapter", run_env, deadline
+                scores["adapter"] = evaluate(
+                    [*evaluation, "--adapter-path", adapter_path],
+                    destination,
+                    "adapter",
+                    run_env,
+                    deadline,
                 )
         timing = {
             "checks_seconds": parity_seconds,
@@ -203,15 +222,16 @@ def run_pilot(
         sys.stdout.write(json.dumps({"mean_accuracy": scores, **timing}) + "\n")
     finally:
         volume.commit()
-    if tracking["WANDB_MODE"] != "disabled":
-        track_evaluations(destination, elapsed, run_env, deadline)
     return str(destination)
 
 
 def evaluate(
-    command: list[str], destination: Path, kind: str, env: dict[str, str], deadline: float
-) -> tuple[dict[str, float], float]:
-    started = time.monotonic()
+    command: list[str],
+    destination: Path,
+    kind: str,
+    env: dict[str, str],
+    deadline: float,
+) -> dict[str, float]:
     command = [*command, "--predictions-dir", str(destination / f"{kind}-predictions")]
     pending = destination / f"{kind}.partial.json"
     with (
@@ -221,52 +241,45 @@ def evaluate(
         run_command(command, deadline, 230, cwd=REMOTE, stdout=output, stderr=log, env=env)
     accuracy = json.loads(pending.read_text(encoding="utf-8"))["mean_accuracy"]
     pending.rename(destination / f"{kind}.json")
-    return accuracy, time.monotonic() - started
-
-
-def track_evaluations(destination: Path, elapsed: dict[str, float], env: dict[str, str], deadline: float) -> None:
-    for kind, seconds in elapsed.items():
-        report = destination / f"{kind}.json"
-        command = [sys.executable, "-m", f"{EVALUATION}.tracking", str(report), str(seconds)]
-        try:
-            with (destination / f"{kind}-tracking.log").open("w", encoding="utf-8") as log:
-                try:
-                    run_command(
-                        command,
-                        deadline,
-                        TRACKING_TIMEOUT_SECONDS,
-                        cwd=REMOTE,
-                        stdout=log,
-                        stderr=subprocess.STDOUT,
-                        env=env,
-                    )
-                except (OSError, subprocess.SubprocessError) as exc:
-                    message = f"W&B tracking for {kind} failed ({type(exc).__name__}). Scores are saved.\n"
-                    sys.stderr.write(message)
-                    log.write(message)
-        except OSError as exc:
-            sys.stderr.write(f"Could not write W&B log for {kind} ({type(exc).__name__}). Scores are saved.\n")
-    try:
-        volume.commit()
-    except Exception as exc:
-        sys.stderr.write(f"Could not commit W&B tracking files ({type(exc).__name__}). Scores are saved.\n")
+    return accuracy
 
 
 def train_candidate(
-    destination: Path, env: dict[str, str], deadline: float, training_manifest_sha256: str = ""
+    destination: Path,
+    env: dict[str, str],
+    deadline: float,
+    training_manifest_sha256: str = "",
 ) -> Path:
     import yaml  # noqa: PLC0415
 
     recipe = REMOTE / PACKAGE / PILOT_RECIPE
-    command = [sys.executable, "-m", f"{EVALUATION}.train_pilot", str(recipe), str(destination)]
+    command = [
+        sys.executable,
+        "-m",
+        f"{EVALUATION}.train_pilot",
+        str(recipe),
+        str(destination),
+    ]
     if training_manifest_sha256:
         command.extend(["--training-manifest-sha256", training_manifest_sha256])
     with (destination / "training.log").open("w", encoding="utf-8") as log:
-        run_command(command, deadline, 270, cwd=REMOTE, stdout=log, stderr=subprocess.STDOUT, env=env)
+        run_command(
+            command,
+            deadline,
+            270,
+            cwd=REMOTE,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            env=env,
+        )
     resolved = yaml.safe_load((destination / "pilot.yaml").read_text(encoding="utf-8"))
     steps = resolved["max_steps"]
     checkpoint = destination / "training" / f"checkpoint-{steps}"
-    for name in ("adapter_config.json", "adapter_model.safetensors", "trainer_state.json"):
+    for name in (
+        "adapter_config.json",
+        "adapter_model.safetensors",
+        "trainer_state.json",
+    ):
         if (checkpoint / name).stat().st_size == 0:
             raise ValueError(f"Empty checkpoint file: {name}")
     state = json.loads((checkpoint / "trainer_state.json").read_text(encoding="utf-8"))
@@ -303,31 +316,23 @@ def main(
             raise ValueError("--publish-existing cannot be combined with training or evaluation")
         publish_adapter(run_id)
         return
-    if wandb_mode not in ("online", "offline", "disabled"):
-        raise ValueError("--wandb-mode must be online, offline, or disabled")
+    options = modal_tracking.tracking_options(wandb_mode, wandb_project, wandb_entity)
     if train and not skip_publish:
         from competition.output_prediction.evaluation.publish_adapter import prepare_model_repo  # noqa: PLC0415
 
         prepare_model_repo()
-    tracking = {"WANDB_MODE": wandb_mode}
-    if wandb_project:
-        tracking["WANDB_PROJECT"] = wandb_project
-    if wandb_entity:
-        tracking["WANDB_ENTITY"] = wandb_entity
     secrets = []
-    if wandb_mode == "online":
-        secrets.append(
-            modal.Secret.from_name(TRACKING_SECRET, environment_name=ENVIRONMENT, required_keys=["WANDB_API_KEY"])
-        )
-    # Modal applies secrets in order. The dataset secret takes precedence over halo-env's HF_TOKEN.
     if os.environ.get("HALO_HF_DATASET_READ_TOKEN"):
         secrets.append(modal.Secret.from_local_environ(["HALO_HF_DATASET_READ_TOKEN"]))
     else:
         secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
     pilot = run_pilot.with_options(secrets=secrets)
-    sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking, training_manifest_sha256) + "\n")
+    sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, training_manifest_sha256) + "\n")
+    receipt = modal_tracking.sync_saved_run(run_id, options) if not final else None
     if train and not skip_publish:
         publish_adapter(run_id)
+    if receipt:
+        modal_tracking.require_sync(receipt)
 
 
 def publish_adapter(run_id: str) -> None:

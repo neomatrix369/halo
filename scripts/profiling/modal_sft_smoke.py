@@ -24,7 +24,6 @@ from competition.modal_environment import (
     ENVIRONMENT,
     HF_SECRET,
     HOPPER_IMAGE,
-    TRACKING_SECRET,
     VOLUME,
     require_competition_environment,
 )
@@ -60,6 +59,9 @@ image = (
     )
 )
 if modal.is_local():
+    from competition.output_prediction.evaluation import modal_tracking
+
+    app.include(modal_tracking.app)
     require_competition_environment(modal.config.config.get("environment"))
     root = Path(__file__).resolve().parents[2]
     settings = Path("competition/modal_environment.py")
@@ -71,9 +73,8 @@ if modal.is_local():
         .add_local_file(source_dir / "build_hf_release.py", str(INPUTS / PILOT / "build_hf_release.py"))
         .add_local_file(source_dir / "convert.py", str(INPUTS / PILOT / "convert.py"))
     )
-    for name in ("processes.py", "tracking.py"):
-        path = evaluation / name
-        image = image.add_local_file(root / path, str(INPUTS / path))
+    path = evaluation / "processes.py"
+    image = image.add_local_file(root / path, str(INPUTS / path))
 volume = modal.Volume.from_name(VOLUME, environment_name=ENVIRONMENT, version=2)
 resources = {
     "image": image,
@@ -144,12 +145,11 @@ def stage_data(recipe: str, destination: Path) -> None:
 
 
 @app.function(**resources, timeout=600)
-def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[str, str]) -> str:
+def train(recipe: str, run_id: str, keep_draft_settings: bool) -> str:
     report("train_enter")
     import yaml  # noqa: PLC0415
 
     from competition.output_prediction.evaluation.processes import run_command  # noqa: PLC0415
-    from competition.output_prediction.evaluation.tracking import training_tracking  # noqa: PLC0415
 
     deadline = time.monotonic() + 570  # Reserve 30 seconds for the monitor and Volume commit.
     verify_gpu()
@@ -159,7 +159,8 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
     output = run / "training"
     start = time.monotonic()
     stage_data(recipe, data)
-    report("data_staged", seconds=time.monotonic() - start)
+    stage_seconds = time.monotonic() - start
+    report("data_staged", seconds=stage_seconds)
     source, revision = RECIPES[recipe]
     config = yaml.safe_load(source.read_text())
     config.update(dataset=str(data), output_dir=str(output))
@@ -184,8 +185,7 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
             save_only_model=True,
             dataloader_num_workers=0,
         )
-    tracking_config, env = training_tracking(run, overrides={**tracking, "WANDB_RUN_GROUP": run_id})
-    config.update(tracking_config)
+    config["report_to"] = "none"
     config_path = run / "smoke.yaml"
     config_path.write_text(yaml.safe_dump(config, sort_keys=False))
     command = ["halo", "launch", "sft", str(config_path), "-n", "1"]
@@ -195,7 +195,7 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
         query = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "--loop-ms=200"]
         with TemporaryFile(mode="w+t") as samples, subprocess.Popen(query, stdout=samples) as monitor:
             try:
-                run_command(command, deadline, 510, cwd=WORKSPACE, env=env)
+                run_command(command, deadline, 510, cwd=WORKSPACE)
             finally:
                 monitor.terminate()
                 monitor.wait(timeout=5)
@@ -205,8 +205,9 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
             raise RuntimeError("GPU monitor returned no memory samples")
         report("gpu_memory_sampled", peak_used_mib=max(readings), samples=len(readings), interval_ms=200)
     else:
-        run_command(command, deadline, 510, cwd=WORKSPACE, env=env)
-    report("launch_complete", seconds=time.monotonic() - start)
+        run_command(command, deadline, 510, cwd=WORKSPACE)
+    training_seconds = time.monotonic() - start
+    report("launch_complete", seconds=training_seconds)
     checkpoints = sorted(output.glob("checkpoint-*"), key=lambda path: int(path.name.removeprefix("checkpoint-")))
     if not checkpoints:
         raise RuntimeError("Trainer exited without saving a checkpoint")
@@ -219,6 +220,10 @@ def train(recipe: str, run_id: str, keep_draft_settings: bool, tracking: dict[st
     if state["global_step"] != expected_steps or checkpoint.name != f"checkpoint-{expected_steps}":
         raise RuntimeError(f"Expected final checkpoint at step {expected_steps}, got {checkpoint}")
     report("trainer_state", **{key: state[key] for key in ("global_step", "max_steps", "epoch", "log_history")})
+    (run / "timing.json").write_text(
+        json.dumps({"data_stage_seconds": stage_seconds, "training_seconds": training_seconds}) + "\n",
+        encoding="utf-8",
+    )
     start = time.monotonic()
     volume.commit()
     report("checkpoint_committed", checkpoint=str(checkpoint), seconds=time.monotonic() - start)
@@ -288,22 +293,14 @@ def main(
         raise ValueError("Run ID must contain only letters, digits, underscores and hyphens")
     start = time.monotonic()
     report("train_submit", run_id=run_id, recipe=recipe, image=HOPPER_IMAGE)
-    if wandb_mode not in ("online", "offline", "disabled"):
-        raise ValueError("--wandb-mode must be online, offline, or disabled")
-    tracking = {"WANDB_MODE": wandb_mode}
-    if wandb_project:
-        tracking["WANDB_PROJECT"] = wandb_project
-    if wandb_entity:
-        tracking["WANDB_ENTITY"] = wandb_entity
-    secrets = []
-    if wandb_mode == "online":
-        secrets.append(
-            modal.Secret.from_name(TRACKING_SECRET, environment_name=ENVIRONMENT, required_keys=["WANDB_API_KEY"])
-        )
+    options = modal_tracking.tracking_options(wandb_mode, wandb_project, wandb_entity)
+    training = train
     if recipe == "ministral3":
-        secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
-    training = train.with_options(secrets=secrets) if secrets else train
-    checkpoint = training.remote(recipe, run_id, keep_draft_settings, tracking)
+        secret = modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"])
+        training = train.with_options(secrets=[secret])
+    checkpoint = training.remote(recipe, run_id, keep_draft_settings)
+    receipt = modal_tracking.sync_saved_run(run_id, options, root="checkpoints")
     report("reload_submit", checkpoint=checkpoint)
     generate.remote(recipe, checkpoint)
     report("smoke_passed", run_id=run_id, seconds=time.monotonic() - start)
+    modal_tracking.require_sync(receipt)
