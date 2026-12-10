@@ -17,7 +17,8 @@ from .convert import SYSTEM_PROMPT, convert_records, read_jsonl
 
 SPLITS = ("train", "dev", "final_eval", "regression")
 V04_SPLITS = ("train", "dev", "regression")
-V04_RELEASES = frozenset({"v0.4", "v0.4.1", "v0.4.4"})
+MATCHED_RELEASES = frozenset({"v0.4.5", "v0.4.6", "v0.4.7", "v0.4.8", "v0.4.9"})
+V04_RELEASES = frozenset({"v0.4", "v0.4.1", "v0.4.4"}) | MATCHED_RELEASES
 RELEASE_MANIFEST = "release-manifest.json"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LICENSE_FILES = ("LICENSE", "APACHE-2.0.txt")
@@ -29,6 +30,8 @@ APPROVED_CANONICAL_SHA256 = "362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced7
 
 
 def release_splits(version: str) -> tuple[str, ...]:
+    if version in MATCHED_RELEASES:
+        return ("train",)
     if version == "v0.4.4":
         return (*V04_SPLITS, "diagnostic")
     return V04_SPLITS if version in V04_RELEASES else SPLITS
@@ -103,6 +106,8 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
             "Use train for fitting and dev for iteration feedback. Use regression and diagnostic "
             "for evaluation. The separately frozen final split is sealed."
         )
+    if manifest["version"] in MATCHED_RELEASES:
+        split_policy = "This release contains the training rows. Evaluation panels are tracked separately."
     return (
         f"{yaml}\n\n# Python output prediction {manifest['version']}\n\n"
         "For the White Circle Halo Competition, track `ft-mistral`, "
