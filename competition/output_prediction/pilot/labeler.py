@@ -15,7 +15,10 @@ CHILD = f"""\
 import resource
 import sys
 
-resource.setrlimit(resource.RLIMIT_AS, ({MEMORY_BYTES}, {MEMORY_BYTES}))
+if sys.platform == "darwin":
+    resource.setrlimit(resource.RLIMIT_CPU, ({TIMEOUT_SECONDS}, {TIMEOUT_SECONDS}))
+else:
+    resource.setrlimit(resource.RLIMIT_AS, ({MEMORY_BYTES}, {MEMORY_BYTES}))
 exec(compile(sys.stdin.buffer.read(), "<candidate>", "exec"), {{"__name__": "__main__"}})
 """
 
