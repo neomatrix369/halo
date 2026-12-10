@@ -125,7 +125,12 @@ def load_adapter(model, adapter, adapter_revision, settings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=SPLITS, action="append", help="Defaults to dev and regression")
+    parser.add_argument(
+        "--split", choices=(*SPLITS, "retention", "diagnostic"), action="append", help="Defaults to dev and regression"
+    )
+    parser.add_argument("--dataset-manifest", type=Path, help="Explicit frozen manifest for local splits")
+    parser.add_argument("--dataset-manifest-sha256", help="Required SHA-256 of the explicit manifest")
+    parser.add_argument("--seed", type=int, help="Use one seed from the frozen settings")
     parser.add_argument("--tokenizer-only", action="store_true", help="Check budgets without loading model weights")
     parser.add_argument(
         "--hub-dataset", action="store_true", help="Read the selected splits from the pinned Hub release"
@@ -153,16 +158,30 @@ def main():
     if args.hub_cache_only and args.hub_cache_dir is None:
         parser.error("--hub-cache-only requires --hub-cache-dir")
 
+    if bool(args.dataset_manifest) != bool(args.dataset_manifest_sha256) or (
+        args.dataset_manifest_sha256 and not re.fullmatch(r"[a-f0-9]{64}", args.dataset_manifest_sha256)
+    ):
+        parser.error("Pass an explicit manifest with its lowercase SHA-256 digest")
+    if args.dataset_manifest and (not args.split or args.hub_dataset):
+        parser.error("Select the local splits explicitly when using --dataset-manifest")
+    if {"retention", "diagnostic"}.intersection(args.split or ()) and not args.dataset_manifest:
+        parser.error("A pinned dataset manifest is required for retention and diagnostics")
+
     started = time.monotonic()
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
+    if args.seed is not None and args.seed not in settings["seeds"]:
+        parser.error("--seed must be one of the frozen seeds")
+    seeds = [args.seed] if args.seed is not None else settings["seeds"]
     adapter = args.adapter
     adapter_hashes = None
     if args.adapter_path:
         adapter = str(args.adapter_path.resolve())
         adapter_hashes = verify_local_adapter(Path(adapter), settings)
     selected = tuple(dict.fromkeys(args.split or ("dev", "regression")))
-    splits = load_splits(selected)
+    splits = load_splits(selected, manifest=args.dataset_manifest, manifest_sha256=args.dataset_manifest_sha256)
     dataset_evidence = {}
+    if args.dataset_manifest:
+        dataset_evidence = {"manifest_sha256": args.dataset_manifest_sha256, "splits": list(selected)}
     if args.hub_dataset:
         from ..halo_sft.build_hf_release import load_pilot_hub_splits  # noqa: PLC0415 — only Hub runs need datasets
 
@@ -221,7 +240,7 @@ def main():
         use_cache=True,
     )
     runs = []
-    for seed in settings["seeds"]:
+    for seed in seeds:
         set_seed(seed)
         reports = {}
         for name, rows in splits.items():
@@ -247,7 +266,7 @@ def main():
             name: sum(run["splits"][name]["groups"]["all"]["accuracy"] for run in runs) / len(runs) for name in splits
         },
     }
-    if args.hub_dataset:
+    if dataset_evidence:
         report["dataset"] = dataset_evidence
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
     if args.wandb:

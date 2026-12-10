@@ -1,4 +1,4 @@
-"""Train one four-update Halo SFT/LoRA candidate using the frozen train split."""
+"""Train one Halo SFT/LoRA candidate using the frozen train split."""
 
 import argparse
 import json
@@ -57,6 +57,11 @@ def main():
     (args.destination / "training-data.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
     config = yaml.safe_load(args.recipe.read_text(encoding="utf-8"))
+    if evidence.get("version") in {"v0.4", "v0.4.1"}:
+        if len(dataset) != 15:
+            raise ValueError("The v0.4 schedule expects 15 verified training rows")
+        # Five microbatches per epoch at batch size three, with one final partial accumulation.
+        config.update(max_steps=6, save_steps=6)
     config.update(
         dataset=str(staged),
         output_dir=str(args.destination / "training"),

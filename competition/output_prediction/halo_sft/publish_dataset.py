@@ -17,6 +17,8 @@ from .build_hf_release import (
     RELEASE_MANIFEST,
     REPO_ROOT,
     SPLITS,
+    V04_RELEASES,
+    V04_SPLITS,
     build_release,
     get_sha256,
     verify_release,
@@ -78,7 +80,12 @@ def publish_iteration(api: HfApi, training_data: dict, revision: str | None, hea
     if get_sha256(canonical / "manifest.json") != manifest_hash:
         raise ValueError(f"Frozen split {version} does not match the training manifest hash")
     manifest = json.loads((canonical / "manifest.json").read_bytes())
-    if manifest["version"] != version or any(manifest["splits"][name]["file"] != f"{name}.jsonl" for name in SPLITS):
+    names = V04_SPLITS if version in V04_RELEASES else SPLITS
+    if (
+        manifest["version"] != version
+        or set(manifest["splits"]) != set(names)
+        or any(manifest["splits"][name]["file"] != f"{name}.jsonl" for name in names)
+    ):
         raise ValueError(f"Unexpected split names in the {version} manifest")
     train = manifest["splits"]["train"]
     if training_data["splits"]["train"] != {"rows": train["count"], "sha256": train["sha256"]}:
@@ -100,6 +107,9 @@ def publish_iteration(api: HfApi, training_data: dict, revision: str | None, hea
                 repo_type="dataset",
                 folder_path=release,
                 allow_patterns=list(ITERATION_FILES),
+                delete_patterns=["canonical/final_eval.jsonl", "data/final_eval.parquet"]
+                if version in V04_RELEASES
+                else None,
                 commit_message=title,
                 revision="main",
                 parent_commit=head,

@@ -1,0 +1,117 @@
+{
+  "baseline_supports_training": true,
+  "manifest_sha256": "61462cd09e66351da3188a73c7e905cfcdaf07dbe955f6769a0060295c83866e",
+  "runs": {
+    "ministral-base-diagnostic-v01": {
+      "adapter_revision": null,
+      "base_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+      "lock_sha256": "ca4c9d3c609c54926b46e56530352fdddcd35108e646f0efadfd0477683cad72",
+      "modal_dir": "halo-runs:/evaluations/ministral-base-diagnostic-v01/",
+      "report_sha256": "6f33b29b7030cda5b3ee2c950443efee2f482a913f84e056cbdec9057740f373",
+      "seeds": {
+        "17": {
+          "correct_by_behavior": {
+            "closure_lookup_after_rebinding": 0,
+            "iterator_reuse_after_partial_drain": 0,
+            "lexical_string_order": 0,
+            "recursive_termination_boundary": 0
+          },
+          "correct_ids": [],
+          "counts": {
+            "wrong_answer": 12
+          },
+          "predictions_sha256": "ca2ae8e9bbcc5dc269eb3f2a3c939456af9b2d4a04406978dee550867fa28354"
+        },
+        "29": {
+          "correct_by_behavior": {
+            "closure_lookup_after_rebinding": 0,
+            "iterator_reuse_after_partial_drain": 0,
+            "lexical_string_order": 0,
+            "recursive_termination_boundary": 0
+          },
+          "correct_ids": [],
+          "counts": {
+            "wrong_answer": 12
+          },
+          "predictions_sha256": "ca2ae8e9bbcc5dc269eb3f2a3c939456af9b2d4a04406978dee550867fa28354"
+        },
+        "43": {
+          "correct_by_behavior": {
+            "closure_lookup_after_rebinding": 0,
+            "iterator_reuse_after_partial_drain": 0,
+            "lexical_string_order": 0,
+            "recursive_termination_boundary": 0
+          },
+          "correct_ids": [],
+          "counts": {
+            "wrong_answer": 12
+          },
+          "predictions_sha256": "ca2ae8e9bbcc5dc269eb3f2a3c939456af9b2d4a04406978dee550867fa28354"
+        }
+      }
+    },
+    "ministral-v03-diagnostic-v01": {
+      "adapter_revision": "0be8c9ce49a6032efa32c68eec59ad0455f1a2c2",
+      "base_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+      "lock_sha256": "aa155dc4cb4dd0019452b47b17d195c44d8c1dd66f26f9d6852dfd374ea7286b",
+      "modal_dir": "halo-runs:/evaluations/ministral-v03-diagnostic-v01/",
+      "report_sha256": "bead8d476b3fa2eb3bf6d2d994272c05ad3127ac2bea8b2b7674d3e255498eb5",
+      "seeds": {
+        "17": {
+          "correct_by_behavior": {
+            "closure_lookup_after_rebinding": 2,
+            "iterator_reuse_after_partial_drain": 1,
+            "lexical_string_order": 0,
+            "recursive_termination_boundary": 0
+          },
+          "correct_ids": [
+            "v04-diag-3-1",
+            "v04-diag-3-4",
+            "v04-diag-3-6"
+          ],
+          "counts": {
+            "correct": 3,
+            "wrong_answer": 9
+          },
+          "predictions_sha256": "7dd992684e9188012334ab2c10ce66dd692ab20bae295d892050eaa664819a00"
+        },
+        "29": {
+          "correct_by_behavior": {
+            "closure_lookup_after_rebinding": 2,
+            "iterator_reuse_after_partial_drain": 1,
+            "lexical_string_order": 0,
+            "recursive_termination_boundary": 0
+          },
+          "correct_ids": [
+            "v04-diag-3-1",
+            "v04-diag-3-4",
+            "v04-diag-3-6"
+          ],
+          "counts": {
+            "correct": 3,
+            "wrong_answer": 9
+          },
+          "predictions_sha256": "7dd992684e9188012334ab2c10ce66dd692ab20bae295d892050eaa664819a00"
+        },
+        "43": {
+          "correct_by_behavior": {
+            "closure_lookup_after_rebinding": 2,
+            "iterator_reuse_after_partial_drain": 1,
+            "lexical_string_order": 0,
+            "recursive_termination_boundary": 0
+          },
+          "correct_ids": [
+            "v04-diag-3-1",
+            "v04-diag-3-4",
+            "v04-diag-3-6"
+          ],
+          "counts": {
+            "correct": 3,
+            "wrong_answer": 9
+          },
+          "predictions_sha256": "7dd992684e9188012334ab2c10ce66dd692ab20bae295d892050eaa664819a00"
+        }
+      }
+    }
+  }
+}

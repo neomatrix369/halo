@@ -31,17 +31,25 @@ def verdict(row, completion, finish_reason):
     return "correct" if answer == row["answer"] else "wrong_answer"
 
 
-def load_splits(names: tuple[str, ...] = ("train", *SPLITS)):
-    settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
-    directory = ROOT.parent / "splits" / settings["dataset_version"]
-    manifest = directory / "manifest.json"
-    if get_sha256(manifest) != settings["dataset_manifest_sha256"]:
+def load_splits(
+    names: tuple[str, ...] = ("train", *SPLITS),
+    *,
+    manifest: Path | None = None,
+    manifest_sha256: str | None = None,
+):
+    if (manifest is None) != (manifest_sha256 is None):
+        raise ValueError("Pass both the frozen manifest and its SHA-256 digest")
+    if manifest is None:
+        settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
+        manifest = ROOT.parent / "splits" / settings["dataset_version"] / "manifest.json"
+        manifest_sha256 = settings["dataset_manifest_sha256"]
+    if get_sha256(manifest) != manifest_sha256:
         raise ValueError("Frozen data manifest SHA-256 mismatch")
     entries = json.loads(manifest.read_text(encoding="utf-8"))["splits"]
     splits = {}
     for name in names:
         entry = entries[name]
-        path = directory / entry["file"]
+        path = manifest.parent / entry["file"]
         if get_sha256(path) != entry["sha256"]:
             raise ValueError(f"{name}: frozen split SHA-256 mismatch")
         rows = read_jsonl(path)

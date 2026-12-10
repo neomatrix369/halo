@@ -1,4 +1,4 @@
-"""Freeze a size-matched pilot iteration with fresh training and final examples."""
+"""Freeze a pilot iteration, with final examples for v0.2 and v0.3."""
 
 import argparse
 import json
@@ -26,6 +26,9 @@ REPLACED_IDS = frozenset(
         "pilot-f6a5037d1ca6f500ca82",
     }
 )
+V03_MANIFEST = Path(__file__).with_name("v0.3") / "manifest.json"
+V03_MANIFEST_SHA256 = "09b954ef822789fb4a54ec8d7951cfe99d1cb10e34585393d99d60334596cafd"
+V04_REPLACED_IDS = frozenset({"pilot-935aeb0c353f518764c6"})
 QUESTION = "What does this Python program print?"
 
 
@@ -56,65 +59,98 @@ def task_area(family: str) -> str:
     return "core Python"
 
 
-def freeze(new_train_path: Path, fresh_final_path: Path, output: Path, version: str) -> None:
+def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, version: str) -> None:
     if output.exists():
         raise FileExistsError(output)
-    if get_sha256(V01_MANIFEST) != V01_MANIFEST_SHA256:
-        raise ValueError("v0.1 manifest SHA-256 mismatch")
-    previous = json.loads(V01_MANIFEST.read_bytes())
+    expands_v03 = version in {"v0.4", "v0.4.1"}
+    if expands_v03 == (fresh_final_path is not None):
+        raise ValueError("A fresh final split is required for v0.2 and v0.3 only")
+    parent, parent_hash = (V03_MANIFEST, V03_MANIFEST_SHA256) if expands_v03 else (V01_MANIFEST, V01_MANIFEST_SHA256)
+    replaced_ids = {"v0.4": V04_REPLACED_IDS, "v0.4.1": frozenset()}.get(version, REPLACED_IDS)
+    if get_sha256(parent) != parent_hash:
+        raise ValueError(f"{parent} SHA-256 mismatch")
+    previous = json.loads(parent.read_bytes())
     prior = {
-        name: get_rows(V01_MANIFEST.with_name(spec["file"]), expected_sha256=spec["sha256"])
+        name: get_rows(parent.with_name(spec["file"]), expected_sha256=spec["sha256"])
         for name, spec in previous["splits"].items()
     }
     training_question = QUESTION
-    if version == "v0.3":
+    if version != "v0.2":
         (training_question,) = {row["question"] for row in prior["train"] if row["target_mode"] == "full_stdout"}
-    new_train = review_originals(new_train_path, len(REPLACED_IDS), training_question)
-    fresh_final = review_originals(fresh_final_path, previous["splits"]["final_eval"]["count"], QUESTION)
-    retained = [row for row in prior["train"] if row["id"] not in REPLACED_IDS]
-    if len(retained) + len(new_train) != len(prior["train"]):
+    new_train_count = len(replaced_ids) + (3 if expands_v03 else 0)
+    new_train = review_originals(new_train_path, new_train_count, training_question)
+    retained = [row for row in prior["train"] if row["id"] not in replaced_ids]
+    if len(prior["train"]) - len(retained) != len(replaced_ids):
         raise ValueError("Replacement IDs do not match the frozen training set")
     splits = {
         "train": sorted([*retained, *new_train], key=lambda row: row["id"]),
         "dev": prior["dev"],
         "regression": prior["regression"],
-        "final_eval": sorted(fresh_final, key=lambda row: row["id"]),
     }
-    if Counter(row["target_mode"] for row in splits["train"]) != Counter(row["target_mode"] for row in prior["train"]):
-        raise ValueError("Training target-mode counts must stay fixed")
+    if fresh_final_path is not None:
+        fresh_final = review_originals(fresh_final_path, previous["splits"]["final_eval"]["count"], QUESTION)
+        splits["final_eval"] = sorted(fresh_final, key=lambda row: row["id"])
+    expected_modes = Counter(row["target_mode"] for row in prior["train"])
+    if expands_v03:
+        expected_modes["full_stdout"] += 3
+    if Counter(row["target_mode"] for row in splits["train"]) != expected_modes:
+        raise ValueError("Unexpected training target-mode counts")
     for rows in splits.values():
         for row in rows:
             to_sft_row(row)
     overlap = verify_isolation(splits)
-    retired_final_overlap = verify_isolation({"retired_final": prior["final_eval"], "fresh_final": fresh_final})
-    verify_prior_release(splits, V01_MANIFEST, expected_sha256=V01_MANIFEST_SHA256)
+    if fresh_final_path is not None:
+        retired_final_overlap = verify_isolation({"retired_final": prior["final_eval"], "fresh_final": fresh_final})
+        verify_prior_release(splits, parent, expected_sha256=parent_hash)
+    else:
+        retired_final_overlap = verify_isolation(
+            {
+                "retired_final": prior["final_eval"],
+                "training_and_selection": [row for rows in splits.values() for row in rows],
+            }
+        )
 
     manifest = {
         "version": version,
-        "prior_release_manifest_sha256": V01_MANIFEST_SHA256,
+        "prior_release_manifest_sha256": parent_hash,
         "answer_convention": previous["answer_convention"],
         "change": "Size-matched training composition change for generator recovery and exhaustion.",
         "retained_evaluation_splits": ["dev", "regression"],
-        "final_eval_status_at_freeze": "fresh, no model scoring, excluded from training and selection",
         "verified_item_count": sum(map(len, splits.values())),
         "new_train_ids": sorted(row["id"] for row in new_train),
-        "replaced_train_ids": sorted(REPLACED_IDS),
-        "input_jsonl_sha256": {"new_train": get_sha256(new_train_path), "fresh_final": get_sha256(fresh_final_path)},
+        "replaced_train_ids": sorted(replaced_ids),
+        "input_jsonl_sha256": {"new_train": get_sha256(new_train_path)},
         "source_archive_sha256": previous["source_archive_sha256"],
         "label_runtime_assumptions": previous["label_runtime_assumptions"],
         "overlap_check": {
             **previous["overlap_check"],
             "split_pairs": overlap,
-            "retired_final_vs_fresh_final": retired_final_overlap["retired_final:fresh_final"],
         },
         "exclusions": previous["exclusions"],
         "splits": {},
     }
+    if fresh_final_path is not None:
+        manifest["final_eval_status_at_freeze"] = "fresh, no model scoring, excluded from training and selection"
+        manifest["input_jsonl_sha256"]["fresh_final"] = get_sha256(fresh_final_path)
+        manifest["overlap_check"]["retired_final_vs_fresh_final"] = retired_final_overlap["retired_final:fresh_final"]
+    else:
+        if version == "v0.4.1":
+            manifest["change"] = "Keep all 12 v0.3 training rows and add three verified examples from v0.4."
+        else:
+            manifest["change"] = (
+                "Expand training from 12 to 15 rows. Add four cases for iterator reuse, closures, string order, and "
+                "recursion, and remove one of three asyncio event-handshake cases."
+            )
+        manifest["final_eval_status_at_freeze"] = "reserved for a separate freeze after promotion"
+        manifest["overlap_check"].pop("retired_final_vs_fresh_final", None)
+        manifest["overlap_check"]["retired_final_vs_training_and_selection"] = retired_final_overlap[
+            "retired_final:training_and_selection"
+        ]
     output.mkdir()
     for name, rows in splits.items():
         path = output / f"{name}.jsonl"
         if name in manifest["retained_evaluation_splits"]:
-            copyfile(V01_MANIFEST.with_name(path.name), path)
+            copyfile(parent.with_name(path.name), path)
         else:
             path.write_text(
                 "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows), encoding="utf-8"
@@ -138,9 +174,9 @@ def freeze(new_train_path: Path, fresh_final_path: Path, output: Path, version: 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("new_train", type=Path)
-    parser.add_argument("fresh_final", type=Path)
+    parser.add_argument("fresh_final", type=Path, nargs="?")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--version", required=True, choices=("v0.2", "v0.3"))
+    parser.add_argument("--version", required=True, choices=("v0.2", "v0.3", "v0.4", "v0.4.1"))
     args = parser.parse_args()
     freeze(args.new_train, args.fresh_final, args.output, args.version)
 

@@ -1,0 +1,157 @@
+{
+  "version": "retention-screen-v0.1",
+  "purpose": "Base-only retention screening",
+  "label_runtime": "CPython 3.12.16",
+  "label_validation": "Independent hand derivation plus five isolated resource-limited executions per case",
+  "provenance": "Original contributors recorded per row. License unspecified. Private evaluation only.",
+  "source_sha256": {
+    "author-a": "328e39c67a552ee6616cfc98107fc34aac1321c48f2246add76c5cda48a22166",
+    "author-b": "0c007a00d6e783be4563aacb40baaa1a36167eaf35b06e2375c9c291bb112753"
+  },
+  "screening_gate": {
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "qualifier": "Base verdict correct on all three seeds",
+    "min_qualifiers": 12,
+    "min_families": 3,
+    "pass": "v0.3 verdict correct on every qualifier at all three seeds",
+    "final_on_pass": "Six v0.3 final cases, candidate only, one evaluation at seed 17"
+  },
+  "coverage": {
+    "families": {
+      "control flow": 7,
+      "built-in containers": 7,
+      "strings": 5,
+      "function_calls": 5,
+      "iterators": 4
+    },
+    "modes": {
+      "first_line": 13,
+      "full_stdout": 15
+    }
+  },
+  "exclusions": [],
+  "overlap": {
+    "pairs": 4158,
+    "threshold": 0.85,
+    "flags": [],
+    "closest": [
+      [
+        0.6666666666666666,
+        false,
+        "retention-a13",
+        "screen",
+        "retention-b02"
+      ],
+      [
+        0.6588235294117647,
+        false,
+        "retention-a07",
+        "v0.3/regression",
+        "wrong-base-case"
+      ],
+      [
+        0.6588235294117647,
+        false,
+        "retention-a07",
+        "v0.2/regression",
+        "wrong-base-case"
+      ],
+      [
+        0.6588235294117647,
+        false,
+        "retention-a07",
+        "v0.1/regression",
+        "wrong-base-case"
+      ],
+      [
+        0.6588235294117647,
+        false,
+        "retention-a07",
+        "audit/audited_source.jsonl",
+        "wrong-base-case"
+      ],
+      [
+        0.6206896551724138,
+        false,
+        "retention-a07",
+        "halo_sft/sample/canonical_sample.jsonl",
+        "gen-gen-0001"
+      ],
+      [
+        0.6101694915254238,
+        false,
+        "retention-b02",
+        "screen",
+        "retention-b04"
+      ],
+      [
+        0.6046511627906976,
+        false,
+        "retention-a09",
+        "screen",
+        "retention-a10"
+      ],
+      [
+        0.5909090909090909,
+        false,
+        "retention-a05",
+        "screen",
+        "retention-b10"
+      ],
+      [
+        0.575,
+        false,
+        "retention-a05",
+        "halo_sft/sample/canonical_sample.jsonl",
+        "gen-gen-0001"
+      ],
+      [
+        0.5684210526315789,
+        false,
+        "retention-a07",
+        "screen",
+        "retention-b10"
+      ],
+      [
+        0.56,
+        false,
+        "retention-a05",
+        "v0.3/regression",
+        "mutable-default-arg"
+      ],
+      [
+        0.56,
+        false,
+        "retention-a05",
+        "v0.2/regression",
+        "mutable-default-arg"
+      ],
+      [
+        0.56,
+        false,
+        "retention-a05",
+        "v0.1/regression",
+        "mutable-default-arg"
+      ],
+      [
+        0.56,
+        false,
+        "retention-a05",
+        "audit/audited_source.jsonl",
+        "mutable-default-arg"
+      ]
+    ],
+    "manual_review": "Closest pairs reviewed for different operations and traces, including early return versus recursion and string splitting versus replacement."
+  },
+  "splits": {
+    "retention": {
+      "file": "retention.jsonl",
+      "count": 28,
+      "sha256": "abd384fa4acd75e63e3801f54210b28f90f060790ea6274f718ccaaebc5620cd"
+    }
+  }
+}

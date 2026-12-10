@@ -1,0 +1,368 @@
+{
+  "run": {
+    "run_id": "ministral-v03-sealed-final-once",
+    "split": "final_eval",
+    "manifest_sha256": "09b954ef822789fb4a54ec8d7951cfe99d1cb10e34585393d99d60334596cafd",
+    "rows_sha256": "579e2d5f6307c7d84da7bd659c3ef6c9ff2ec5fbadabe9ba7f355cc7caf53a49",
+    "row_count": 6,
+    "image": "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+    "seeds": [
+      17
+    ],
+    "adapter": {
+      "repo": "neomatrix369/white-circle-halo-hackathon",
+      "revision": "0be8c9ce49a6032efa32c68eec59ad0455f1a2c2"
+    },
+    "source_sha256": {
+      "competition/modal_environment.py": "a7e9b658e1b96761ad97466c7147bb7dabb88d0ff60726ec2e0e614ee9ed78eb",
+      "competition/output_prediction/audit/audit_source.py": "a21763d681632daa7948d17416b4ec5852bb72206439322581abfa8a7404bd22",
+      "competition/output_prediction/evaluation/evaluate.py": "5bd7b9b9a09291887d59216dbbce70b60102a42432187e3925a319eaf9095779",
+      "competition/output_prediction/evaluation/inference.json": "1c04cc20a96f576ca2906c43b3b12ea4898c9fc40958f4cc83b90bfe84af9230",
+      "competition/output_prediction/evaluation/modal_frozen_eval.py": "70cc887469bc560a2b573800c59cfbe5d1e4c11c119f519c5c6e70445a1960c2",
+      "competition/output_prediction/evaluation/score.py": "4508386c92d3734790f6bcadb319b5dfd238d60142a5b6c1ca8d462941eab018",
+      "competition/output_prediction/evaluation/tracking.py": "78ec501f9ca31a7ed95f26ccc3f1e9b79b63ce8afb47713c02eb33f0fe7e90d6",
+      "competition/output_prediction/halo_sft/convert.py": "8a151ec85eada74f3e3ff789352f9873f4c93596352d6d90a012ff4beefe172d",
+      "competition/output_prediction/splits/freeze_splits.py": "d29480326c0474b2112cb9f3e8fe333ced1806faf249013cfd8697be7bb8ff5b"
+    }
+  },
+  "retention": {
+    "passed": true,
+    "screened": 56,
+    "qualified": 22,
+    "screen_coverage": {
+      "families": {
+        "control flow": 11,
+        "built-in containers": 12,
+        "strings": 10,
+        "function_calls": 10,
+        "iterators": 8,
+        "expressions": 5
+      },
+      "modes": {
+        "first_line": 35,
+        "full_stdout": 21
+      }
+    },
+    "qualifying_coverage": {
+      "families": {
+        "control flow": 5,
+        "built-in containers": 4,
+        "function_calls": 5,
+        "expressions": 4,
+        "strings": 2,
+        "iterators": 2
+      },
+      "modes": {
+        "first_line": 21,
+        "full_stdout": 1
+      }
+    },
+    "coverage_passed": true,
+    "base_correct_by_seed": {
+      "17": 22,
+      "29": 22,
+      "43": 22
+    },
+    "base_qualified_by_batch": {
+      "initial": 5,
+      "supplement": 17
+    },
+    "stable_retained": 22,
+    "retained_by_seed": {
+      "17": 22,
+      "29": 22,
+      "43": 22
+    },
+    "qualifier_manifest_sha256": "320760c3602841ee4c2a056e47bf9da7efa62e22941c955a4f6bca3e195d4e33",
+    "misses": {},
+    "candidate_groups_by_seed": {
+      "17": {
+        "all": {
+          "correct": 22,
+          "total": 22,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 22
+          }
+        },
+        "family/control flow": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 5
+          }
+        },
+        "mode/first_line": {
+          "correct": 21,
+          "total": 21,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 21
+          }
+        },
+        "family/built-in containers": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 4
+          }
+        },
+        "family/function_calls": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 5
+          }
+        },
+        "mode/full_stdout": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 1
+          }
+        },
+        "family/expressions": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 4
+          }
+        },
+        "family/strings": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 2
+          }
+        },
+        "family/iterators": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 2
+          }
+        }
+      },
+      "29": {
+        "all": {
+          "correct": 22,
+          "total": 22,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 22
+          }
+        },
+        "family/control flow": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 5
+          }
+        },
+        "mode/first_line": {
+          "correct": 21,
+          "total": 21,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 21
+          }
+        },
+        "family/built-in containers": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 4
+          }
+        },
+        "family/function_calls": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 5
+          }
+        },
+        "mode/full_stdout": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 1
+          }
+        },
+        "family/expressions": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 4
+          }
+        },
+        "family/strings": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 2
+          }
+        },
+        "family/iterators": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 2
+          }
+        }
+      },
+      "43": {
+        "all": {
+          "correct": 22,
+          "total": 22,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 22
+          }
+        },
+        "family/control flow": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 5
+          }
+        },
+        "mode/first_line": {
+          "correct": 21,
+          "total": 21,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 21
+          }
+        },
+        "family/built-in containers": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 4
+          }
+        },
+        "family/function_calls": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 5
+          }
+        },
+        "mode/full_stdout": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 1
+          }
+        },
+        "family/expressions": {
+          "correct": 4,
+          "total": 4,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 4
+          }
+        },
+        "family/strings": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 2
+          }
+        },
+        "family/iterators": {
+          "correct": 2,
+          "total": 2,
+          "accuracy": 1.0,
+          "verdict_counts": {
+            "correct": 2
+          }
+        }
+      }
+    },
+    "base_evidence": {
+      "initial": {
+        "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-O552TACvTSxb1ZoEuH1VP7",
+        "run_id": "ministral-base-retention-screen-v01",
+        "report_sha256": "a4030d263af67ec3107f7da1a773174cfe3a38acc8e9898e4c8fcaece71e9b0a",
+        "prediction_sha256_by_seed": {
+          "17": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854",
+          "29": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854",
+          "43": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854"
+        }
+      },
+      "supplement": {
+        "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-TN0lJII3H2LBX4ug9wLxBB",
+        "run_id": "ministral-base-retention-supplement-v01",
+        "report_sha256": "966c6c31e5747669aeb46912e41dd9b30eca5946517070846e903ad4d7659dce",
+        "prediction_sha256_by_seed": {
+          "17": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450",
+          "29": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450",
+          "43": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450"
+        }
+      }
+    },
+    "candidate_evidence": {
+      "run_id": "ministral-v03-retention-v01",
+      "report_sha256": "b61cf36c654ef7917416e698c8aa8d0545d83a61497706e5fe5af710bf4ec08b",
+      "prediction_sha256_by_seed": {
+        "17": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+        "29": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+        "43": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+      }
+    },
+    "source_verification": "Scorer and settings file hashes match. The evaluator AST and remote worker AST match. Formatting and launcher stdout reporting changed between runs.",
+    "decision_sha256": "3d26c0be1362a2e2b6b529297fa7d5b028d515aca6e0a688ff65b32056e4fd36"
+  },
+  "base": {
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "revision": "fb3313d27dd71163eb24636a1845883489b542f2"
+  },
+  "huggingface": {
+    "adapter": {
+      "repo": "neomatrix369/white-circle-halo-hackathon",
+      "revision": "0be8c9ce49a6032efa32c68eec59ad0455f1a2c2",
+      "sha256": {
+        "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+        "adapter_model.safetensors": "51560e15ef11f78909c07fcbdc253787923c50e2967f28229b7ec23ebaffa876"
+      }
+    },
+    "dataset": {
+      "repo_id": "neomatrix369/white-circle-halo-hackathon",
+      "tag": "v0.3",
+      "revision": "64ed84f0ebed0760d320d2405a015b1a32034a4c",
+      "release_manifest_sha256": "172bf47080c60a20737d6931c59d5531376c0a7226ef0b5a009319c0317f8c55",
+      "canonical": {
+        "version": "v0.3",
+        "manifest_sha256": "09b954ef822789fb4a54ec8d7951cfe99d1cb10e34585393d99d60334596cafd",
+        "splits": {
+          "train": {
+            "rows": 12,
+            "sha256": "8a5fd82dc3181d32b34b26636983418126aa9d1e2deb7fb196e8cbf95b1a3a94"
+          }
+        }
+      }
+    },
+    "weights_verification": "Pinned Hub LFS SHA-256 matched the original evaluation receipt"
+  },
+  "protocol": "One greedy adapter evaluation for the six v0.3 final rows at seed 17. Candidate only. The worker reserves the fixed run ID before generation. Recover results from any saved predictions after a failure; do not regenerate any sealed case if inference may have started."
+}

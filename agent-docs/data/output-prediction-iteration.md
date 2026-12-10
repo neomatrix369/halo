@@ -73,7 +73,54 @@ The checkpoint and evidence are under `halo-runs:/evaluations/ministral-sft-v03-
 | `training-data.json` | `831e1da92b5f08d8953d2345454f8312fdd825352b5e60f7b2c89b39d4844edd` |
 | `timing.json` | `b7d007eb03f2d9c6afc1ae1ac6ca29cd5abc13fd2b5afadcfacac87056802b74` |
 
-**Decision — complete this iteration with v0.3 as the leading candidate.** The controlled run closed the development recovery gap. The matched base scored 0/8 on regression, so the suite has no base-correct cases to test retention. Before locking, evaluate retention on separately versioned base-correct probes. The four remaining regression misses, including iterator exhaustion, are evidence for any later data change. The six fresh final cases (SHA-256 `579e2d5f6307c7d84da7bd659c3ef6c9ff2ec5fbadabe9ba7f355cc7caf53a49`) remain unscored. The Modal final entry point still resolves the v0.1 data pin and must be pointed at the chosen fresh freeze before a new final run. Phase 6 awaits candidate lock and a fresh final result.
+**Decision — complete this iteration with v0.3 as the leading candidate.** The controlled run closed the development recovery gap. The matched base scored 0/8 on regression, leaving no base-correct cases for retention. The four remaining regression misses, including iterator exhaustion, are evidence for any later data change. The [separate retention check](#v03-retention-and-final-evaluation) was required before locking the candidate and scoring the fresh final set.
+
+## v0.3 retention and final evaluation
+
+The pinned base scored 5/28 on the [initial screen](../../competition/output_prediction/splits/retention-screen-v0.1/manifest.json) and 17/28 on the [supplemental screen](../../competition/output_prediction/splits/retention-screen-supplement-v0.1/manifest.json) at each greedy seed. Each probe had a hand-derived answer verified in five isolated CPython 3.12.16 runs. The two screens covered six Python families and passed the overlap audit against the current and retired splits.
+
+We froze all 22 cases that the base passed at seeds 17, 29, and 43 in [retention-v0.1](../../competition/output_prediction/splits/retention-v0.1/manifest.json) before scoring v0.3. The candidate retained **22/22 at every seed**, with no invalid or truncated answers. Replaying both base screens and the candidate predictions reproduced all saved verdicts. The cohort covers 21 first-line cases and one full-stdout case, which limits the evidence for full-stdout retention. [Retention decision](../../competition/output_prediction/splits/retention-v0.1/result.json) · [Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-qchTbKtR3AAAdUik0rfete)
+
+After retention passed, we [locked](../../competition/output_prediction/evaluation/v0.3-final-lock.json) the candidate, training data, v0.3 sealed split, code, and runtime. The single H100 pass at seed 17 scored **0/6**. The scorer classified all six full-stdout completions as wrong answers, and all six reached the stop token. Replaying the saved predictions reproduced all six verdicts and aggregate counts. [Final result and evidence hashes](../../competition/output_prediction/evaluation/v0.3-final-result.json) · [Final Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-pNm4XgM8XNMEJu1MsIDGG2)
+
+The sealed split has been used for final scoring. The private `halo-runs:/evaluations/ministral-v03-sealed-final-once/` directory holds `report.json`, `predictions/final_eval-seed-17.jsonl`, and `lock.json`.
+
+## v0.4 and v0.4.1 comparison on 2026-12-10
+
+Training grew from 12 to 15 rows. v0.4 added four examples covering iterator reuse, closure lookup, lexical ordering, and recursion, and removed one asyncio example. v0.4.1 restored that asyncio row and omitted the v0.4 recursion example. Both freezes preserve the v0.3 development and regression files byte for byte. The 12 full-stdout diagnostics were authored separately and frozen before inference. They contain three cases for each target behavior. [v0.4 manifest](../../competition/output_prediction/splits/v0.4/manifest.json) · [v0.4.1 manifest](../../competition/output_prediction/splits/v0.4.1/manifest.json) · [Diagnostics](../../competition/output_prediction/splits/diagnostic-v0.1/manifest.json)
+
+Both runs trained a fresh rank-16, alpha-32 LoRA on the pinned Ministral base at seed 42. Batch size 3 with gradient accumulation 2 gave six optimizer updates over two epochs on a single H100. Each run wrote `training/checkpoint-6`, the resolved recipe, the row and manifest receipts, and raw predictions. [v0.4 training](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-FOm9TGBNMZMwyACCFR24VY) · [v0.4.1 training](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-Irt8329KB2DwIfdpHr4edQ)
+
+| Candidate | Development | Regression | Fresh diagnostics | Retention |
+| --- | ---: | ---: | ---: | ---: |
+| Matched base | 0/6 | 0/8 | 0/12 | 22/22 (qualified) |
+| v0.3 | 6/6 | 4/8 | 3/12 | 22/22 |
+| v0.4 | 5/6 | 5/8 | 3/12 | 22/22 |
+| **v0.4.1** | **6/6** | **5/8** | **4/12** | **22/22** |
+
+Each score is identical at seeds 17, 29, and 43. Replaying the 510 saved predictions reproduced every verdict. Candidate misses were all wrong answers. The matched base had one invalid response per seed on regression, and no run truncated an answer. The [machine-readable comparison](../../competition/output_prediction/evaluation/v0.4-comparison.json) records per-seed counts, family results, row-level flips against the base and v0.3, and the report, raw prediction, recipe, and checkpoint hashes.
+
+- **v0.4 failed promotion.** It gained `generator-exhaustion` and `late-binding-closure`, lost `asyncio-yield-before-finish` and one generator exception-recovery development pass, and matched v0.3 on every diagnostic. The launcher published the first run to the private Hub by default during selection. [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-competition/ap-O49QSVm1smqYxoj0qkKfSM) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-competition/ap-WDuLZrZ2orcOJkyySaHF6f)
+- **v0.4.1 passed promotion.** It preserved all ten historical v0.3 passes and all 22 retention passes. Its two gains over v0.3 were `generator-exhaustion` on regression and `v04-diag-4-01` on lexical ordering. The diagnostic pass was the lexical control. The two other lexical cases and all three recursive cases remained wrong. [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-w2htISHS0glBVlcuv8V3yn) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-LPMf5TSMq9EvvO9XUqtjGO)
+
+| Candidate | Training and save | Full worker run | Metered training app | Metered diagnostics | Metered retention |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v0.4 | 61.0 s | 136.0 s | $0.2008 | $0.1318 | $0.0856 |
+| v0.4.1 | 56.4 s | 128.8 s | $0.1770 | $0.1301 | $0.1322 |
+
+Costs come from the Modal billing report and include the metered resources for each listed app. The checkpoint for v0.4.1 stayed on the Volume during selection and was published privately afterward. The selected [final lock](../../competition/output_prediction/evaluation/v0.4.1-final-lock.json) records the private adapter and training dataset revisions, their verified hashes, and the one-shot runtime configuration.
+
+### Independent confirmation
+
+The second blind panel had 12 fresh full-stdout rows and used the same four behavior families. Its labels passed independent CPython 3.12.16 execution and the overlap audit. At seeds 17, 29, and 43, v0.3 and v0.4.1 passed the same 3/12 rows. Replaying all 72 completions matched the saved verdicts. The original lexical-control gain did not recur on this panel. The initial v0.3 confirmation app hit a Hub connection reset while loading the adapter. Both scored runs used the verified Volume checkpoints. [Panel manifest](../../competition/output_prediction/splits/diagnostic-confirmation-v0.1/manifest.json) · [Replay receipt](../../competition/output_prediction/splits/diagnostic-confirmation-v0.1/result.json)
+
+### v0.4.1 sealed final
+
+Two independent authors wrote six new full-stdout cases in six distinct families. All six labels matched across five Linux and five macOS CPython 3.12.16 processes per case. The freeze compared 756 prior-to-final pairs and 15 within-final pairs with zero flagged overlaps. The final data was excluded from training and selection. [Holdout manifest](../../competition/output_prediction/splits/final-v0.4.1/manifest.json)
+
+The locked v0.4.1 adapter scored **0/6** in its single pass at seed 17. All six completions stopped normally and scored `wrong_answer`. Replaying the saved predictions reproduced every verdict. All six still differed after ignoring boundary whitespace in the payload. v0.4.1 remains the leading candidate on the matched selection sets, and this result provides no evidence of transfer to the six new programs. [Final receipt](../../competition/output_prediction/evaluation/v0.4.1-final-result.json) · [Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-nM2rEDvswwkjeW3S4E3sOX)
+
+The [replay instructions](../../competition/output_prediction/evaluation/README.md#replay-the-selected-v041-final) regenerate the score from the saved predictions. This is a private evidence package. The public judge's three-seed, base-and-adapter rerun and public artifact packaging remain pending.
 
 ## Private Hugging Face versions
 
@@ -83,6 +130,8 @@ The checkpoint and evidence are under `halo-runs:/evaluations/ministral-sft-v03-
 | [v0.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/4f17a719e8bc51fb6c12cbae84ec1610e834f594) | `ministral-sft-v01-seed42-20261209` | [`a4139d7`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/a4139d74e17493186b400977c786b95b57ddf4b3) |
 | [v0.2](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/5befca96162e77c1612b57188b56c36befa6a991) | `ministral-sft-v02-seed42-20261209` | [`d24a2d4`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/d24a2d4b57f1de56c39cf11766178cdbbe56d202) |
 | [v0.3](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/64ed84f0ebed0760d320d2405a015b1a32034a4c) | `ministral-sft-v03-seed42-20261209` | [`0be8c9c`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/0be8c9ce49a6032efa32c68eec59ad0455f1a2c2) |
+| [v0.4](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/0be5d0fe0374640e9fe50ff8da75c3867df9a795) | `ministral-sft-v04-seed42-20261210` | [`eade3c2`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/eade3c2cac7ddccbfd207608fd0b32b3b3144444) |
+| [v0.4.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/c0948811ac4c3e5fc0aa132a73ff2c37d0156046) | `ministral-sft-v041-seed42-20261210` | [`3c88553`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/3c8855353bb4bab636067d833872cd87437f5cc1) |
 
 The original pilot ran in `neomatrix369/main`. Its published checkpoint came from the verified copy on the competition Volume. The pilot's Hub provenance records the frozen v0.1 JSONL digest. The dataset commit link for that pilot is in its Modal receipt.
 

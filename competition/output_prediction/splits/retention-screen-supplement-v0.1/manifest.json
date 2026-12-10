@@ -1,0 +1,112 @@
+{
+  "version": "retention-screen-supplement-v0.1",
+  "purpose": "One base-only supplemental screen after the initial round qualified 5 of 28.",
+  "initial_screen_sha256": "e185bc4c14473dc71427985faac968097bc8f690672cd38d1e9b64b8e3a02ad5",
+  "label_runtime": "CPython 3.12.16",
+  "label_validation": "Independent hand derivation plus five isolated resource-limited executions per case",
+  "provenance": "Original contributors recorded per row. License unspecified. Private evaluation only.",
+  "source_sha256": {
+    "author-c": "0c41d055864e4763129a3787a6eaa1c20202ffbd4b578749c962088d8dc01237",
+    "author-d": "30fe768a09a17ad6b7946a27f66eb44f9aea7a3fe057f52a28b716bae0fa40cb"
+  },
+  "coverage": {
+    "families": {
+      "expressions": 5,
+      "control flow": 4,
+      "built-in containers": 5,
+      "strings": 5,
+      "function_calls": 5,
+      "iterators": 4
+    },
+    "modes": {
+      "first_line": 22,
+      "full_stdout": 6
+    }
+  },
+  "exclusions": {},
+  "overlap": {
+    "pairs": 4942,
+    "threshold": 0.85,
+    "closest": [
+      {
+        "id": "retention-c01",
+        "source": "supplement",
+        "other": "retention-d02",
+        "token_similarity": 0.75
+      },
+      {
+        "id": "retention-c12",
+        "source": "supplement",
+        "other": "retention-d01",
+        "token_similarity": 0.7333333333333333
+      },
+      {
+        "id": "retention-d07",
+        "source": "v0.1/regression",
+        "other": "wrong-base-case",
+        "token_similarity": 0.704225352112676
+      },
+      {
+        "id": "retention-d07",
+        "source": "v0.2/regression",
+        "other": "wrong-base-case",
+        "token_similarity": 0.704225352112676
+      },
+      {
+        "id": "retention-d07",
+        "source": "v0.3/regression",
+        "other": "wrong-base-case",
+        "token_similarity": 0.704225352112676
+      },
+      {
+        "id": "retention-d07",
+        "source": "audit/audited_source.jsonl",
+        "other": "wrong-base-case",
+        "token_similarity": 0.704225352112676
+      },
+      {
+        "id": "retention-c14",
+        "source": "halo_sft/sample/canonical_sample.jsonl",
+        "other": "pbt-l1-0001",
+        "token_similarity": 0.6666666666666666
+      },
+      {
+        "id": "retention-c10",
+        "source": "supplement",
+        "other": "retention-c12",
+        "token_similarity": 0.6666666666666666
+      },
+      {
+        "id": "retention-d01",
+        "source": "supplement",
+        "other": "retention-d03",
+        "token_similarity": 0.6666666666666666
+      },
+      {
+        "id": "retention-d11",
+        "source": "supplement",
+        "other": "retention-d12",
+        "token_similarity": 0.6666666666666666
+      },
+      {
+        "id": "retention-d05",
+        "source": "splits/retention-screen-v0.1/retention.jsonl",
+        "other": "retention-b04",
+        "token_similarity": 0.6530612244897959
+      },
+      {
+        "id": "retention-c10",
+        "source": "supplement",
+        "other": "retention-d01",
+        "token_similarity": 0.6470588235294118
+      }
+    ]
+  },
+  "splits": {
+    "retention": {
+      "file": "retention.jsonl",
+      "count": 28,
+      "sha256": "124305a4e77a071de9369303a0590f8baf65efc7b39e6a1bf25b8e60b3bd5ed4"
+    }
+  }
+}

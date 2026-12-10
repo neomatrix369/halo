@@ -71,8 +71,9 @@ Run these from the repository root after setting `MODAL_ENVIRONMENT` and
 
 For regular candidate training, the [pilot launcher](../competition/output_prediction/evaluation/README.md#publish-trained-versions)
 uses `--train` to save the run on Modal and publish the paired dataset and adapter to the private Hub.
-Use the launcher's `--publish-existing` maintenance mode with the original run ID to recover publication
-from the saved checkpoint. The launcher requires local Hub write access for both modes.
+Use `--train --skip-publish` during candidate selection, then `--publish-existing` with the original
+run ID to publish the selected checkpoint or recover an interrupted upload. Publication requires local
+Hub write access. [Frozen diagnostics and retention](../competition/output_prediction/evaluation/README.md#score-frozen-diagnostics-and-retention)
 
 ## Prerequisites for an independent setup
 

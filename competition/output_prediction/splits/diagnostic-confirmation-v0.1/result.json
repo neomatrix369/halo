@@ -1,0 +1,458 @@
+{
+  "manifest_sha256": "de6288f8e8fe305796e9040a46284b1dc2b5b20134d06d3f6647f1140495d39e",
+  "candidates": {
+    "v03": {
+      "run_id": "ministral-v03-confirmation-volume-v01",
+      "modal_app": "ap-I59A3Wim0GGpS6g1K4aq8R",
+      "report_sha256": "ddea9f92e159e9fe6068d282b694ce12decbe353a8bc87659123db596dddffd7",
+      "lock_sha256": "fea35ae0421ee136d7b573b125f04089d1b2c143b4f4446bce635c0d5593ab81",
+      "seeds": {
+        "17": {
+          "groups": {
+            "all": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/iterator_reuse_after_partial_drain": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "mode/full_stdout": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/lexical_string_order": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "family/closure_lookup_after_rebinding": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "wrong_answer": 2,
+                "correct": 1
+              }
+            },
+            "family/recursive_termination_boundary": {
+              "correct": 0,
+              "total": 3,
+              "accuracy": 0.0,
+              "verdict_counts": {
+                "wrong_answer": 3
+              }
+            }
+          },
+          "per_row": {
+            "v041-confirm-1-01": "correct",
+            "v041-confirm-1-02": "wrong_answer",
+            "v041-confirm-1-03": "wrong_answer",
+            "v041-confirm-1-04": "correct",
+            "v041-confirm-1-05": "wrong_answer",
+            "v041-confirm-1-06": "wrong_answer",
+            "v041-confirm-2-01": "wrong_answer",
+            "v041-confirm-2-02": "correct",
+            "v041-confirm-2-03": "wrong_answer",
+            "v041-confirm-2-04": "wrong_answer",
+            "v041-confirm-2-05": "wrong_answer",
+            "v041-confirm-2-06": "wrong_answer"
+          },
+          "predictions_sha256": "c2c8a80ee3baa3025502314dec47a13bf82fba82d3af460b1e9880ab9edf7672"
+        },
+        "29": {
+          "groups": {
+            "all": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/iterator_reuse_after_partial_drain": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "mode/full_stdout": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/lexical_string_order": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "family/closure_lookup_after_rebinding": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "wrong_answer": 2,
+                "correct": 1
+              }
+            },
+            "family/recursive_termination_boundary": {
+              "correct": 0,
+              "total": 3,
+              "accuracy": 0.0,
+              "verdict_counts": {
+                "wrong_answer": 3
+              }
+            }
+          },
+          "per_row": {
+            "v041-confirm-1-01": "correct",
+            "v041-confirm-1-02": "wrong_answer",
+            "v041-confirm-1-03": "wrong_answer",
+            "v041-confirm-1-04": "correct",
+            "v041-confirm-1-05": "wrong_answer",
+            "v041-confirm-1-06": "wrong_answer",
+            "v041-confirm-2-01": "wrong_answer",
+            "v041-confirm-2-02": "correct",
+            "v041-confirm-2-03": "wrong_answer",
+            "v041-confirm-2-04": "wrong_answer",
+            "v041-confirm-2-05": "wrong_answer",
+            "v041-confirm-2-06": "wrong_answer"
+          },
+          "predictions_sha256": "c2c8a80ee3baa3025502314dec47a13bf82fba82d3af460b1e9880ab9edf7672"
+        },
+        "43": {
+          "groups": {
+            "all": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/iterator_reuse_after_partial_drain": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "mode/full_stdout": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/lexical_string_order": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "family/closure_lookup_after_rebinding": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "wrong_answer": 2,
+                "correct": 1
+              }
+            },
+            "family/recursive_termination_boundary": {
+              "correct": 0,
+              "total": 3,
+              "accuracy": 0.0,
+              "verdict_counts": {
+                "wrong_answer": 3
+              }
+            }
+          },
+          "per_row": {
+            "v041-confirm-1-01": "correct",
+            "v041-confirm-1-02": "wrong_answer",
+            "v041-confirm-1-03": "wrong_answer",
+            "v041-confirm-1-04": "correct",
+            "v041-confirm-1-05": "wrong_answer",
+            "v041-confirm-1-06": "wrong_answer",
+            "v041-confirm-2-01": "wrong_answer",
+            "v041-confirm-2-02": "correct",
+            "v041-confirm-2-03": "wrong_answer",
+            "v041-confirm-2-04": "wrong_answer",
+            "v041-confirm-2-05": "wrong_answer",
+            "v041-confirm-2-06": "wrong_answer"
+          },
+          "predictions_sha256": "c2c8a80ee3baa3025502314dec47a13bf82fba82d3af460b1e9880ab9edf7672"
+        }
+      }
+    },
+    "v041": {
+      "run_id": "ministral-v041-confirmation-volume-v01",
+      "modal_app": "ap-sa4CJ5npKfBRJ4MBCMn0eh",
+      "report_sha256": "982eded670eaccfeb5475c1d997c56798c444d5a971c82a65dcb9a215549ff81",
+      "lock_sha256": "4df9e0bcb340b3544f729b1d78ed73fe36e8f5ff6bdf4685337f370804f56ceb",
+      "seeds": {
+        "17": {
+          "groups": {
+            "all": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/iterator_reuse_after_partial_drain": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "mode/full_stdout": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/lexical_string_order": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "family/closure_lookup_after_rebinding": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "wrong_answer": 2,
+                "correct": 1
+              }
+            },
+            "family/recursive_termination_boundary": {
+              "correct": 0,
+              "total": 3,
+              "accuracy": 0.0,
+              "verdict_counts": {
+                "wrong_answer": 3
+              }
+            }
+          },
+          "per_row": {
+            "v041-confirm-1-01": "correct",
+            "v041-confirm-1-02": "wrong_answer",
+            "v041-confirm-1-03": "wrong_answer",
+            "v041-confirm-1-04": "correct",
+            "v041-confirm-1-05": "wrong_answer",
+            "v041-confirm-1-06": "wrong_answer",
+            "v041-confirm-2-01": "wrong_answer",
+            "v041-confirm-2-02": "correct",
+            "v041-confirm-2-03": "wrong_answer",
+            "v041-confirm-2-04": "wrong_answer",
+            "v041-confirm-2-05": "wrong_answer",
+            "v041-confirm-2-06": "wrong_answer"
+          },
+          "predictions_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252"
+        },
+        "29": {
+          "groups": {
+            "all": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/iterator_reuse_after_partial_drain": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "mode/full_stdout": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/lexical_string_order": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "family/closure_lookup_after_rebinding": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "wrong_answer": 2,
+                "correct": 1
+              }
+            },
+            "family/recursive_termination_boundary": {
+              "correct": 0,
+              "total": 3,
+              "accuracy": 0.0,
+              "verdict_counts": {
+                "wrong_answer": 3
+              }
+            }
+          },
+          "per_row": {
+            "v041-confirm-1-01": "correct",
+            "v041-confirm-1-02": "wrong_answer",
+            "v041-confirm-1-03": "wrong_answer",
+            "v041-confirm-1-04": "correct",
+            "v041-confirm-1-05": "wrong_answer",
+            "v041-confirm-1-06": "wrong_answer",
+            "v041-confirm-2-01": "wrong_answer",
+            "v041-confirm-2-02": "correct",
+            "v041-confirm-2-03": "wrong_answer",
+            "v041-confirm-2-04": "wrong_answer",
+            "v041-confirm-2-05": "wrong_answer",
+            "v041-confirm-2-06": "wrong_answer"
+          },
+          "predictions_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252"
+        },
+        "43": {
+          "groups": {
+            "all": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/iterator_reuse_after_partial_drain": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "mode/full_stdout": {
+              "correct": 3,
+              "total": 12,
+              "accuracy": 0.25,
+              "verdict_counts": {
+                "correct": 3,
+                "wrong_answer": 9
+              }
+            },
+            "family/lexical_string_order": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "correct": 1,
+                "wrong_answer": 2
+              }
+            },
+            "family/closure_lookup_after_rebinding": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333,
+              "verdict_counts": {
+                "wrong_answer": 2,
+                "correct": 1
+              }
+            },
+            "family/recursive_termination_boundary": {
+              "correct": 0,
+              "total": 3,
+              "accuracy": 0.0,
+              "verdict_counts": {
+                "wrong_answer": 3
+              }
+            }
+          },
+          "per_row": {
+            "v041-confirm-1-01": "correct",
+            "v041-confirm-1-02": "wrong_answer",
+            "v041-confirm-1-03": "wrong_answer",
+            "v041-confirm-1-04": "correct",
+            "v041-confirm-1-05": "wrong_answer",
+            "v041-confirm-1-06": "wrong_answer",
+            "v041-confirm-2-01": "wrong_answer",
+            "v041-confirm-2-02": "correct",
+            "v041-confirm-2-03": "wrong_answer",
+            "v041-confirm-2-04": "wrong_answer",
+            "v041-confirm-2-05": "wrong_answer",
+            "v041-confirm-2-06": "wrong_answer"
+          },
+          "predictions_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252"
+        }
+      }
+    }
+  },
+  "flips": {
+    "17": [],
+    "29": [],
+    "43": []
+  }
+}

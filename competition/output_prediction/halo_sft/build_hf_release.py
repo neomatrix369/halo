@@ -16,6 +16,8 @@ from huggingface_hub import HfApi, hf_hub_download
 from .convert import SYSTEM_PROMPT, convert_records, read_jsonl
 
 SPLITS = ("train", "dev", "final_eval", "regression")
+V04_SPLITS = ("train", "dev", "regression")
+V04_RELEASES = frozenset({"v0.4", "v0.4.1"})
 RELEASE_MANIFEST = "release-manifest.json"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LICENSE_FILES = ("LICENSE", "APACHE-2.0.txt")
@@ -42,7 +44,7 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
         "| Split | Rows | Canonical JSONL SHA-256 | Parquet SHA-256 |",
         "| --- | ---: | --- | --- |",
     ]
-    for split in SPLITS:
+    for split in parquet_hashes:
         metadata.extend([f"  - split: {split}", f"    path: data/{split}.parquet"])
         info = manifest["splits"][split]
         table.append(f"| {split} | {info['count']} | `{info['sha256']}` | `{parquet_hashes[split]}` |")
@@ -64,12 +66,17 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
         )
     else:
         provenance = "The [canonical manifest](canonical/manifest.json) records this iteration's training changes."
+    split_policy = (
+        "Use train for fitting and dev for selection; keep final_eval frozen and regression separate."
+        if "final_eval" in parquet_hashes
+        else "Use train for fitting and dev for selection. The final split is frozen separately after promotion."
+    )
     return (
         f"{yaml}\n\n# Python output prediction {manifest['version']}\n\n"
         "For the White Circle Halo Competition, track `ft-mistral`, "
         "using `mistralai/Ministral-3-8B-Instruct-2512-BF16`.\n\n"
         "This build is for private staging. The pilot checks the Halo SFT data path, not generalization. "
-        "Use train for fitting and dev for selection; keep final_eval frozen and regression separate.\n\n"
+        f"{split_policy}\n\n"
         "`id` and `family` are strings. `messages` is a list of role/content objects with system, user, and "
         "assistant turns. The assistant content is `<answer>…</answer>`.\n\n"
         f"- `full_stdout`: {convention['full_stdout']}\n"
@@ -90,7 +97,10 @@ def get_frozen_rows(canonical: Path, manifest_sha256: str | None = None) -> tupl
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     converted = {}
     seen_ids = set()
-    for split in SPLITS:
+    names = V04_SPLITS if manifest["version"] in V04_RELEASES else SPLITS
+    if set(manifest["splits"]) != set(names):
+        raise ValueError("Unexpected canonical split names")
+    for split in names:
         info = manifest["splits"][split]
         source = canonical / info["file"]
         if get_sha256(source) != info["sha256"]:
@@ -134,7 +144,7 @@ def build_release(canonical: Path, output: Path) -> None:
         (output / license_file).write_bytes((REPO_ROOT / license_file).read_bytes())
     if release_manifest["canonical_manifest_sha256"] != APPROVED_CANONICAL_SHA256:
         (output / "canonical").mkdir()
-        for name in CANONICAL_FILES:
+        for name in ("manifest.json", *(f"{split}.jsonl" for split in converted)):
             copyfile(canonical / name, output / "canonical" / name)
 
 
@@ -202,7 +212,7 @@ def verify_release(canonical: Path, release: Path, manifest_sha256: str) -> None
     manifest, converted = get_frozen_rows(canonical, manifest_sha256)
     release_manifest = json.loads((release / RELEASE_MANIFEST).read_text(encoding="utf-8"))
     if release_manifest["canonical_manifest_sha256"] != manifest_sha256 or set(release_manifest["splits"]) != set(
-        SPLITS
+        converted
     ):
         raise ValueError("Release manifest does not match the frozen canonical release")
     parquet_hashes = {}
@@ -218,9 +228,13 @@ def verify_release(canonical: Path, release: Path, manifest_sha256: str) -> None
         if get_sha256(release / license_file) != get_sha256(REPO_ROOT / license_file):
             raise ValueError(f"License file does not match the repository: {license_file}")
     if manifest_sha256 != APPROVED_CANONICAL_SHA256:
-        for name in CANONICAL_FILES:
+        for name in ("manifest.json", *(f"{split}.jsonl" for split in converted)):
             if get_sha256(release / "canonical" / name) != get_sha256(canonical / name):
                 raise ValueError(f"Release changed the frozen canonical file: {name}")
+    if manifest["version"] in V04_RELEASES and any(
+        (release / name).exists() for name in ("canonical/final_eval.jsonl", "data/final_eval.parquet")
+    ):
+        raise ValueError("v0.4 training releases must exclude final rows")
 
 
 def upload_release(

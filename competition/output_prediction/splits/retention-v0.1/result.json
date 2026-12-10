@@ -1,0 +1,307 @@
+{
+  "passed": true,
+  "screened": 56,
+  "qualified": 22,
+  "screen_coverage": {
+    "families": {
+      "control flow": 11,
+      "built-in containers": 12,
+      "strings": 10,
+      "function_calls": 10,
+      "iterators": 8,
+      "expressions": 5
+    },
+    "modes": {
+      "first_line": 35,
+      "full_stdout": 21
+    }
+  },
+  "qualifying_coverage": {
+    "families": {
+      "control flow": 5,
+      "built-in containers": 4,
+      "function_calls": 5,
+      "expressions": 4,
+      "strings": 2,
+      "iterators": 2
+    },
+    "modes": {
+      "first_line": 21,
+      "full_stdout": 1
+    }
+  },
+  "coverage_passed": true,
+  "base_correct_by_seed": {
+    "17": 22,
+    "29": 22,
+    "43": 22
+  },
+  "base_qualified_by_batch": {
+    "initial": 5,
+    "supplement": 17
+  },
+  "stable_retained": 22,
+  "retained_by_seed": {
+    "17": 22,
+    "29": 22,
+    "43": 22
+  },
+  "qualifier_manifest_sha256": "320760c3602841ee4c2a056e47bf9da7efa62e22941c955a4f6bca3e195d4e33",
+  "misses": {},
+  "candidate_groups_by_seed": {
+    "17": {
+      "all": {
+        "correct": 22,
+        "total": 22,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 22
+        }
+      },
+      "family/control flow": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 5
+        }
+      },
+      "mode/first_line": {
+        "correct": 21,
+        "total": 21,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 21
+        }
+      },
+      "family/built-in containers": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 4
+        }
+      },
+      "family/function_calls": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 5
+        }
+      },
+      "mode/full_stdout": {
+        "correct": 1,
+        "total": 1,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 1
+        }
+      },
+      "family/expressions": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 4
+        }
+      },
+      "family/strings": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 2
+        }
+      },
+      "family/iterators": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 2
+        }
+      }
+    },
+    "29": {
+      "all": {
+        "correct": 22,
+        "total": 22,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 22
+        }
+      },
+      "family/control flow": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 5
+        }
+      },
+      "mode/first_line": {
+        "correct": 21,
+        "total": 21,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 21
+        }
+      },
+      "family/built-in containers": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 4
+        }
+      },
+      "family/function_calls": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 5
+        }
+      },
+      "mode/full_stdout": {
+        "correct": 1,
+        "total": 1,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 1
+        }
+      },
+      "family/expressions": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 4
+        }
+      },
+      "family/strings": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 2
+        }
+      },
+      "family/iterators": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 2
+        }
+      }
+    },
+    "43": {
+      "all": {
+        "correct": 22,
+        "total": 22,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 22
+        }
+      },
+      "family/control flow": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 5
+        }
+      },
+      "mode/first_line": {
+        "correct": 21,
+        "total": 21,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 21
+        }
+      },
+      "family/built-in containers": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 4
+        }
+      },
+      "family/function_calls": {
+        "correct": 5,
+        "total": 5,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 5
+        }
+      },
+      "mode/full_stdout": {
+        "correct": 1,
+        "total": 1,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 1
+        }
+      },
+      "family/expressions": {
+        "correct": 4,
+        "total": 4,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 4
+        }
+      },
+      "family/strings": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 2
+        }
+      },
+      "family/iterators": {
+        "correct": 2,
+        "total": 2,
+        "accuracy": 1.0,
+        "verdict_counts": {
+          "correct": 2
+        }
+      }
+    }
+  },
+  "base_evidence": {
+    "initial": {
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-O552TACvTSxb1ZoEuH1VP7",
+      "run_id": "ministral-base-retention-screen-v01",
+      "report_sha256": "a4030d263af67ec3107f7da1a773174cfe3a38acc8e9898e4c8fcaece71e9b0a",
+      "prediction_sha256_by_seed": {
+        "17": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854",
+        "29": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854",
+        "43": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854"
+      }
+    },
+    "supplement": {
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-TN0lJII3H2LBX4ug9wLxBB",
+      "run_id": "ministral-base-retention-supplement-v01",
+      "report_sha256": "966c6c31e5747669aeb46912e41dd9b30eca5946517070846e903ad4d7659dce",
+      "prediction_sha256_by_seed": {
+        "17": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450",
+        "29": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450",
+        "43": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450"
+      }
+    }
+  },
+  "candidate_evidence": {
+    "run_id": "ministral-v03-retention-v01",
+    "report_sha256": "b61cf36c654ef7917416e698c8aa8d0545d83a61497706e5fe5af710bf4ec08b",
+    "prediction_sha256_by_seed": {
+      "17": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+      "29": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+      "43": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+    }
+  },
+  "source_verification": "Scorer and settings file hashes match. The evaluator AST and remote worker AST match. Formatting and launcher stdout reporting changed between runs."
+}

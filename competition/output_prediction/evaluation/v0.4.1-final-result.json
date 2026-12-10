@@ -1,0 +1,91 @@
+{
+  "run_id": "ministral-v041-sealed-final-once",
+  "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-nM2rEDvswwkjeW3S4E3sOX",
+  "seed": 17,
+  "model_passes": 1,
+  "score": {
+    "groups": {
+      "all": {
+        "correct": 0,
+        "total": 6,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 6
+        }
+      },
+      "family/list-slice assignment with a shared reference": {
+        "correct": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 1
+        }
+      },
+      "mode/full_stdout": {
+        "correct": 0,
+        "total": 6,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 6
+        }
+      },
+      "family/finally overriding an earlier return": {
+        "correct": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 1
+        }
+      },
+      "family/mapping-view mutation observed via later expression": {
+        "correct": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 1
+        }
+      },
+      "family/multiple inheritance and cooperative super() dispatch": {
+        "correct": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 1
+        }
+      },
+      "family/structural pattern matching with guards": {
+        "correct": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 1
+        }
+      },
+      "family/augmented assignment to a nested subscript with an aliased inner value": {
+        "correct": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "verdict_counts": {
+          "wrong_answer": 1
+        }
+      }
+    },
+    "per_row": {
+      "v041-final-a01": "wrong_answer",
+      "v041-final-a02": "wrong_answer",
+      "v041-final-a03": "wrong_answer",
+      "v041-final-b01": "wrong_answer",
+      "v041-final-b02": "wrong_answer",
+      "v041-final-b03": "wrong_answer"
+    }
+  },
+  "matches_after_stripping_payload_boundaries": 0,
+  "adapter_revision": "3c8855353bb4bab636067d833872cd87437f5cc1",
+  "training_dataset_revision": "c0948811ac4c3e5fc0aa132a73ff2c37d0156046",
+  "final_manifest_sha256": "7c41e925006c9581411aaa6c700b694419453f634c1ad9c428807d342bbca662",
+  "final_split_sha256": "177f79d866e628bde2b9f5765dea0b9b9da4e24b59164506a32044b63a7c964f",
+  "final_lock_sha256": "2faee7bbc745d68f9ef8389b6dd43fecffd784542c56f4dcbf29dd10727f4767",
+  "modal_lock_sha256": "683d503b59a1411dd5dc77921a61c46ba5791069da96defd0c2f058b0cd4c99f",
+  "modal_report_sha256": "f447deaa77cc0955b162f33374c2e4752fa1562706e369bae6a51a404d1ef6ce",
+  "modal_predictions_sha256": "28a0bc4032541d33c0d5112e9668f9458cfe0e45d8bf54443c875c1f64a34ea8"
+}

@@ -1,0 +1,218 @@
+{
+  "answer_convention": {
+    "comparison": "Compare the projected stdout directly to the stored answer without trimming it again.",
+    "first_line": "Use the substring before the first LF; preserve all characters on that line.",
+    "full_stdout": "Remove exactly one trailing LF from stdout if present; preserve all other characters."
+  },
+  "change": "Keep all 12 v0.3 training rows and add three verified examples from v0.4.",
+  "exclusions": [
+    {
+      "id": "timer-execution-order",
+      "reason": "Zero-delay timer and main thread are not ordered by synchronization.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "thread-race-counter",
+      "reason": "Unsynchronized shared counter; the absence of lost updates is not a Python guarantee.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "flatten-iterable-trap",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "find-first-with-duplicates",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "fromkeys-shared-list",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "variance-numerical-stability",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    },
+    {
+      "id": "chunked-eager-materialization",
+      "reason": "Level 3 is code repair, not output prediction.",
+      "source": "py_bug_trace"
+    }
+  ],
+  "final_eval_status_at_freeze": "reserved for a separate freeze after promotion",
+  "input_jsonl_sha256": {
+    "new_train": "2fb73b45e6239710718ab6e2765dd31eac27d91af5d6aee4fda09e9d55810fbd"
+  },
+  "label_runtime_assumptions": {
+    "asyncio-yield-before-finish": "Uses the default CPython asyncio event loop with a non-eager task factory."
+  },
+  "new_train_ids": [
+    "v04-train-1-03",
+    "v04-train-1-04",
+    "v04-train-2-1"
+  ],
+  "overlap_check": {
+    "near_duplicate_threshold": 0.85,
+    "near_duplicates": "Max bidirectional token sequence similarity, ignoring literal values and comment text",
+    "normalized_code": "Python AST without source attributes",
+    "retired_final_vs_training_and_selection": {
+      "closest_pair_ids": [
+        "halo-6eff2053-06",
+        "asyncio-task-cancelled"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.44776119402985076,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 174
+    },
+    "split_pairs": {
+      "dev:regression": {
+        "closest_pair_ids": [
+          "pilot-3ee566bcb66450c98424",
+          "wrong-base-case"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.44,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 48
+      },
+      "train:dev": {
+        "closest_pair_ids": [
+          "halo-synth-98377dd4-01",
+          "pilot-06654de12c7ec04c3dac"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.7284768211920529,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 90
+      },
+      "train:regression": {
+        "closest_pair_ids": [
+          "pilot-10fe18e45747b19f5a72",
+          "asyncio-gather-exception-type"
+        ],
+        "family_matches": 0,
+        "id_matches": 0,
+        "max_token_similarity": 0.5670103092783505,
+        "near_duplicate_matches": 0,
+        "normalized_code_matches": 0,
+        "pairs_compared": 120
+      }
+    }
+  },
+  "prior_release_manifest_sha256": "09b954ef822789fb4a54ec8d7951cfe99d1cb10e34585393d99d60334596cafd",
+  "replaced_train_ids": [],
+  "retained_evaluation_splits": [
+    "dev",
+    "regression"
+  ],
+  "source_archive_sha256": {
+    "py_bug_trace_dataset.zip": "9db9663ada941a097febeb92634e1bc378659764cf076d6c046ba8d0d8f51ac2"
+  },
+  "splits": {
+    "dev": {
+      "count": 6,
+      "difficulty": {
+        "Unrated": 6
+      },
+      "families": {
+        "generator_send": 3,
+        "generator_throw_recovery": 3
+      },
+      "file": "dev.jsonl",
+      "first_line_ids": [],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab",
+      "target_modes": {
+        "full_stdout": 6
+      },
+      "task_areas": {
+        "generators and iterators": 6
+      }
+    },
+    "regression": {
+      "count": 8,
+      "difficulty": {
+        "Level 1": 4,
+        "Level 2": 4
+      },
+      "families": {
+        "asyncio-gather-exception-type": 1,
+        "asyncio-task-cancelled": 1,
+        "asyncio-yield-before-finish": 1,
+        "generator-exhaustion": 1,
+        "late-binding-closure": 1,
+        "mutable-default-arg": 1,
+        "string-lexicographic-max": 1,
+        "wrong-base-case": 1
+      },
+      "file": "regression.jsonl",
+      "first_line_ids": [],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009",
+      "target_modes": {
+        "full_stdout": 8
+      },
+      "task_areas": {
+        "asyncio": 3,
+        "core Python": 4,
+        "generators and iterators": 1
+      }
+    },
+    "train": {
+      "count": 15,
+      "difficulty": {
+        "Unrated": 15
+      },
+      "families": {
+        "asyncio_event_handshake": 3,
+        "closure_transform_rebind_between_calls": 1,
+        "generator_delegated_return": 3,
+        "generator_send_zero_division_recovery_value": 1,
+        "generator_throw_recovery_loop_tail": 1,
+        "generator_yield_from_recovery_return_footer": 1,
+        "iterator_short_circuit_then_sum": 1,
+        "lexical_cutoff_partition": 1,
+        "list_slice_alias": 1,
+        "shared_zip_iterator_partial_drain": 1,
+        "starred_unpacking": 1
+      },
+      "file": "train.jsonl",
+      "first_line_ids": [
+        "pilot-16022b37c53e9a106e16",
+        "pilot-78aae98cea5164cb87ae",
+        "pilot-df5c33afe6d15fa33eda"
+      ],
+      "label_runtimes": [
+        "Python 3.12.16 (main, Nov 11 2026, 00:09:12) [Clang 23.1.3 ]",
+        "Python 3.12.16 (main, Nov 19 2026, 01:17:51) [GCC 11.4.0]",
+        "Python 3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]"
+      ],
+      "sha256": "372cf106d5948f68c146072bac3cfc1ec4efce4710347b3a34d4f2b7ae3e0828",
+      "target_modes": {
+        "first_line": 3,
+        "full_stdout": 12
+      },
+      "task_areas": {
+        "asyncio": 3,
+        "core Python": 5,
+        "generators and iterators": 7
+      }
+    }
+  },
+  "verified_item_count": 29,
+  "version": "v0.4.1"
+}

@@ -71,11 +71,15 @@ def publication_files(volume, run_id: str, directory: Path) -> dict[str, str]:
     if not all(re.fullmatch(r"[0-9a-f]{64}", value) for value in (train_hash, manifest_hash)):
         raise ValueError(f"{run_id} needs pinned training data and manifest hashes")
 
+    steps = recipe.get("max_steps", 4)
+    if type(steps) is not int or steps < 1:
+        raise ValueError(f"{run_id} requires a positive checkpoint step")
+    checkpoint = f"{source}/training/checkpoint-{steps}"
     hashes = {}
     for name in ADAPTER_FILES:
         path = directory / name
         with path.open("wb") as output:
-            for chunk in volume.read_file(f"{source}/training/checkpoint-4/{name}"):
+            for chunk in volume.read_file(f"{checkpoint}/{name}"):
                 output.write(chunk)
         hashes[name] = sha256(path)
     if hashes != report["adapter_sha256"]:
@@ -88,7 +92,7 @@ def publication_files(volume, run_id: str, directory: Path) -> dict[str, str]:
     provenance = {
         "schema_version": 1,
         "run_id": run_id,
-        "checkpoint": f"{source}/training/checkpoint-4",
+        "checkpoint": checkpoint,
         "modal_environment": ENVIRONMENT,
         "modal_volume": VOLUME,
         "training_environment": "main" if run_id == LEGACY_PILOT else ENVIRONMENT,

@@ -1,0 +1,81 @@
+{
+  "run": {
+    "run_id": "ministral-v041-sealed-final-once",
+    "split": "final_eval",
+    "manifest_sha256": "7c41e925006c9581411aaa6c700b694419453f634c1ad9c428807d342bbca662",
+    "rows_sha256": "177f79d866e628bde2b9f5765dea0b9b9da4e24b59164506a32044b63a7c964f",
+    "row_count": 6,
+    "image": "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+    "seeds": [
+      17
+    ],
+    "adapter": {
+      "path": "evaluations/ministral-sft-v041-seed42-20261210/training/checkpoint-6",
+      "sha256": {
+        "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+        "adapter_model.safetensors": "c319572abd5425c549150c8efadecfe6a0c34d6422fae5f7062f7fa78c7b5f7b"
+      }
+    },
+    "source_sha256": {
+      "competition/modal_environment.py": "a7e9b658e1b96761ad97466c7147bb7dabb88d0ff60726ec2e0e614ee9ed78eb",
+      "competition/output_prediction/audit/audit_source.py": "a21763d681632daa7948d17416b4ec5852bb72206439322581abfa8a7404bd22",
+      "competition/output_prediction/evaluation/evaluate.py": "da4de99dfc236364e449ebe1c9dab7ad46a75a3882a5ee7dcd803fbd912ef075",
+      "competition/output_prediction/evaluation/inference.json": "1c04cc20a96f576ca2906c43b3b12ea4898c9fc40958f4cc83b90bfe84af9230",
+      "competition/output_prediction/evaluation/modal_frozen_eval.py": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407",
+      "competition/output_prediction/evaluation/score.py": "4508386c92d3734790f6bcadb319b5dfd238d60142a5b6c1ca8d462941eab018",
+      "competition/output_prediction/evaluation/tracking.py": "78ec501f9ca31a7ed95f26ccc3f1e9b79b63ce8afb47713c02eb33f0fe7e90d6",
+      "competition/output_prediction/halo_sft/convert.py": "8a151ec85eada74f3e3ff789352f9873f4c93596352d6d90a012ff4beefe172d",
+      "competition/output_prediction/splits/freeze_splits.py": "d29480326c0474b2112cb9f3e8fe333ced1806faf249013cfd8697be7bb8ff5b"
+    }
+  },
+  "retention": {
+    "passed": true,
+    "qualified": 22,
+    "retained_by_seed": {
+      "17": 22,
+      "29": 22,
+      "43": 22
+    },
+    "report_sha256": "271637ed1d66f68d61963bbdbb99bff248a5f2d65bb9a00d84fa73eef6a7537a"
+  },
+  "selection": {
+    "promotion_passed": true,
+    "gates": {
+      "all_ten_historical_passes_retained": true,
+      "all_twenty_two_base_passes_retained": true,
+      "fresh_diagnostic_improvement_at_every_seed": true
+    },
+    "comparison_sha256": "0305ddfe7c53c53556cf9529b16e9f546f3afa2899ff0b07c7a896c1ee89dc4c"
+  },
+  "base": {
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "revision": "fb3313d27dd71163eb24636a1845883489b542f2"
+  },
+  "huggingface": {
+    "model_repo": "neomatrix369/white-circle-halo-hackathon",
+    "tag": "ministral-sft-v041-seed42-20261210",
+    "revision": "3c8855353bb4bab636067d833872cd87437f5cc1",
+    "training_dataset": {
+      "repo_id": "neomatrix369/white-circle-halo-hackathon",
+      "tag": "v0.4.1",
+      "revision": "c0948811ac4c3e5fc0aa132a73ff2c37d0156046",
+      "release_manifest_sha256": "1842a961e416656cf7ae3e0e70f01c5195d63356c6342aa3ecdde4b8251d4347"
+    },
+    "checkpoint_sha256": {
+      "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+      "adapter_model.safetensors": "c319572abd5425c549150c8efadecfe6a0c34d6422fae5f7062f7fa78c7b5f7b"
+    },
+    "provenance_sha256": "7586642650437a011e6806995b7270fd7eee339cbb3f9c26748e8d8c032717d0",
+    "training_data": {
+      "version": "v0.4.1",
+      "manifest_sha256": "fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0",
+      "splits": {
+        "train": {
+          "rows": 15,
+          "sha256": "372cf106d5948f68c146072bac3cfc1ec4efce4710347b3a34d4f2b7ae3e0828"
+        }
+      }
+    }
+  },
+  "protocol": "One offline greedy evaluation at seed 17 using the cached pinned base and the Volume checkpoint verified to match the private Hub adapter. Reserve the fixed run ID before generation. After any uncertain failure, recover existing predictions only."
+}

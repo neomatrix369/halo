@@ -1,0 +1,263 @@
+{
+  "version": "retention-v0.1",
+  "purpose": "Evaluate v0.3 on every stable base pass from retention-screen-v0.1",
+  "screening_manifest_sha256": {
+    "initial": "e185bc4c14473dc71427985faac968097bc8f690672cd38d1e9b64b8e3a02ad5",
+    "supplement": "69f6dfda8a76d42c5124405100d78b73443abdbe1477c4ee5f295a5e99fbb871"
+  },
+  "screening_gate": {
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "qualifier": "Base verdict correct on all three seeds",
+    "min_qualifiers": 12,
+    "min_families": 3,
+    "pass": "v0.3 verdict correct on every qualifier at all three seeds",
+    "final_on_pass": "Six v0.3 final cases, candidate only, one evaluation at seed 17"
+  },
+  "screen": {
+    "screened": 56,
+    "qualified": 22,
+    "screen_coverage": {
+      "families": {
+        "control flow": 11,
+        "built-in containers": 12,
+        "strings": 10,
+        "function_calls": 10,
+        "iterators": 8,
+        "expressions": 5
+      },
+      "modes": {
+        "first_line": 35,
+        "full_stdout": 21
+      }
+    },
+    "qualifying_coverage": {
+      "families": {
+        "control flow": 5,
+        "built-in containers": 4,
+        "function_calls": 5,
+        "expressions": 4,
+        "strings": 2,
+        "iterators": 2
+      },
+      "modes": {
+        "first_line": 21,
+        "full_stdout": 1
+      }
+    },
+    "coverage_passed": true,
+    "base_correct_by_seed": {
+      "17": 22,
+      "29": 22,
+      "43": 22
+    },
+    "base_qualified_by_batch": {
+      "initial": 5,
+      "supplement": 17
+    }
+  },
+  "base_evidence": {
+    "initial": {
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-O552TACvTSxb1ZoEuH1VP7",
+      "run_id": "ministral-base-retention-screen-v01",
+      "report_sha256": "a4030d263af67ec3107f7da1a773174cfe3a38acc8e9898e4c8fcaece71e9b0a",
+      "prediction_sha256_by_seed": {
+        "17": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854",
+        "29": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854",
+        "43": "b90773d46c8c8020fd799246ea41fd0fd69ce926965a03a0a92acb8808a4a854"
+      }
+    },
+    "supplement": {
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-TN0lJII3H2LBX4ug9wLxBB",
+      "run_id": "ministral-base-retention-supplement-v01",
+      "report_sha256": "966c6c31e5747669aeb46912e41dd9b30eca5946517070846e903ad4d7659dce",
+      "prediction_sha256_by_seed": {
+        "17": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450",
+        "29": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450",
+        "43": "26fabc834520f3f68796e7ee2286b900923a37aebef0787e9889baefdddad450"
+      }
+    }
+  },
+  "excluded_base_verdicts": {
+    "retention-a02": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a03": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a04": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a05": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a07": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a09": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a10": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a12": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a13": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-a14": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b01": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b02": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b03": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b04": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b05": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b06": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b07": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b08": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b10": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b11": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b12": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b13": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-b14": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-c05": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-c09": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-c11": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-c13": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-c14": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-d01": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-d02": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-d05": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-d10": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-d11": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    },
+    "retention-d14": {
+      "17": "wrong_answer",
+      "29": "wrong_answer",
+      "43": "wrong_answer"
+    }
+  },
+  "splits": {
+    "retention": {
+      "file": "retention.jsonl",
+      "count": 22,
+      "sha256": "76ee7b993f3492ed6b3a0ab89fc53ad7817dabc476368ae53f8bd7f20dc35d08"
+    }
+  }
+}

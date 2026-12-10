@@ -1,0 +1,71 @@
+{
+  "run_id": "ministral-v03-sealed-final-once",
+  "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-pNm4XgM8XNMEJu1MsIDGG2",
+  "seed": 17,
+  "model_passes": 1,
+  "final": {
+    "correct": 0,
+    "total": 6,
+    "accuracy": 0.0,
+    "verdict_counts": {
+      "wrong_answer": 6
+    }
+  },
+  "groups": {
+    "all": {
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0.0,
+      "verdict_counts": {
+        "wrong_answer": 6
+      }
+    },
+    "family/descriptor_delete_dispatch": {
+      "correct": 0,
+      "total": 2,
+      "accuracy": 0.0,
+      "verdict_counts": {
+        "wrong_answer": 2
+      }
+    },
+    "mode/full_stdout": {
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0.0,
+      "verdict_counts": {
+        "wrong_answer": 6
+      }
+    },
+    "family/generator_contextmanager_unwind": {
+      "correct": 0,
+      "total": 2,
+      "accuracy": 0.0,
+      "verdict_counts": {
+        "wrong_answer": 2
+      }
+    },
+    "family/asyncio_gather_synchronized_order": {
+      "correct": 0,
+      "total": 2,
+      "accuracy": 0.0,
+      "verdict_counts": {
+        "wrong_answer": 2
+      }
+    }
+  },
+  "retention": {
+    "qualified": 22,
+    "retained": 22,
+    "by_seed": {
+      "17": 22,
+      "29": 22,
+      "43": 22
+    }
+  },
+  "adapter_revision": "0be8c9ce49a6032efa32c68eec59ad0455f1a2c2",
+  "dataset_manifest_sha256": "09b954ef822789fb4a54ec8d7951cfe99d1cb10e34585393d99d60334596cafd",
+  "final_split_sha256": "579e2d5f6307c7d84da7bd659c3ef6c9ff2ec5fbadabe9ba7f355cc7caf53a49",
+  "final_lock_sha256": "45bec31bf19dddafd486dd0e8751758c9e25dac1d819f79e1a9451297d31b6c8",
+  "modal_report_sha256": "9624d3fe4b2328e8e482d091e45776a86c09b4ea44279ab924519ff7b7349a02",
+  "modal_predictions_sha256": "ef6fc59fd7e6f32d71135d368a3a8ef13a8ef30aaf0c39946612bafb9605c3b4"
+}

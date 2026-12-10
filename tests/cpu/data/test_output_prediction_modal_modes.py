@@ -47,7 +47,7 @@ def test_pilot_selects_dataset_and_tracking_secrets(modal, monkeypatch, mode, us
         attached.append("huggingface-secret")
     assert named_secret.call_args_list == calls
     run.with_options.assert_called_once_with(secrets=attached)
-    run.remote.assert_called_once_with("test-run", False, "", False, {"WANDB_MODE": mode})
+    run.remote.assert_called_once_with("test-run", False, "", False, {"WANDB_MODE": mode}, "")
 
 
 @pytest.mark.parametrize(

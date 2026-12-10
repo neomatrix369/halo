@@ -239,19 +239,23 @@ def track_evaluations(destination: Path, elapsed: dict[str, float], env: dict[st
 def train_candidate(
     destination: Path, env: dict[str, str], deadline: float, training_manifest_sha256: str = ""
 ) -> Path:
+    import yaml  # noqa: PLC0415
+
     recipe = REMOTE / PACKAGE / PILOT_RECIPE
     command = [sys.executable, "-m", f"{EVALUATION}.train_pilot", str(recipe), str(destination)]
     if training_manifest_sha256:
         command.extend(["--training-manifest-sha256", training_manifest_sha256])
     with (destination / "training.log").open("w", encoding="utf-8") as log:
         run_command(command, deadline, 270, cwd=REMOTE, stdout=log, stderr=subprocess.STDOUT, env=env)
-    checkpoint = destination / "training" / "checkpoint-4"
+    resolved = yaml.safe_load((destination / "pilot.yaml").read_text(encoding="utf-8"))
+    steps = resolved["max_steps"]
+    checkpoint = destination / "training" / f"checkpoint-{steps}"
     for name in ("adapter_config.json", "adapter_model.safetensors", "trainer_state.json"):
         if (checkpoint / name).stat().st_size == 0:
             raise ValueError(f"Empty checkpoint file: {name}")
     state = json.loads((checkpoint / "trainer_state.json").read_text(encoding="utf-8"))
-    if state["global_step"] != 4 or state["epoch"] != 2.0:
-        raise ValueError("Pilot checkpoint did not complete four updates over two epochs")
+    if state["global_step"] != steps or state["epoch"] != resolved["num_train_epochs"]:
+        raise ValueError("Pilot checkpoint did not complete the configured updates and epochs")
     volume.commit()
     return checkpoint
 
@@ -267,7 +271,10 @@ def main(
     wandb_entity: str = "",
     training_manifest_sha256: str = "",
     publish_existing: bool = False,
+    skip_publish: bool = False,
 ):
+    if skip_publish and (not train or publish_existing):
+        raise ValueError("--skip-publish requires --train")
     reject_invalid_run_mode(train, adapter_path, final, training_manifest_sha256)
     if publish_existing:
         if train or adapter_path or final:
@@ -276,7 +283,7 @@ def main(
         return
     if wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("--wandb-mode must be online, offline, or disabled")
-    if train:
+    if train and not skip_publish:
         from competition.output_prediction.evaluation.publish_adapter import prepare_model_repo  # noqa: PLC0415
 
         prepare_model_repo()
@@ -297,7 +304,7 @@ def main(
         secrets.append(modal.Secret.from_name(HF_SECRET, environment_name=ENVIRONMENT, required_keys=["HF_TOKEN"]))
     pilot = run_pilot.with_options(secrets=secrets)
     sys.stdout.write(pilot.remote(run_id, train, adapter_path, final, tracking, training_manifest_sha256) + "\n")
-    if train:
+    if train and not skip_publish:
         publish_adapter(run_id)
 
 
