@@ -112,15 +112,31 @@ Costs come from the Modal billing report and include the metered resources for e
 
 ### Independent confirmation
 
-The second blind panel had 12 fresh full-stdout rows and used the same four behavior families. Its labels passed independent CPython 3.12.16 execution and the overlap audit. At seeds 17, 29, and 43, v0.3 and v0.4.1 passed the same 3/12 rows. Replaying all 72 completions matched the saved verdicts. The original lexical-control gain did not recur on this panel. The initial v0.3 confirmation app hit a Hub connection reset while loading the adapter. Both scored runs used the verified Volume checkpoints. [Panel manifest](../../competition/output_prediction/splits/diagnostic-confirmation-v0.1/manifest.json) · [Replay receipt](../../competition/output_prediction/splits/diagnostic-confirmation-v0.1/result.json)
+The second blind panel had 12 fresh full-stdout rows and used the same four behavior families. Its labels passed independent CPython 3.12.16 execution and the overlap audit. At seeds 17, 29, and 43, v0.3 and v0.4.1 passed the same 3/12 rows. Replaying all 72 completions matched the saved verdicts. The original lexical-control gain did not recur on this panel. The initial v0.3 confirmation app hit a Hub connection reset while loading the adapter. Both scored runs used the verified Volume checkpoints. Modal metered $0.04873 for the failed startup, $0.08431 for the v0.3 replayable run, and $0.08748 for v0.4.1. [Panel manifest](../../competition/output_prediction/splits/diagnostic-confirmation-v0.1/manifest.json) · [Replay receipt](../../competition/output_prediction/splits/diagnostic-confirmation-v0.1/result.json)
 
 ### v0.4.1 sealed final
 
 Two independent authors wrote six new full-stdout cases in six distinct families. All six labels matched across five Linux and five macOS CPython 3.12.16 processes per case. The freeze compared 756 prior-to-final pairs and 15 within-final pairs with zero flagged overlaps. The final data was excluded from training and selection. [Holdout manifest](../../competition/output_prediction/splits/final-v0.4.1/manifest.json)
 
-The locked v0.4.1 adapter scored **0/6** in its single pass at seed 17. All six completions stopped normally and scored `wrong_answer`. Replaying the saved predictions reproduced every verdict. All six still differed after ignoring boundary whitespace in the payload. v0.4.1 remains the leading candidate on the matched selection sets, and this result provides no evidence of transfer to the six new programs. [Final receipt](../../competition/output_prediction/evaluation/v0.4.1-final-result.json) · [Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-nM2rEDvswwkjeW3S4E3sOX)
+The locked v0.4.1 adapter scored **0/6** in its single pass at seed 17. Modal metered $0.09647. All six completions stopped normally and scored `wrong_answer`. Replaying the saved predictions reproduced every verdict. All six still differed after ignoring boundary whitespace in the payload. v0.4.1 remains the leading candidate on the matched selection sets, and this result provides no evidence of transfer to the six new programs. [Final receipt](../../competition/output_prediction/evaluation/v0.4.1-final-result.json) · [Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-nM2rEDvswwkjeW3S4E3sOX)
 
 The [replay instructions](../../competition/output_prediction/evaluation/README.md#replay-the-selected-v041-final) regenerate the score from the saved predictions. This is a private evidence package. The public judge's three-seed, base-and-adapter rerun and public artifact packaging remain pending.
+
+## v0.4.2 expansion on 2026-12-10
+
+v0.4.2 retained all 15 v0.4.1 training examples and added four reviewed full-stdout programs for generator delegation, lexical ordering, closure rebinding, and recursive termination. Two independent authors supplied eight drafts. The four selected programs passed five isolated CPython 3.12.16 checks apiece and 534 overlap comparisons with zero flags. Development and regression stayed byte-identical to v0.4.1. The release grew by 26.7%. It used the same pinned base, rank, alpha, and seed, with a fresh LoRA trained over two epochs and eight optimizer updates. Training and checkpoint save took 56.03 seconds on one H100. [Training manifest](../../competition/output_prediction/splits/v0.4.2/manifest.json) · [Training run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-WqiVUzPGPZoSnAtZwlLd73)
+
+The predeclared gate required an improvement on the independent confirmation panel at every seed, preservation of all historical and original diagnostic passes, and 22/22 retention. The same results held at seeds 17, 29, and 43.
+
+| Split | v0.4.1 | v0.4.2 | Case-level change |
+| --- | --- | --- | --- |
+| Development | 6/6 | 6/6 | Same six correct |
+| Regression | 5/8 | 5/8 | Gained late-binding closure and lost generator exhaustion |
+| Original diagnostic | 4/12 | 3/12 | Lost `v04-diag-4-01`, the lexical-order control |
+| Independent confirmation | 3/12 | 3/12 | Same three correct |
+| Base-correct retention | 22/22 | 22/22 | Same 22 correct |
+
+Replaying the 360 completions across the two adapters reproduced all saved verdicts. v0.4.2 failed promotion and its checkpoint remains on the private Modal Volume. v0.4.1 stays selected with its existing one-shot result. Modal metered $0.52623 across v0.4.2 training and the three separate frozen evaluation jobs. [Comparison receipt](../../competition/output_prediction/evaluation/v0.4.2-comparison.json) · [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-YKGkMyIPeBiNL8Xz8akpb6) · [Confirmation](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-ivfnBqquugLaEUpOIfxxaI) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-II24CbMMzQSIG4LqIcJEbf)
 
 ## Private Hugging Face versions
 

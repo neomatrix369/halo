@@ -19,11 +19,11 @@ We fine-tuned Ministral on execution-verified Python output-prediction examples 
 
 ## Result
 
-The base and adapter each scored 0/6 on the held-out asyncio examples at every evaluation seed. Development accuracy rose from 0/6 to 4/6 and regression accuracy rose from 0/8 to 3/8. The comparison used one H100, Halo 1.3.0 Hopper, and the same greedy BF16 generation settings across three seeds. [Run evidence](../agent-docs/PROGRESS.md)
+The selected private v0.4.1 adapter scored 6/6 on development and 5/8 on regression. It retained all 22 base-correct cases at each evaluation seed. It scored 0/6 on six separate sealed full-stdout cases in one pass at seed 17. The result block in the draft manifest still records the original v0.1 matched baseline. [Private manifest notes](submission.yaml) · [Run evidence](../agent-docs/data/output-prediction-iteration.md)
 
 ## How to reproduce
 
-The private workflow stages the frozen data, trains the adapter on one H100 with the selected pilot recipe, and compares it with the base model using the saved checkpoint. [Training recipe](output_prediction/halo_sft/sft_lora_four_update_h100.yaml) · [Private Modal commands](output_prediction/evaluation/README.md#private-modal-pilot)
+The private workflow stages the frozen data, trains the adapter on one H100, and compares it with the base model using the saved checkpoint. A clean private checkout reproduced the six sealed verdicts from the saved predictions. [Training recipe](output_prediction/halo_sft/sft_lora_four_update_h100.yaml) · [Private Modal commands](output_prediction/evaluation/README.md#private-modal-pilot) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
 
 ## What it builds on
 
@@ -31,7 +31,7 @@ The private workflow stages the frozen data, trains the adapter on one H100 with
 
 ## Limits
 
-The six final examples cover two asyncio families. The pilot showed no gain on those examples. The judge-compatible clean-checkout command and public artifact links are pending.
+v0.4.1’s gain on the first independent diagnostic panel did not repeat on the confirmation panel. The tokenless judge command and public artifact links are pending.
 
 ## Acknowledgment
 

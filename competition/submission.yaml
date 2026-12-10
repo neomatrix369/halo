@@ -166,9 +166,12 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents:
   - {name: "Devin", model: "Devin (Cognition AI)"}
-notes: "Private pilot draft. See agent-docs/PROGRESS.md for Modal run IDs, costs, checkpoint hashes, and reproduction commands."
-limitations: "The selected adapter improved development and regression scores but both models scored 0/6 on the held-out asyncio split. The split covers two families. A public checkpoint and a judge-compatible clean-checkout rerun remain pending."
+notes: "The result block records the original matched v0.1 baseline. The newer private candidate and its saved-prediction replay are documented in agent-docs/data/output-prediction-iteration.md."
+limitations: "The selected private candidate improved on the original diagnostic panel. The gain did not repeat on the confirmation panel. The public artifact links and tokenless judge rerun remain pending."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"}
+extra:
+  model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
+  private_candidate: "v0.4.1, model revision 3c8855353bb4bab636067d833872cd87437f5cc1"
+  private_candidate_results: "Development 6/6, regression 5/8, retention 22/22 at each seed. Sealed final 0/6 at seed 17 in one pass."

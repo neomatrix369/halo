@@ -57,11 +57,13 @@ def main():
     (args.destination / "training-data.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
     config = yaml.safe_load(args.recipe.read_text(encoding="utf-8"))
-    if evidence.get("version") in {"v0.4", "v0.4.1"}:
-        if len(dataset) != 15:
-            raise ValueError("The v0.4 schedule expects 15 verified training rows")
-        # Five microbatches per epoch at batch size three, with one final partial accumulation.
-        config.update(max_steps=6, save_steps=6)
+    schedules = {"v0.4": (15, 6), "v0.4.1": (15, 6), "v0.4.2": (19, 8)}
+    version = evidence.get("version")
+    if version in schedules:
+        expected_rows, updates = schedules[version]
+        if len(dataset) != expected_rows:
+            raise ValueError(f"The {version} schedule expects {expected_rows} verified training rows")
+        config.update(max_steps=updates, save_steps=updates)
     config.update(
         dataset=str(staged),
         output_dir=str(args.destination / "training"),

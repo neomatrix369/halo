@@ -1,0 +1,732 @@
+{
+  "evaluation_seeds": [
+    17,
+    29,
+    43
+  ],
+  "training": {
+    "training_data": {
+      "version": "v0.4.2",
+      "manifest_sha256": "810a121d70997677fb65fce7a7c8c57e85c847d28d25ab90d7018880ad1d8b42",
+      "splits": {
+        "train": {
+          "rows": 19,
+          "sha256": "4f869f21050ce978f24d05a03cb75429e222018951a3ef9446181a47ea192462"
+        }
+      }
+    },
+    "completed_epochs": 2.0,
+    "completed_updates": 8,
+    "checkpoint_sha256": {
+      "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+      "adapter_model.safetensors": "86eaed4c44bd7c022d6d366cb2fbd47b835ae68b67fb0a83012fce2784e45427"
+    },
+    "resolved_recipe_sha256": "7abbac6f47128d29cee2417c253736c1cbde82fdfd69a4bb4c229b6f89d2d9a9",
+    "trainer_state_sha256": "754f2cfc5a0e2650a31d2f3d2c89e9042532bb4d8b5ec2f886a09104f63f5d7f",
+    "modal_timing": {
+      "checks_seconds": 20.507753055,
+      "training_and_save_seconds": 56.026872649,
+      "evaluation_seconds": 48.429302874,
+      "run_seconds": 124.963928734,
+      "gpu": "NVIDIA H100 80GB HBM3, 81089, 620.70.06"
+    },
+    "source_sha256": {
+      "competition/output_prediction/evaluation/train_pilot.py": "660c08380e74b15c21d47b6c81e17fe993d103ace0ea21b0574d448080ebb1a4",
+      "competition/output_prediction/evaluation/modal_pilot.py": "f5c3a2ebd6a216031e55f5666b4d57de3757f2422dc992eebc34cadc9bee330c",
+      "competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml": "1d2dd56218794619e65fa26d3cdc3a9f8ea429a3855985e5214b896b3578f018"
+    }
+  },
+  "baseline_runs": {
+    "ministral-sft-v041-seed42-20261210": {
+      "report_sha256": "0ef906412c330d9822d50f48524bf24b4ea8e352eb1550b6b9496a9cf5f07995",
+      "splits": {
+        "dev": {
+          "17": {
+            "counts": {
+              "correct": 6,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "generator_send": 3,
+              "generator_throw_recovery": 3
+            },
+            "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a"
+          },
+          "29": {
+            "counts": {
+              "correct": 6,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "generator_send": 3,
+              "generator_throw_recovery": 3
+            },
+            "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a"
+          },
+          "43": {
+            "counts": {
+              "correct": 6,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "generator_send": 3,
+              "generator_throw_recovery": 3
+            },
+            "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a"
+          }
+        },
+        "regression": {
+          "17": {
+            "counts": {
+              "correct": 5,
+              "wrong_answer": 3,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "asyncio-gather-exception-type": 1,
+              "asyncio-task-cancelled": 1,
+              "asyncio-yield-before-finish": 1,
+              "generator-exhaustion": 1,
+              "late-binding-closure": 0,
+              "mutable-default-arg": 1,
+              "string-lexicographic-max": 0,
+              "wrong-base-case": 0
+            },
+            "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20"
+          },
+          "29": {
+            "counts": {
+              "correct": 5,
+              "wrong_answer": 3,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "asyncio-gather-exception-type": 1,
+              "asyncio-task-cancelled": 1,
+              "asyncio-yield-before-finish": 1,
+              "generator-exhaustion": 1,
+              "late-binding-closure": 0,
+              "mutable-default-arg": 1,
+              "string-lexicographic-max": 0,
+              "wrong-base-case": 0
+            },
+            "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20"
+          },
+          "43": {
+            "counts": {
+              "correct": 5,
+              "wrong_answer": 3,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "asyncio-gather-exception-type": 1,
+              "asyncio-task-cancelled": 1,
+              "asyncio-yield-before-finish": 1,
+              "generator-exhaustion": 1,
+              "late-binding-closure": 0,
+              "mutable-default-arg": 1,
+              "string-lexicographic-max": 0,
+              "wrong-base-case": 0
+            },
+            "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20"
+          }
+        }
+      }
+    },
+    "ministral-v041-diagnostic-v01": {
+      "report_sha256": "f725dacffd6b458230b2e712926ed405a209084c5d518712d25104d896d2a307",
+      "splits": {
+        "original_diagnostic": {
+          "17": {
+            "counts": {
+              "correct": 4,
+              "wrong_answer": 8,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 2,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "41fc647f290bd9101c746c86f3e5f28129135635b4a74308d6021a8f95147034"
+          },
+          "29": {
+            "counts": {
+              "correct": 4,
+              "wrong_answer": 8,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 2,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "41fc647f290bd9101c746c86f3e5f28129135635b4a74308d6021a8f95147034"
+          },
+          "43": {
+            "counts": {
+              "correct": 4,
+              "wrong_answer": 8,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 2,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "41fc647f290bd9101c746c86f3e5f28129135635b4a74308d6021a8f95147034"
+          }
+        }
+      },
+      "lock_sha256": "a39204db258e34f76c02539040d1c1268c7b80069195ff12a9fff03b207f94d5"
+    },
+    "ministral-v041-confirmation-volume-v01": {
+      "report_sha256": "982eded670eaccfeb5475c1d997c56798c444d5a971c82a65dcb9a215549ff81",
+      "splits": {
+        "confirmation": {
+          "17": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 1,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252"
+          },
+          "29": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 1,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252"
+          },
+          "43": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 1,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252"
+          }
+        }
+      },
+      "lock_sha256": "4df9e0bcb340b3544f729b1d78ed73fe36e8f5ff6bdf4685337f370804f56ceb"
+    },
+    "ministral-v041-retention-v01": {
+      "report_sha256": "271637ed1d66f68d61963bbdbb99bff248a5f2d65bb9a00d84fa73eef6a7537a",
+      "splits": {
+        "retention": {
+          "17": {
+            "counts": {
+              "correct": 22,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "built-in containers": 4,
+              "control flow": 5,
+              "expressions": 4,
+              "function_calls": 5,
+              "iterators": 2,
+              "strings": 2
+            },
+            "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+          },
+          "29": {
+            "counts": {
+              "correct": 22,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "built-in containers": 4,
+              "control flow": 5,
+              "expressions": 4,
+              "function_calls": 5,
+              "iterators": 2,
+              "strings": 2
+            },
+            "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+          },
+          "43": {
+            "counts": {
+              "correct": 22,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "built-in containers": 4,
+              "control flow": 5,
+              "expressions": 4,
+              "function_calls": 5,
+              "iterators": 2,
+              "strings": 2
+            },
+            "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+          }
+        }
+      },
+      "lock_sha256": "b67f23c1c2d7f877c565de1c82b01e704112781a74b000affda3014a280dec4c"
+    }
+  },
+  "candidate_runs": {
+    "ministral-sft-v042-seed42-20261210": {
+      "report_sha256": "5b0ca96f8b5e06dee42af12868e90d17aba30387005e0fcf3d5aaba2f63f4bbb",
+      "splits": {
+        "dev": {
+          "17": {
+            "counts": {
+              "correct": 6,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "generator_send": 3,
+              "generator_throw_recovery": 3
+            },
+            "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a"
+          },
+          "29": {
+            "counts": {
+              "correct": 6,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "generator_send": 3,
+              "generator_throw_recovery": 3
+            },
+            "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a"
+          },
+          "43": {
+            "counts": {
+              "correct": 6,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "generator_send": 3,
+              "generator_throw_recovery": 3
+            },
+            "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a"
+          }
+        },
+        "regression": {
+          "17": {
+            "counts": {
+              "correct": 5,
+              "wrong_answer": 3,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "asyncio-gather-exception-type": 1,
+              "asyncio-task-cancelled": 1,
+              "asyncio-yield-before-finish": 1,
+              "generator-exhaustion": 0,
+              "late-binding-closure": 1,
+              "mutable-default-arg": 1,
+              "string-lexicographic-max": 0,
+              "wrong-base-case": 0
+            },
+            "prediction_sha256": "f2f78d27f8bc6ac3b4dec3f39652abce3b8374bc05b60cfece142c39514180f6"
+          },
+          "29": {
+            "counts": {
+              "correct": 5,
+              "wrong_answer": 3,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "asyncio-gather-exception-type": 1,
+              "asyncio-task-cancelled": 1,
+              "asyncio-yield-before-finish": 1,
+              "generator-exhaustion": 0,
+              "late-binding-closure": 1,
+              "mutable-default-arg": 1,
+              "string-lexicographic-max": 0,
+              "wrong-base-case": 0
+            },
+            "prediction_sha256": "f2f78d27f8bc6ac3b4dec3f39652abce3b8374bc05b60cfece142c39514180f6"
+          },
+          "43": {
+            "counts": {
+              "correct": 5,
+              "wrong_answer": 3,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "asyncio-gather-exception-type": 1,
+              "asyncio-task-cancelled": 1,
+              "asyncio-yield-before-finish": 1,
+              "generator-exhaustion": 0,
+              "late-binding-closure": 1,
+              "mutable-default-arg": 1,
+              "string-lexicographic-max": 0,
+              "wrong-base-case": 0
+            },
+            "prediction_sha256": "f2f78d27f8bc6ac3b4dec3f39652abce3b8374bc05b60cfece142c39514180f6"
+          }
+        }
+      },
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-WqiVUzPGPZoSnAtZwlLd73",
+      "modal_metered_usd": "0.17302621"
+    },
+    "ministral-v042-diagnostic-v01": {
+      "report_sha256": "883a621a9251548c944481249b67cd7d9178d740e2f6604fe508de45c52d0a80",
+      "splits": {
+        "original_diagnostic": {
+          "17": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 2,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 0,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "fd813537775f5d6624fa3cdaf00b9c4822a4f7a94bb75302997adb37ffea2235"
+          },
+          "29": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 2,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 0,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "fd813537775f5d6624fa3cdaf00b9c4822a4f7a94bb75302997adb37ffea2235"
+          },
+          "43": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 2,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 0,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "fd813537775f5d6624fa3cdaf00b9c4822a4f7a94bb75302997adb37ffea2235"
+          }
+        }
+      },
+      "lock_sha256": "94c3e8d93ab9b4d5303e9e8dd11255a99d67904a40114cc2225c896f2ad86775",
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-YKGkMyIPeBiNL8Xz8akpb6",
+      "modal_metered_usd": "0.10644629"
+    },
+    "ministral-v042-confirmation-v01": {
+      "report_sha256": "a6d3a2c43eb22e8f06ea100481e6b7fa8a8e0441b4fd88f9d5cc096128898410",
+      "splits": {
+        "confirmation": {
+          "17": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 1,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "edd484662d31b6c8c95fa6494815cf1721594e03a40ec483ab6633f73e6ae4eb"
+          },
+          "29": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 1,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "edd484662d31b6c8c95fa6494815cf1721594e03a40ec483ab6633f73e6ae4eb"
+          },
+          "43": {
+            "counts": {
+              "correct": 3,
+              "wrong_answer": 9,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "closure_lookup_after_rebinding": 1,
+              "iterator_reuse_after_partial_drain": 1,
+              "lexical_string_order": 1,
+              "recursive_termination_boundary": 0
+            },
+            "prediction_sha256": "edd484662d31b6c8c95fa6494815cf1721594e03a40ec483ab6633f73e6ae4eb"
+          }
+        }
+      },
+      "lock_sha256": "dc45e2770170b125b90259cdb452d2bc4708d5a83359f60941ba95f1a47b0a32",
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-ivfnBqquugLaEUpOIfxxaI",
+      "modal_metered_usd": "0.11787284"
+    },
+    "ministral-v042-retention-v01": {
+      "report_sha256": "5afcdaa3285b7a0a3b0f6976dd8e7b35d126088c555fed5dc5586928f7963464",
+      "splits": {
+        "retention": {
+          "17": {
+            "counts": {
+              "correct": 22,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "built-in containers": 4,
+              "control flow": 5,
+              "expressions": 4,
+              "function_calls": 5,
+              "iterators": 2,
+              "strings": 2
+            },
+            "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+          },
+          "29": {
+            "counts": {
+              "correct": 22,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "built-in containers": 4,
+              "control flow": 5,
+              "expressions": 4,
+              "function_calls": 5,
+              "iterators": 2,
+              "strings": 2
+            },
+            "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+          },
+          "43": {
+            "counts": {
+              "correct": 22,
+              "wrong_answer": 0,
+              "invalid_answer": 0,
+              "truncated": 0
+            },
+            "correct_by_family": {
+              "built-in containers": 4,
+              "control flow": 5,
+              "expressions": 4,
+              "function_calls": 5,
+              "iterators": 2,
+              "strings": 2
+            },
+            "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1"
+          }
+        }
+      },
+      "lock_sha256": "6abaef71fc1a14aa56073384b9500c6fb76bbf0bb82f1d946f99e0aad5a55f4b",
+      "modal_app": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-II24CbMMzQSIG4LqIcJEbf",
+      "modal_metered_usd": "0.12888276"
+    }
+  },
+  "comparisons": {
+    "dev": {
+      "17": {
+        "baseline_correct": 6,
+        "candidate_correct": 6,
+        "total": 6,
+        "gains": [],
+        "losses": []
+      },
+      "29": {
+        "baseline_correct": 6,
+        "candidate_correct": 6,
+        "total": 6,
+        "gains": [],
+        "losses": []
+      },
+      "43": {
+        "baseline_correct": 6,
+        "candidate_correct": 6,
+        "total": 6,
+        "gains": [],
+        "losses": []
+      }
+    },
+    "regression": {
+      "17": {
+        "baseline_correct": 5,
+        "candidate_correct": 5,
+        "total": 8,
+        "gains": [
+          "late-binding-closure"
+        ],
+        "losses": [
+          "generator-exhaustion"
+        ]
+      },
+      "29": {
+        "baseline_correct": 5,
+        "candidate_correct": 5,
+        "total": 8,
+        "gains": [
+          "late-binding-closure"
+        ],
+        "losses": [
+          "generator-exhaustion"
+        ]
+      },
+      "43": {
+        "baseline_correct": 5,
+        "candidate_correct": 5,
+        "total": 8,
+        "gains": [
+          "late-binding-closure"
+        ],
+        "losses": [
+          "generator-exhaustion"
+        ]
+      }
+    },
+    "original_diagnostic": {
+      "17": {
+        "baseline_correct": 4,
+        "candidate_correct": 3,
+        "total": 12,
+        "gains": [],
+        "losses": [
+          "v04-diag-4-01"
+        ]
+      },
+      "29": {
+        "baseline_correct": 4,
+        "candidate_correct": 3,
+        "total": 12,
+        "gains": [],
+        "losses": [
+          "v04-diag-4-01"
+        ]
+      },
+      "43": {
+        "baseline_correct": 4,
+        "candidate_correct": 3,
+        "total": 12,
+        "gains": [],
+        "losses": [
+          "v04-diag-4-01"
+        ]
+      }
+    },
+    "confirmation": {
+      "17": {
+        "baseline_correct": 3,
+        "candidate_correct": 3,
+        "total": 12,
+        "gains": [],
+        "losses": []
+      },
+      "29": {
+        "baseline_correct": 3,
+        "candidate_correct": 3,
+        "total": 12,
+        "gains": [],
+        "losses": []
+      },
+      "43": {
+        "baseline_correct": 3,
+        "candidate_correct": 3,
+        "total": 12,
+        "gains": [],
+        "losses": []
+      }
+    },
+    "retention": {
+      "17": {
+        "baseline_correct": 22,
+        "candidate_correct": 22,
+        "total": 22,
+        "gains": [],
+        "losses": []
+      },
+      "29": {
+        "baseline_correct": 22,
+        "candidate_correct": 22,
+        "total": 22,
+        "gains": [],
+        "losses": []
+      },
+      "43": {
+        "baseline_correct": 22,
+        "candidate_correct": 22,
+        "total": 22,
+        "gains": [],
+        "losses": []
+      }
+    }
+  },
+  "gate": {
+    "confirmation_improved_at_every_seed": false,
+    "original_diagnostic_and_historical_passes_preserved": false,
+    "retention_passed_at_every_seed": true
+  },
+  "promotion_passed": false
+}

@@ -29,6 +29,15 @@ REPLACED_IDS = frozenset(
 V03_MANIFEST = Path(__file__).with_name("v0.3") / "manifest.json"
 V03_MANIFEST_SHA256 = "09b954ef822789fb4a54ec8d7951cfe99d1cb10e34585393d99d60334596cafd"
 V04_REPLACED_IDS = frozenset({"pilot-935aeb0c353f518764c6"})
+V041_MANIFEST = Path(__file__).with_name("v0.4.1") / "manifest.json"
+V041_MANIFEST_SHA256 = "fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0"
+V041_FINAL_MANIFEST = Path(__file__).with_name("final-v0.4.1") / "manifest.json"
+V041_FINAL_MANIFEST_SHA256 = "7c41e925006c9581411aaa6c700b694419453f634c1ad9c428807d342bbca662"
+TRAINING_EXPANSIONS = {
+    "v0.4": (V03_MANIFEST, V03_MANIFEST_SHA256, V04_REPLACED_IDS, 3),
+    "v0.4.1": (V03_MANIFEST, V03_MANIFEST_SHA256, frozenset(), 3),
+    "v0.4.2": (V041_MANIFEST, V041_MANIFEST_SHA256, frozenset(), 4),
+}
 QUESTION = "What does this Python program print?"
 
 
@@ -62,11 +71,11 @@ def task_area(family: str) -> str:
 def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, version: str) -> None:
     if output.exists():
         raise FileExistsError(output)
-    expands_v03 = version in {"v0.4", "v0.4.1"}
-    if expands_v03 == (fresh_final_path is not None):
+    if (version in TRAINING_EXPANSIONS) == (fresh_final_path is not None):
         raise ValueError("A fresh final split is required for v0.2 and v0.3 only")
-    parent, parent_hash = (V03_MANIFEST, V03_MANIFEST_SHA256) if expands_v03 else (V01_MANIFEST, V01_MANIFEST_SHA256)
-    replaced_ids = {"v0.4": V04_REPLACED_IDS, "v0.4.1": frozenset()}.get(version, REPLACED_IDS)
+    parent, parent_hash, replaced_ids, added_count = TRAINING_EXPANSIONS.get(
+        version, (V01_MANIFEST, V01_MANIFEST_SHA256, REPLACED_IDS, 0)
+    )
     if get_sha256(parent) != parent_hash:
         raise ValueError(f"{parent} SHA-256 mismatch")
     previous = json.loads(parent.read_bytes())
@@ -77,7 +86,7 @@ def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, ve
     training_question = QUESTION
     if version != "v0.2":
         (training_question,) = {row["question"] for row in prior["train"] if row["target_mode"] == "full_stdout"}
-    new_train_count = len(replaced_ids) + (3 if expands_v03 else 0)
+    new_train_count = len(replaced_ids) + added_count
     new_train = review_originals(new_train_path, new_train_count, training_question)
     retained = [row for row in prior["train"] if row["id"] not in replaced_ids]
     if len(prior["train"]) - len(retained) != len(replaced_ids):
@@ -91,18 +100,28 @@ def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, ve
         fresh_final = review_originals(fresh_final_path, previous["splits"]["final_eval"]["count"], QUESTION)
         splits["final_eval"] = sorted(fresh_final, key=lambda row: row["id"])
     expected_modes = Counter(row["target_mode"] for row in prior["train"])
-    if expands_v03:
-        expected_modes["full_stdout"] += 3
+    expected_modes["full_stdout"] += added_count
     if Counter(row["target_mode"] for row in splits["train"]) != expected_modes:
         raise ValueError("Unexpected training target-mode counts")
     for rows in splits.values():
         for row in rows:
             to_sft_row(row)
     overlap = verify_isolation(splits)
+    if version == "v0.4.2":
+        if get_sha256(V041_FINAL_MANIFEST) != V041_FINAL_MANIFEST_SHA256:
+            raise ValueError(f"{V041_FINAL_MANIFEST} SHA-256 mismatch")
+        spec = json.loads(V041_FINAL_MANIFEST.read_bytes())["splits"]["final_eval"]
+        sealed_rows = get_rows(V041_FINAL_MANIFEST.with_name(spec["file"]), expected_sha256=spec["sha256"])
+        verify_isolation({"sealed_final": sealed_rows, "new_training": new_train})
     if fresh_final_path is not None:
         retired_final_overlap = verify_isolation({"retired_final": prior["final_eval"], "fresh_final": fresh_final})
         verify_prior_release(splits, parent, expected_sha256=parent_hash)
     else:
+        if "final_eval" not in prior:
+            if get_sha256(V03_MANIFEST) != V03_MANIFEST_SHA256:
+                raise ValueError(f"{V03_MANIFEST} SHA-256 mismatch")
+            spec = json.loads(V03_MANIFEST.read_bytes())["splits"]["final_eval"]
+            prior["final_eval"] = get_rows(V03_MANIFEST.with_name(spec["file"]), expected_sha256=spec["sha256"])
         retired_final_overlap = verify_isolation(
             {
                 "retired_final": prior["final_eval"],
@@ -134,7 +153,9 @@ def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, ve
         manifest["input_jsonl_sha256"]["fresh_final"] = get_sha256(fresh_final_path)
         manifest["overlap_check"]["retired_final_vs_fresh_final"] = retired_final_overlap["retired_final:fresh_final"]
     else:
-        if version == "v0.4.1":
+        if version == "v0.4.2":
+            manifest["change"] = "Keep all 15 v0.4.1 training rows and add four reviewed full-stdout examples."
+        elif version == "v0.4.1":
             manifest["change"] = "Keep all 12 v0.3 training rows and add three verified examples from v0.4."
         else:
             manifest["change"] = (
@@ -176,7 +197,7 @@ def main() -> None:
     parser.add_argument("new_train", type=Path)
     parser.add_argument("fresh_final", type=Path, nargs="?")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--version", required=True, choices=("v0.2", "v0.3", "v0.4", "v0.4.1"))
+    parser.add_argument("--version", required=True, choices=("v0.2", "v0.3", *TRAINING_EXPANSIONS))
     args = parser.parse_args()
     freeze(args.new_train, args.fresh_final, args.output, args.version)
 

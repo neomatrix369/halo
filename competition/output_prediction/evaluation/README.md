@@ -87,9 +87,11 @@ The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the sco
 per-seed JSON report, and timings. For Hub-backed inputs, the data receipts record the commit, release
 manifest digest, and loaded Parquet counts and digests. For a staged training freeze, `training-data.json`
 records the canonical training manifest digest and the `train.jsonl` count and digest. Training also stores
-the resolved recipe, trainer log, and `training/checkpoint-<max_steps>`. The 15-row v0.4 and v0.4.1
-releases use two epochs and six updates. To rescore development and regression, pass the checkpoint's
-absolute Volume path with `--adapter-path`. Local and Hub adapters must declare the pinned base model and base revision in
+the resolved recipe, trainer log, and `training/checkpoint-<max_steps>`. All three v0.4 releases use
+two epochs. v0.4 and v0.4.1 use 15 rows and six updates. v0.4.2 uses 19 rows and eight updates and
+runs with `--train --skip-publish`. To rescore development and regression, pass the checkpoint's
+absolute Volume path with `--adapter-path`.
+Local and Hub adapters must declare the pinned base model and base revision in
 `adapter_config.json`. Evaluation fails if PEFT reports incomplete or unexpected adapter tensors.
 In adapter evaluation mode, `--final` scores the base and selected adapter on final evaluation and
 regression in one job. It currently reads the consumed v0.1 final split. Before scoring a fresh final
