@@ -148,6 +148,9 @@ Replaying the 360 completions across the two adapters reproduced all saved verdi
 | [v0.3](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/64ed84f0ebed0760d320d2405a015b1a32034a4c) | `ministral-sft-v03-seed42-20261209` | [`0be8c9c`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/0be8c9ce49a6032efa32c68eec59ad0455f1a2c2) |
 | [v0.4](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/0be5d0fe0374640e9fe50ff8da75c3867df9a795) | `ministral-sft-v04-seed42-20261210` | [`eade3c2`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/eade3c2cac7ddccbfd207608fd0b32b3b3144444) |
 | [v0.4.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/c0948811ac4c3e5fc0aa132a73ff2c37d0156046) | `ministral-sft-v041-seed42-20261210` | [`3c88553`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/3c8855353bb4bab636067d833872cd87437f5cc1) |
+| [v0.4.4](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/d9588911a66992ac74529c45cf40b5fb0ee669ed) | `ministral-sft-v044-seed42-20261210` | [`f34247c`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/f34247c6ef217f48be31efb81c37767cd89a845b) |
+
+The [v0.4.4 run record](output-prediction-v0.4.4.md) records the 30-row experiment and the failed promotion decision. Its private dataset release includes the four non-final splits. The 12-case final panel remains sealed and unscored.
 
 The original pilot ran in `neomatrix369/main`. Its published checkpoint came from the verified copy on the competition Volume. The pilot's Hub provenance records the frozen v0.1 JSONL digest. The dataset commit link for that pilot is in its Modal receipt.
 

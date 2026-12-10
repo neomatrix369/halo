@@ -1,0 +1,2261 @@
+{
+  "dataset_version": "v0.4.4",
+  "evaluation_seeds": [
+    17,
+    29,
+    43
+  ],
+  "promotion_eligible_for_replication": false,
+  "first_seed_checks": {
+    "fresh_blind_improves": false,
+    "no_lost_fresh_passes": true,
+    "no_lost_historical_passes": false,
+    "retention_22_of_22": true
+  },
+  "final_scored": false,
+  "known_misses": {
+    "v04-diag-4-05": {
+      "panel": "original",
+      "expected": "enter 2\nenter 5\nenter 8\nleave 5\nleave 2",
+      "v0.4.1": "<answer>enter 2\nenter 5\nleave 5\nleave 2</answer>",
+      "v0.4.4": "<answer>enter 2\nenter 5\nleave 5\nleave 2</answer>"
+    },
+    "v041-confirm-2-05": {
+      "panel": "confirmation",
+      "expected": "step 10\nstep 6\nstop 2\nvalue 4\nstep 9\nstep 5\nstop 1\nvalue 3",
+      "v0.4.1": "<answer>step 10\nstop 6\nvalue 2\nstep 9\nstop 5\nvalue 1</answer>",
+      "v0.4.4": "<answer>stop 2\nstep 10\nstep 6\nstop 2\nvalue 3\nstop 1\nstep 9\nstep 5\nstop 1\nvalue 2</answer>"
+    },
+    "wrong-base-case": {
+      "panel": "historical regression",
+      "expected": "5",
+      "v0.4.1": "<answer>6</answer>",
+      "v0.4.4": "<answer>6</answer>"
+    }
+  },
+  "panels": {
+    "Fresh dev": {
+      "rows": 6,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 1,
+          "29": 1,
+          "43": 1
+        },
+        "v0.4.4": {
+          "17": 1,
+          "29": 1,
+          "43": 1
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 1,
+        "v0.4.4": 1
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "v044-dev-01",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-dev-02",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-dev-03",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v044-dev-04",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-dev-05",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-dev-06",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Fresh regression": {
+      "rows": 8,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 1,
+          "29": 1,
+          "43": 1
+        },
+        "v0.4.4": {
+          "17": 1,
+          "29": 1,
+          "43": 1
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 1,
+        "v0.4.4": 1
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "v044-regression-01",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-02",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-03",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-04",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-05",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-06",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-07",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-regression-08",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Fresh diagnostic": {
+      "rows": 12,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.4": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 0,
+        "v0.4.4": 0
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "v044-diagnostic-01",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-02",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-03",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-04",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-05",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-06",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-07",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-08",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-09",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-10",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-11",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v044-diagnostic-12",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Historical dev": {
+      "rows": 6,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 6,
+          "29": 6,
+          "43": 6
+        },
+        "v0.4.4": {
+          "17": 6,
+          "29": 6,
+          "43": 6
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 6,
+        "v0.4.4": 6
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "pilot-06654de12c7ec04c3dac",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "pilot-3ee566bcb66450c98424",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "pilot-6780d98c10919227b05c",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "pilot-a9cabf5928c6299084d7",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "pilot-c3b0cccc5d3604b7a324",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "pilot-e4f6a89989bb7084d758",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        }
+      ]
+    },
+    "Historical regression": {
+      "rows": 8,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 5,
+          "29": 5,
+          "43": 5
+        },
+        "v0.4.4": {
+          "17": 4,
+          "29": 4,
+          "43": 4
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 5,
+        "v0.4.4": 4
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [
+        "generator-exhaustion"
+      ],
+      "cases": [
+        {
+          "id": "asyncio-gather-exception-type",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "asyncio-task-cancelled",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "asyncio-yield-before-finish",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "generator-exhaustion",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "late-binding-closure",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "mutable-default-arg",
+          "verdicts": {
+            "base": {
+              "17": "invalid_answer",
+              "29": "invalid_answer",
+              "43": "invalid_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "string-lexicographic-max",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "wrong-base-case",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Historical diagnostic (original)": {
+      "rows": 12,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 4,
+          "29": 4,
+          "43": 4
+        },
+        "v0.4.4": {
+          "17": 4,
+          "29": 4,
+          "43": 4
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 4,
+        "v0.4.4": 4
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "v04-diag-3-1",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-3-2",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-3-3",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-3-4",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-3-5",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-3-6",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-4-01",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-4-02",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-4-03",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-4-04",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-4-05",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v04-diag-4-06",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Historical diagnostic (confirmation)": {
+      "rows": 12,
+      "correct_by_seed": {
+        "base": {
+          "17": 2,
+          "29": 2,
+          "43": 2
+        },
+        "v0.4.1": {
+          "17": 3,
+          "29": 3,
+          "43": 3
+        },
+        "v0.4.4": {
+          "17": 3,
+          "29": 3,
+          "43": 3
+        }
+      },
+      "stable_correct": {
+        "base": 2,
+        "v0.4.1": 3,
+        "v0.4.4": 3
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "v041-confirm-1-01",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-1-02",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-1-03",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-1-04",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-1-05",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-1-06",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-2-01",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-2-02",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-2-03",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-2-04",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-2-05",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "v041-confirm-2-06",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Historical diagnostic (previous-fresh)": {
+      "rows": 12,
+      "correct_by_seed": {
+        "base": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.1": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        },
+        "v0.4.4": {
+          "17": 0,
+          "29": 0,
+          "43": 0
+        }
+      },
+      "stable_correct": {
+        "base": 0,
+        "v0.4.1": 0,
+        "v0.4.4": 0
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "nested-tag-search",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "zip-overreads-labels",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "intake-dispatch-handoff",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "truncated",
+              "29": "truncated",
+              "43": "truncated"
+            }
+          }
+        },
+        {
+          "id": "catalog-prefix-order",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "label-decoder-delegation",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "live-and-saved-prefixes",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "settlement-finally-override",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "packet-sentinel-stop",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "room-path-cycle-guard",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "stamped-list-comparisons",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "remainder-coefficient-unwind",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        },
+        {
+          "id": "aliased-register-closures",
+          "verdicts": {
+            "base": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.1": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            },
+            "v0.4.4": {
+              "17": "wrong_answer",
+              "29": "wrong_answer",
+              "43": "wrong_answer"
+            }
+          }
+        }
+      ]
+    },
+    "Matched retention": {
+      "rows": 22,
+      "correct_by_seed": {
+        "base": {
+          "17": 22,
+          "29": 22,
+          "43": 22
+        },
+        "v0.4.1": {
+          "17": 22,
+          "29": 22,
+          "43": 22
+        },
+        "v0.4.4": {
+          "17": 22,
+          "29": 22,
+          "43": 22
+        }
+      },
+      "stable_correct": {
+        "base": 22,
+        "v0.4.1": 22,
+        "v0.4.4": 22
+      },
+      "gained_vs_v041": [],
+      "lost_vs_v041": [],
+      "cases": [
+        {
+          "id": "retention-a01",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-a06",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-a08",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-a11",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-b09",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c01",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c02",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c03",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c04",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c06",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c07",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c08",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c10",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-c12",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d03",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d04",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d06",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d07",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d08",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d09",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d12",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        },
+        {
+          "id": "retention-d13",
+          "verdicts": {
+            "base": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.1": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            },
+            "v0.4.4": {
+              "17": "correct",
+              "29": "correct",
+              "43": "correct"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

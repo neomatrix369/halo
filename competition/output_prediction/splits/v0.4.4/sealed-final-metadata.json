@@ -1,0 +1,22 @@
+{
+  "author_manifest_sha256": "9d355ff960d2a429050449dccefd8f68b38c0d908a465e39f2ebaa8afdae98c9",
+  "author_payload_sha256": "3750625cfc767d408f117eb06dc666bc926985bd76df9f2587fb704b213ff5f9",
+  "author_session": "fa8c8ce6c8b047d38f8ca020a8eedfa3",
+  "coverage": {
+    "closure-rebinding": 2,
+    "control": 2,
+    "iterator-state": 2,
+    "lexicographic-with-state": 2,
+    "recursion": 4
+  },
+  "release_status": "sealed, no model scoring, excluded from training and selection",
+  "sealed_manifest_sha256": "dd77cadbfd7611d9e02d075ffbdb3ee143b26465dedde73978654c470dd398f6",
+  "splits": {
+    "final_eval": {
+      "count": 12,
+      "file": "final_eval.jsonl",
+      "sha256": "c74388a79b6f138948cde38f8d74664b1288fb168ea34d564173ba635d336437"
+    }
+  },
+  "version": "final-v0.4.4"
+}

@@ -17,17 +17,32 @@ from .convert import SYSTEM_PROMPT, convert_records, read_jsonl
 
 SPLITS = ("train", "dev", "final_eval", "regression")
 V04_SPLITS = ("train", "dev", "regression")
-V04_RELEASES = frozenset({"v0.4", "v0.4.1"})
+V04_RELEASES = frozenset({"v0.4", "v0.4.1", "v0.4.4"})
 RELEASE_MANIFEST = "release-manifest.json"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LICENSE_FILES = ("LICENSE", "APACHE-2.0.txt")
 RELEASE_FILES = ("README.md", RELEASE_MANIFEST, *LICENSE_FILES, *(f"data/{split}.parquet" for split in SPLITS))
-CANONICAL_FILES = ("manifest.json", *(f"{split}.jsonl" for split in SPLITS))
-ITERATION_FILES = (*RELEASE_FILES, *(f"canonical/{name}" for name in CANONICAL_FILES))
 PRIVATE_STAGING_REPO = "neomatrix369/white-circle-halo-hackathon"
 PILOT_HUB_REVISION = "4f17a719e8bc51fb6c12cbae84ec1610e834f594"
 PILOT_RELEASE_SHA256 = "cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047"
 APPROVED_CANONICAL_SHA256 = "362d9aa6c3d06d63406402a87c39489794ecbdd72a8fcddced78ba7e3a60e595"
+
+
+def release_splits(version: str) -> tuple[str, ...]:
+    if version == "v0.4.4":
+        return (*V04_SPLITS, "diagnostic")
+    return V04_SPLITS if version in V04_RELEASES else SPLITS
+
+
+def iteration_files(splits: tuple[str, ...]) -> list[str]:
+    return [
+        "README.md",
+        RELEASE_MANIFEST,
+        *LICENSE_FILES,
+        "canonical/manifest.json",
+        *(f"data/{split}.parquet" for split in splits),
+        *(f"canonical/{split}.jsonl" for split in splits),
+    ]
 
 
 def get_sha256(path: Path) -> str:
@@ -48,14 +63,26 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
         metadata.extend([f"  - split: {split}", f"    path: data/{split}.parquet"])
         info = manifest["splits"][split]
         table.append(f"| {split} | {info['count']} | `{info['sha256']}` | `{parquet_hashes[split]}` |")
-    archives = [f"- `{name}`: `{digest}`" for name, digest in sorted(manifest["source_archive_sha256"].items())]
+    if manifest["version"] == "v0.4.4":
+        sources_by_role = manifest["authored_input_sha256"]
+        label_recheck = manifest["label_recheck"]
+        runtime_assumptions = {
+            "label runtime": f"{label_recheck['runtime']}, {label_recheck['runs_per_row']} executions per row"
+        }
+        convention = {
+            "full_stdout": manifest["answer_convention"],
+            "first_line": "Use the substring before the first LF; preserve all characters on that line.",
+            "comparison": "Compare the projected stdout directly to the stored answer without trimming it again.",
+        }
+    else:
+        sources_by_role = manifest["source_archive_sha256"]
+        runtime_assumptions = manifest["label_runtime_assumptions"]
+        convention = manifest["answer_convention"]
+    archives = [f"- `{name}`: `{digest}`" for name, digest in sorted(sources_by_role.items())]
     yaml = "\n".join([*metadata, "---"])
     split_table = "\n".join(table)
     sources = "\n".join(archives)
-    convention = manifest["answer_convention"]
-    assumptions = "\n".join(
-        f"- `{item_id}`: {note}" for item_id, note in manifest["label_runtime_assumptions"].items()
-    )
+    assumptions = "\n".join(f"- `{item_id}`: {note}" for item_id, note in runtime_assumptions.items())
     if canonical_sha256 == APPROVED_CANONICAL_SHA256:
         provenance = (
             f"The original pilot generator v{manifest['generator_version']} (seed {manifest['generator_seed']}) "
@@ -71,6 +98,11 @@ def build_card(manifest, parquet_hashes, canonical_sha256):
         if "final_eval" in parquet_hashes
         else "Use train for fitting and dev for selection. The final split is frozen separately after promotion."
     )
+    if "diagnostic" in parquet_hashes:
+        split_policy = (
+            "Use train for fitting and dev for iteration feedback. Use regression and diagnostic "
+            "for evaluation. The separately frozen final split is sealed."
+        )
     return (
         f"{yaml}\n\n# Python output prediction {manifest['version']}\n\n"
         "For the White Circle Halo Competition, track `ft-mistral`, "
@@ -97,7 +129,7 @@ def get_frozen_rows(canonical: Path, manifest_sha256: str | None = None) -> tupl
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     converted = {}
     seen_ids = set()
-    names = V04_SPLITS if manifest["version"] in V04_RELEASES else SPLITS
+    names = release_splits(manifest["version"])
     if set(manifest["splits"]) != set(names):
         raise ValueError("Unexpected canonical split names")
     for split in names:

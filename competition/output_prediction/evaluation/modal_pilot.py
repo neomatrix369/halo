@@ -149,6 +149,22 @@ def run_pilot(
                 parity.append("--include-final")
             for command in (audit, [sys.executable, "-m", "unittest", f"{EVALUATION}.test_score"], parity):
                 run_command(command, deadline, 120, cwd=REMOTE, stdout=checks, stderr=subprocess.STDOUT)
+            if training_manifest_sha256:
+                manifest = MOUNT / "datasets" / training_manifest_sha256 / "manifest.json"
+                run_command(
+                    [
+                        *parity,
+                        "--training-manifest",
+                        str(manifest),
+                        "--training-manifest-sha256",
+                        training_manifest_sha256,
+                    ],
+                    deadline,
+                    120,
+                    cwd=REMOTE,
+                    stdout=checks,
+                    stderr=subprocess.STDOUT,
+                )
         parity_seconds = time.monotonic() - start
         sys.stdout.write(f"Scorer and Halo prompt parity passed in {parity_seconds:.2f} seconds on {gpu}\n")
         sys.stdout.flush()
@@ -254,7 +270,13 @@ def train_candidate(
         if (checkpoint / name).stat().st_size == 0:
             raise ValueError(f"Empty checkpoint file: {name}")
     state = json.loads((checkpoint / "trainer_state.json").read_text(encoding="utf-8"))
-    if state["global_step"] != steps or state["epoch"] != resolved["num_train_epochs"]:
+    evidence = json.loads((destination / "training-data.json").read_text(encoding="utf-8"))
+    if evidence.get("version") == "v0.4.4":
+        # Six updates finish after the first full epoch with 30 rows.
+        epochs_complete = state["epoch"] >= 1
+    else:
+        epochs_complete = state["epoch"] == resolved["num_train_epochs"]
+    if state["global_step"] != steps or not epochs_complete:
         raise ValueError("Pilot checkpoint did not complete the configured updates and epochs")
     volume.commit()
     return checkpoint

@@ -23,6 +23,8 @@ def main():
     default_recipe = ROOT.parent / "halo_sft" / "sft_lora_four_update_h100.yaml"
     parser.add_argument("--recipe", type=Path, default=default_recipe)
     parser.add_argument("--include-final", action="store_true", help="Check the held-out prompts in a final run")
+    parser.add_argument("--training-manifest", type=Path, help="Check only this frozen training split")
+    parser.add_argument("--training-manifest-sha256")
     options = parser.parse_args()
     recipe_path = options.recipe
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
@@ -35,7 +37,14 @@ def main():
     if args.tree_packing or recipe["packing"]:
         raise ValueError("Prompt parity expects the flat SFT recipe")
 
-    splits = load_splits() if options.include_final else load_splits(DEVELOPMENT_SPLITS)
+    if options.training_manifest:
+        if options.include_final:
+            parser.error("--include-final is incompatible with --training-manifest")
+        splits = load_splits(
+            ("train",), manifest=options.training_manifest, manifest_sha256=options.training_manifest_sha256
+        )
+    else:
+        splits = load_splits() if options.include_final else load_splits(DEVELOPMENT_SPLITS)
     tokenizer = load_tokenizer(settings)
     eval_prompts, budget = preflight(tokenizer, splits, settings)
     training_tokenizer = resolve_tokenizer(load_processing_class(model, revision=revision))

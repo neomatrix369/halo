@@ -1,0 +1,718 @@
+{
+  "answer_convention": "full_stdout contains exact stdout with at most one trailing LF removed",
+  "author_sessions": {
+    "dev": "6d383fde303542fa81abc16d65fbe096",
+    "diagnostic": "418f93ba7eb5473e9bc029f8e0a8d4b1",
+    "final_eval": "fa8c8ce6c8b047d38f8ca020a8eedfa3",
+    "regression": "62ab030bbc8f4b469ee6cdeec09a7320",
+    "train-closures": "e54186dca59544da9f8531d89776a759",
+    "train-core": "0297df1f6bb44ee192e335315d6c6b8c",
+    "train-order-iterators": "abbcc776d1ff429592f3b6bbb73a26ba",
+    "train-recursion": "9bb5ebcc2f564811aba3d265697a240c"
+  },
+  "authored_input_sha256": {
+    "dev": "ca6b832f2a16d49c23317c9c8a550f061be5911d7cd39c48c5a31713286bc39f",
+    "diagnostic": "0a8d1c717c7b347ed8cd8fff6e05cef908e9d59189404576f3c9d434abb3c5f5",
+    "final_eval": "3750625cfc767d408f117eb06dc666bc926985bd76df9f2587fb704b213ff5f9",
+    "regression": "0f64ec176abfad4c4ab45c556ae6c7913cf0394cfec03e8158b428e12fe91c5e",
+    "train-closures": "d2025e8e55de018f0929839445521de1a983607394b6ce7b83d8705a98c0c83f",
+    "train-core": "95970c42d3d06aa5bdf964e50fdcbb19b97d6b4b49762fe5f4eebb6d4f1e8d67",
+    "train-order-iterators": "aa8f3b863bfb0232c36547b8c36e243bdaa62c5ff101359ab493d84d192cebfb",
+    "train-recursion": "3b6b3a50e17b818b3e8bef69b08f8351b050c6e5aae5ff11e1814ff6857526d3"
+  },
+  "change": "Append 15 original full-stdout rows to the byte-identical v0.4.1 prefix.",
+  "coverage": {
+    "dev": [
+      {
+        "behavior": "recursion_literal_base_return",
+        "id": "v044-dev-01",
+        "rationale": "The literal seed is returned directly at zero and feeds alternating-level steps from both odd and even starting values."
+      },
+      {
+        "behavior": "recursion_terminal_side_effects_and_unwind",
+        "id": "v044-dev-02",
+        "rationale": "The terminal frame prints the full shared path and removes its entry before the callers print their shrinking prefixes."
+      },
+      {
+        "behavior": "closure_rebinding",
+        "id": "v044-dev-03",
+        "rationale": "Each reader sees the integer rebound by its paired updater, with separate bindings for the two factory calls."
+      },
+      {
+        "behavior": "lexicographic_state",
+        "id": "v044-dev-04",
+        "rationale": "Each pop uses the current heap. Tuples compare rank first and name second, so cedar joins the rank-1 group after iris has already left and comes out before moss."
+      },
+      {
+        "behavior": "iterator_state",
+        "id": "v044-dev-05",
+        "rationale": "The final attempt to form a pair consumes N from the shared iterator before the numeric iterator signals exhaustion."
+      },
+      {
+        "behavior": "basic_deterministic_control",
+        "id": "v044-dev-06",
+        "rationale": "The loop skips multiples of three and exits after adding the threshold-crossing value, which appears only in the final print."
+      }
+    ],
+    "diagnostic": [
+      {
+        "behavior": "recursion_terminal_side_effect",
+        "id": "v044-diagnostic-01",
+        "rationale": "Only the terminal frame prints. Prepending each pair puts the innermost pair first, and the empty center leaves a trailing delimiter."
+      },
+      {
+        "behavior": "recursion_literal_base_returns",
+        "id": "v044-diagnostic-02",
+        "rationale": "One chain reaches zero and the other crosses below zero. Their literal base tuples survive as the first element while positive arguments are appended on return."
+      },
+      {
+        "behavior": "recursion_result_propagation",
+        "id": "v044-diagnostic-03",
+        "rationale": "A matching leaf returns a valid zero. Each caller adds its index while unwinding, and the first matching branch short-circuits the search."
+      },
+      {
+        "behavior": "recursion_stop_condition",
+        "id": "v044-diagnostic-04",
+        "rationale": "The active function determines the stop rule. Zero terminates either function with a different label, and a negative value in west can continue to east."
+      },
+      {
+        "behavior": "closure_cell_rebinding_siblings",
+        "id": "v044-diagnostic-05",
+        "rationale": "Sibling functions from one factory share a cell, while a second factory call creates its own cell. Print arguments observe the rebinding in left-to-right order."
+      },
+      {
+        "behavior": "closure_cell_rebinding_loop",
+        "id": "v044-diagnostic-06",
+        "rationale": "Each default argument retains its iteration's quote. All three closures read the current price from the same cell after each revision."
+      },
+      {
+        "behavior": "lexicographic_running_tuple",
+        "id": "v044-diagnostic-07",
+        "rationale": "Cost takes priority, route resolves a cost tie, and a full tie preserves the incumbent tag. The last tag is followed by a space before the newline."
+      },
+      {
+        "behavior": "lexicographic_running_prefix",
+        "id": "v044-diagnostic-08",
+        "rationale": "A greater word or a prefix of the incumbent can replace it. The final comparison is decided by the first differing character even though the new word is shorter."
+      },
+      {
+        "behavior": "iterator_consumption_zip",
+        "id": "v044-diagnostic-09",
+        "rationale": "Both positions of the inner zip advance the same iterator. The outer zip pulls the EF pair before discovering that its second argument is exhausted."
+      },
+      {
+        "behavior": "iterator_consumption_takewhile",
+        "id": "v044-diagnostic-10",
+        "rationale": "A direct read removes the raw 4 from the shared iterator. Taking values below the threshold consumes the failing square 49, so the map resumes at the square of 3."
+      },
+      {
+        "behavior": "control_finally_loop_else",
+        "id": "v044-diagnostic-11",
+        "rationale": "The finally block prints even on a break or continue. The loop else executes only in the second run, when the loop exhausts its range."
+      },
+      {
+        "behavior": "control_alias_mutation",
+        "id": "v044-diagnostic-12",
+        "rationale": "Slice assignment mutates the shared list. Concatenation creates a new list before the alias changes, and the earlier slice copy retains the original values."
+      }
+    ],
+    "regression": [
+      {
+        "behavior": "Generator resume and exhaustion",
+        "id": "v044-regression-01",
+        "rationale": "send(4) supplies the value of the suspended yield expression. The next advance prints during cleanup and returns the default, as does the advance after exhaustion."
+      },
+      {
+        "behavior": "Deterministic async order",
+        "id": "v044-regression-02",
+        "rationale": "The event ensures wax is recorded before ink. gather returns values in the order of its arguments."
+      },
+      {
+        "behavior": "Stable tie-breaking",
+        "id": "v044-regression-03",
+        "rationale": "Sorting groups crates by rank and preserves the input order of names within each rank."
+      },
+      {
+        "behavior": "Mutation and aliasing",
+        "id": "v044-regression-04",
+        "rationale": "Slice assignment mutates the list shared by tray and alias. The slice copy keeps the original contents, and concatenation gives alias a new list."
+      },
+      {
+        "behavior": "Recursive base case and unwind",
+        "id": "v044-regression-05",
+        "rationale": "The base case returns 2. Each waiting call adds its level and prints while returning through levels 1, 2, and 3."
+      },
+      {
+        "behavior": "Closure cell rebinding",
+        "id": "v044-regression-06",
+        "rationale": "The two closures share the label cell, so read sees the value assigned by rename through nonlocal."
+      },
+      {
+        "behavior": "Tuple ordering with state",
+        "id": "v044-regression-07",
+        "rationale": "The comparison uses the first component before the second. The loop retains the smallest tuple seen at each step."
+      },
+      {
+        "behavior": "Shared iterator state",
+        "id": "v044-regression-08",
+        "rationale": "Advancing colors directly consumes amber without advancing the enumerate counter. Draining numbered also exhausts colors."
+      }
+    ],
+    "train-closures": [
+      {
+        "behavior": "A sibling rebinds a callable that an existing higher-order wrapper invokes through another closure.",
+        "id": "v044-train-closures-01",
+        "rationale": "The wrapper retains format_word, which reads the shared transform cell each time it runs. The first call uses str.upper and the second uses str.swapcase after switch rebinds the cell."
+      },
+      {
+        "behavior": "A loop-defined function combines a per-definition default value with a shared cell that is rebound after the loop.",
+        "id": "v044-train-closures-02",
+        "rationale": "Each show function gets its own default when it is defined in the loop. Every show reads the same live color cell, which contains ivory by the time any function is called."
+      },
+      {
+        "behavior": "Delayed callbacks from the same factory invocation share a cell, while a second factory invocation creates an independent cell.",
+        "id": "v044-train-closures-03",
+        "rationale": "The tuple expressions run left to right. The load and seal callbacks remember different steps but update the same dock label, so their changes accumulate in call order. The inspect callback updates the label from the separate yard invocation."
+      }
+    ],
+    "train-core": [
+      {
+        "behavior": "Recursive terminal return and caller unwinding",
+        "id": "v044-train-core-01",
+        "rationale": "The locked frame prints the remaining path and returns the literal DENIED before visiting vault. Each caller prints the received value and adds its own room. The second route reaches the ordinary OK terminal."
+      },
+      {
+        "behavior": "Nonlocal rebinding of a shared closure cell",
+        "id": "v044-train-core-02",
+        "rationale": "Each factory call creates its own reading cell. replace returns the previous value and rebinds the cell shared by read and its alias. The later print arguments observe the new value because Python evaluates arguments left to right."
+      },
+      {
+        "behavior": "Strict lexicographic comparison with a running minimum",
+        "id": "v044-train-core-03",
+        "rationale": "The first tuple field decides whenever it differs. The second field breaks first-field ties. Oak's equal score leaves Lark in place under the strict comparison, and Reed's lower second field cannot overcome its higher first field."
+      },
+      {
+        "behavior": "Shared iterator consumption across a takewhile boundary",
+        "id": "v044-train-core-04",
+        "rationale": "takewhile and direct reads share the same underlying iterator. takewhile consumes 23 when it fails the predicate and stays exhausted even though the source still yields 16 and 18."
+      }
+    ],
+    "train-order-iterators": [
+      {
+        "behavior": "Lexicographic list comparison with a running maximum and first-wins ties",
+        "id": "v044-train-order-iterators-01",
+        "rationale": "The first string puts fir above elm because '2' sorts after '10'. With '2' tied, '8' puts ash above fir's '12'. Oak's equal list leaves ash in place under strict >. Yew loses at the second string and pine loses at the first."
+      },
+      {
+        "behavior": "Lexicographic string comparison with a running minimum and last-wins ties",
+        "id": "v044-train-order-iterators-02",
+        "rationale": "The comparison skips each code's first character. 'mat' sorts after 'map', the shorter prefix 'ma' sorts before 'map', and the second 'ma' replaces the first under <=. 'lap' sorts before 'ma', and 'lax' sorts after 'lap'."
+      },
+      {
+        "behavior": "Left-to-right consumption of a shared input iterator by zip",
+        "id": "v044-train-order-iterators-03",
+        "rationale": "The first next call consumes the s pair. The list contains the a pair and asks zip for another pair. Zip pulls b from letters before it finds the numbers exhausted, leaving l and e in letters."
+      },
+      {
+        "behavior": "Independent tee positions after partially consuming a generator",
+        "id": "v044-train-order-iterators-04",
+        "rationale": "The source yields 3 before tee starts. Left advances through 8 and 15, then right reads its own first value, 8. Draining left prints 24 and 35. Right retains 15, 24, and 35, which sum to 74."
+      }
+    ],
+    "train-recursion": [
+      {
+        "behavior": "Structural recursion over nested tuples with a visible empty-tuple base case",
+        "id": "v044-train-recursion-01",
+        "rationale": "The two empty tuples are encountered at different depths. Each prints immediately and contributes its negative depth to the total, while integer leaves contribute their value plus depth."
+      },
+      {
+        "behavior": "Linked-node recursion with a nonzero literal base value and observable unwind order",
+        "id": "v044-train-recursion-02",
+        "rationale": "The sentinel returns 3 silently. Each node uses its child's return value before printing, so the intermediate results appear from tail to head and the head result appears again after the bar."
+      },
+      {
+        "behavior": "Mutual recursion with asymmetric steps and distinct zero and overshoot outcomes",
+        "id": "v044-train-recursion-03",
+        "rationale": "The cases terminate at zero or below zero in either function. Each flag depends on both the final argument and which function received it."
+      },
+      {
+        "behavior": "Short-circuiting recursive interval decomposition with one-element terminal cases",
+        "id": "v044-train-recursion-04",
+        "rationale": "The odd-sized intervals split into inclusive subintervals until singletons print. The first search stops at 4 and skips the remaining leaves, while the second visits every leaf and returns False."
+      }
+    ]
+  },
+  "label_recheck": {
+    "runs_per_row": 5,
+    "runtime": "Python 3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+    "verified_training_rows": 30
+  },
+  "new_train_rows": 15,
+  "overlap_check": {
+    "dev:diagnostic": {
+      "closest_pair_ids": [
+        "v044-dev-04",
+        "v044-diagnostic-07"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5314009661835749,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 72
+    },
+    "dev:final_eval": {
+      "closest_pair_ids": [
+        "v044-dev-04",
+        "v044-final-07"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.6060606060606061,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 72
+    },
+    "dev:prior": {
+      "closest_pair_ids": [
+        "v044-dev-03",
+        "prior-20-v041-confirm-2-02"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.6526315789473685,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 894
+    },
+    "dev:regression": {
+      "closest_pair_ids": [
+        "v044-dev-01",
+        "v044-regression-05"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5862068965517241,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "diagnostic:final_eval": {
+      "closest_pair_ids": [
+        "v044-diagnostic-12",
+        "v044-final-12"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7659574468085106,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 144
+    },
+    "diagnostic:prior": {
+      "closest_pair_ids": [
+        "v044-diagnostic-02",
+        "prior-23-v041-confirm-2-05"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7230769230769231,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 1788
+    },
+    "final_eval:prior": {
+      "closest_pair_ids": [
+        "v044-final-06",
+        "prior-21-v041-confirm-2-03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7972027972027972,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 1788
+    },
+    "regression:diagnostic": {
+      "closest_pair_ids": [
+        "v044-regression-06",
+        "v044-diagnostic-06"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.6101694915254238,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 96
+    },
+    "regression:final_eval": {
+      "closest_pair_ids": [
+        "v044-regression-08",
+        "v044-final-09"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7424242424242424,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 96
+    },
+    "regression:prior": {
+      "closest_pair_ids": [
+        "v044-regression-02",
+        "prior-135-halo-6eff2053-05"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7130434782608696,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 1192
+    },
+    "train-closures:dev": {
+      "closest_pair_ids": [
+        "v044-train-closures-03",
+        "v044-dev-03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.49019607843137253,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 18
+    },
+    "train-closures:diagnostic": {
+      "closest_pair_ids": [
+        "v044-train-closures-01",
+        "v044-diagnostic-06"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.4748858447488584,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 36
+    },
+    "train-closures:final_eval": {
+      "closest_pair_ids": [
+        "v044-train-closures-02",
+        "v044-final-06"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5029940119760479,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 36
+    },
+    "train-closures:prior": {
+      "closest_pair_ids": [
+        "v044-train-closures-02",
+        "prior-21-v041-confirm-2-03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5121951219512195,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 447
+    },
+    "train-closures:regression": {
+      "closest_pair_ids": [
+        "v044-train-closures-01",
+        "v044-regression-06"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5434782608695652,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 24
+    },
+    "train-closures:train-order-iterators": {
+      "closest_pair_ids": [
+        "v044-train-closures-02",
+        "v044-train-order-iterators-03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.3142857142857143,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 12
+    },
+    "train-core:dev": {
+      "closest_pair_ids": [
+        "v044-train-core-02",
+        "v044-dev-03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5158371040723982,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 24
+    },
+    "train-core:diagnostic": {
+      "closest_pair_ids": [
+        "v044-train-core-02",
+        "v044-diagnostic-05"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7336244541484717,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "train-core:final_eval": {
+      "closest_pair_ids": [
+        "v044-train-core-04",
+        "v044-final-10"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7474747474747475,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "train-core:prior": {
+      "closest_pair_ids": [
+        "v044-train-core-02",
+        "prior-12-aliased-register-closures"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5531914893617021,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 596
+    },
+    "train-core:regression": {
+      "closest_pair_ids": [
+        "v044-train-core-02",
+        "v044-regression-06"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5876288659793815,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 32
+    },
+    "train-core:train-closures": {
+      "closest_pair_ids": [
+        "v044-train-core-02",
+        "v044-train-closures-03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.4279475982532751,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 12
+    },
+    "train-core:train-order-iterators": {
+      "closest_pair_ids": [
+        "v044-train-core-04",
+        "v044-train-order-iterators-04"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.4174757281553398,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 16
+    },
+    "train-core:train-recursion": {
+      "closest_pair_ids": [
+        "v044-train-core-01",
+        "v044-train-recursion-01"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.41545893719806765,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 16
+    },
+    "train-order-iterators:dev": {
+      "closest_pair_ids": [
+        "v044-train-order-iterators-03",
+        "v044-dev-05"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.6434782608695652,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 24
+    },
+    "train-order-iterators:diagnostic": {
+      "closest_pair_ids": [
+        "v044-train-order-iterators-03",
+        "v044-diagnostic-09"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7916666666666666,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "train-order-iterators:final_eval": {
+      "closest_pair_ids": [
+        "v044-train-order-iterators-03",
+        "v044-final-09"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.576271186440678,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "train-order-iterators:prior": {
+      "closest_pair_ids": [
+        "v044-train-order-iterators-03",
+        "prior-2-zip-overreads-labels"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.6238532110091743,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 596
+    },
+    "train-order-iterators:regression": {
+      "closest_pair_ids": [
+        "v044-train-order-iterators-03",
+        "v044-regression-08"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.6226415094339622,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 32
+    },
+    "train-recursion:dev": {
+      "closest_pair_ids": [
+        "v044-train-recursion-04",
+        "v044-dev-01"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5217391304347826,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 24
+    },
+    "train-recursion:diagnostic": {
+      "closest_pair_ids": [
+        "v044-train-recursion-03",
+        "v044-diagnostic-04"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.8092485549132948,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "train-recursion:final_eval": {
+      "closest_pair_ids": [
+        "v044-train-recursion-03",
+        "v044-final-04"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5113636363636364,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 48
+    },
+    "train-recursion:prior": {
+      "closest_pair_ids": [
+        "v044-train-recursion-03",
+        "prior-24-v041-confirm-2-06"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.5571428571428572,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 596
+    },
+    "train-recursion:regression": {
+      "closest_pair_ids": [
+        "v044-train-recursion-01",
+        "v044-regression-05"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.4840764331210191,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 32
+    },
+    "train-recursion:train-closures": {
+      "closest_pair_ids": [
+        "v044-train-recursion-01",
+        "v044-train-closures-02"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.4,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 12
+    },
+    "train-recursion:train-order-iterators": {
+      "closest_pair_ids": [
+        "v044-train-recursion-04",
+        "v044-train-order-iterators-04"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.3248730964467005,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 16
+    }
+  },
+  "prior_release_manifest_sha256": "fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0",
+  "retained_train_rows": 15,
+  "roles": {
+    "dev": "fresh iteration feedback",
+    "diagnostic": "blind independent transfer test",
+    "final_eval": "fresh restricted one-shot holdout",
+    "regression": "fresh coverage of established behaviors",
+    "train": "SFT only, historical anchors plus 15 targeted rows"
+  },
+  "sealed_final_manifest_sha256": "dd77cadbfd7611d9e02d075ffbdb3ee143b26465dedde73978654c470dd398f6",
+  "splits": {
+    "dev": {
+      "count": 6,
+      "file": "dev.jsonl",
+      "sha256": "976f3040fcbc192cfffe6e9757e6d9defa2c8f4d76620a121bee3e8bec50ea17"
+    },
+    "diagnostic": {
+      "count": 12,
+      "file": "diagnostic.jsonl",
+      "sha256": "bfea0623553f3925e0759f8cb48ce8ed8737af2f975b763448d9129a8b0800bd"
+    },
+    "regression": {
+      "count": 8,
+      "file": "regression.jsonl",
+      "sha256": "f9d66dc5dde26e9dd09fecb6ff7dd859ccaf2c63d31aa8d1e5403d7a02f1cbbe"
+    },
+    "train": {
+      "count": 30,
+      "file": "train.jsonl",
+      "sha256": "649332dca87f1b5078393366416c217999362922aab0a0ccd3d54cf4cd5573c6"
+    }
+  },
+  "version": "v0.4.4"
+}

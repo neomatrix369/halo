@@ -10,17 +10,16 @@ from huggingface_hub.errors import RevisionNotFoundError
 
 from .build_hf_release import (
     APPROVED_CANONICAL_SHA256,
-    ITERATION_FILES,
     PILOT_HUB_REVISION,
     PILOT_RELEASE_SHA256,
     PRIVATE_STAGING_REPO,
     RELEASE_MANIFEST,
     REPO_ROOT,
-    SPLITS,
     V04_RELEASES,
-    V04_SPLITS,
     build_release,
     get_sha256,
+    iteration_files,
+    release_splits,
     verify_release,
 )
 
@@ -80,7 +79,8 @@ def publish_iteration(api: HfApi, training_data: dict, revision: str | None, hea
     if get_sha256(canonical / "manifest.json") != manifest_hash:
         raise ValueError(f"Frozen split {version} does not match the training manifest hash")
     manifest = json.loads((canonical / "manifest.json").read_bytes())
-    names = V04_SPLITS if version in V04_RELEASES else SPLITS
+    names = release_splits(version)
+    files = iteration_files(names)
     if (
         manifest["version"] != version
         or set(manifest["splits"]) != set(names)
@@ -106,7 +106,7 @@ def publish_iteration(api: HfApi, training_data: dict, revision: str | None, hea
                 repo_id=repo,
                 repo_type="dataset",
                 folder_path=release,
-                allow_patterns=list(ITERATION_FILES),
+                allow_patterns=files,
                 delete_patterns=["canonical/final_eval.jsonl", "data/final_eval.parquet"]
                 if version in V04_RELEASES
                 else None,
@@ -119,7 +119,7 @@ def publish_iteration(api: HfApi, training_data: dict, revision: str | None, hea
                 repo,
                 repo_type="dataset",
                 revision=revision,
-                allow_patterns=list(ITERATION_FILES),
+                allow_patterns=files,
                 cache_dir=root / "hub",
             )
         )

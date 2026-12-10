@@ -1,6 +1,8 @@
 # Python output evaluation
 
-The [iteration record](../../../agent-docs/data/output-prediction-iteration.md) tracks the selected candidate and prior comparisons. The original baseline used the frozen v0.1 pilot. The [dataset record](../../../agent-docs/data/output-prediction-dataset.md#frozen-splits) holds the raw-byte SHA-256 digests, counts, provenance, and overlap evidence. The evaluator pins that manifest's digest in `inference.json` and verifies all four split files. Development covers 6 generator cases (6 full stdout). Final covers 6 asyncio cases (3 full stdout, 3 first line). The general-Python regression smoke set covers 8 source cases (8 full stdout) across core Python, generators, and asyncio. The final set measures two asyncio families, so scores cannot establish broad Python or generator gains.
+The [iteration record](../../../agent-docs/data/output-prediction-iteration.md) tracks the selected candidate and prior comparisons. The original baseline used the frozen v0.1 pilot. The [dataset record](../../../agent-docs/data/output-prediction-dataset.md#frozen-splits) holds the raw-byte SHA-256 digests, counts, provenance, and overlap evidence. The evaluator pins that manifest's digest in `inference.json` and verifies all four split files. The v0.1 development split covers 6 generator cases (6 full stdout). Its final split covers 6 asyncio cases (3 full stdout, 3 first line). Its general-Python regression smoke set covers 8 source cases (8 full stdout) across core Python, generators, and asyncio. The v0.1 final set measures two asyncio families, so scores cannot establish broad Python or generator gains.
+
+The [v0.4.4 run record](../../../agent-docs/data/output-prediction-v0.4.4.md) and [case-level comparison](v0.4.4-comparison.json) document the 30-row challenger. The fresh development, regression, and blind diagnostic panels contain 6, 8, and 12 cases respectively. The challenger failed promotion, so v0.4.1 remains the fallback. The separate 12-case final panel is sealed and unscored.
 
 ## Exact-match contract
 
@@ -87,10 +89,11 @@ The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the sco
 per-seed JSON report, and timings. For Hub-backed inputs, the data receipts record the commit, release
 manifest digest, and loaded Parquet counts and digests. For a staged training freeze, `training-data.json`
 records the canonical training manifest digest and the `train.jsonl` count and digest. Training also stores
-the resolved recipe, trainer log, and `training/checkpoint-<max_steps>`. All three v0.4 releases use
-two epochs. v0.4 and v0.4.1 use 15 rows and six updates. v0.4.2 uses 19 rows and eight updates and
-runs with `--train --skip-publish`. To rescore development and regression, pass the checkpoint's
-absolute Volume path with `--adapter-path`.
+the resolved recipe, trainer log, and `training/checkpoint-<max_steps>`. v0.4, v0.4.1, and v0.4.3
+use 15 rows and six updates over two epochs. v0.4.2 uses 19 rows and eight updates. v0.4.4 uses
+30 rows and six updates, with the first complete pass ending at update five. The launcher checks
+prompt parity on the pinned training manifest before training. To rescore historical development
+and regression, pass the checkpoint's absolute Volume path with `--adapter-path`.
 Local and Hub adapters must declare the pinned base model and base revision in
 `adapter_config.json`. Evaluation fails if PEFT reports incomplete or unexpected adapter tensors.
 In adapter evaluation mode, `--final` scores the base and selected adapter on final evaluation and
@@ -154,9 +157,9 @@ Publication uses the launcher's local Hugging Face login or `HF_TOKEN`. The cred
 [private dataset repo](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon) and the
 [private model repo](https://huggingface.co/neomatrix369/white-circle-halo-hackathon). After the checkpoint and
 its development and regression scores are saved, the launcher verifies the adapter against the scoring report
-and publishes the frozen dataset before publishing the adapter. Run `--train --skip-publish` to retain the
-checkpoint on the Volume during candidate selection, then use `--publish-existing` to publish a selected run.
-The dataset tag is its frozen split version.
+and syncs the frozen dataset before uploading the adapter. For v0.4.4, the dataset tag includes `train`,
+`dev`, `regression`, and `diagnostic`. The separately sealed final payload stays outside both Hub repos.
+This private sync records each run independently of promotion. The dataset tag is its frozen split version.
 The model tag is its run ID, including for repeat training runs on the same dataset. Both commit SHAs are printed
 and saved to `hub-model.json` in the Modal run directory. Use
 `--adapter neomatrix369/white-circle-halo-hackathon --adapter-revision <commit-sha>` with the evaluator.
@@ -164,9 +167,8 @@ and saved to `hub-model.json` in the Modal run directory. Use
 ```mermaid
 flowchart LR
     run[Modal training and dev/regression] --> saved[Saved checkpoint and reports]
-    saved -->|Default publication| dataset[Verify and tag the private Hub dataset]
-    saved -->|Skip publication| selection[Frozen diagnostics and retention]
-    selection -->|Publish selected run| dataset
+    saved --> dataset[Verify and tag the private Hub dataset]
+    saved --> selection[Frozen diagnostics and retention]
     dataset --> model[Verify and tag the private Hub adapter]
     model --> receipt[Record both commits on Modal]
 ```
