@@ -1,0 +1,118 @@
+{
+  "answer_convention": {
+    "comparison": "Compare the projected stdout directly to the stored answer without trimming it again.",
+    "first_line": "Use the substring before the first LF; preserve all characters on that line.",
+    "full_stdout": "Remove exactly one trailing LF from stdout if present; preserve all other characters."
+  },
+  "author": "https://app.devin.ai/sessions/c1ef321c30f3420dae1a31a648c405f2",
+  "behavior_by_id": {
+    "aliased-register-closures": "Nonlocal updates are shared within each closure factory call",
+    "catalog-prefix-order": "Lexicographic ordering of strings and tuples with prefixes",
+    "intake-dispatch-handoff": "Mutual recursion with state-specific base returns and wrapping",
+    "label-decoder-delegation": "Recursive generator delegation returns a value separately from yielded items",
+    "live-and-saved-prefixes": "A shared closure cell and per-function default arguments",
+    "nested-tag-search": "Recursive early return with zero as a valid result",
+    "packet-sentinel-stop": "Callable iterator consumes a sentinel and stays exhausted",
+    "remainder-coefficient-unwind": "Recursive remainder descent returns and transforms a pair of coefficients",
+    "room-path-cycle-guard": "Recursive graph traversal terminates using the current path",
+    "settlement-finally-override": "A finally return overrides one recursive frame during unwinding",
+    "stamped-list-comparisons": "Lexicographic list comparison in a short-circuiting comparison chain",
+    "zip-overreads-labels": "Lazy zip consumes the earlier iterator on a failed round"
+  },
+  "input_sha256": {
+    "fresh-selection-panel.json": "567c1eb79f3f72ca08662dd183088ace1d83d71dd5bab23b19b2fe62e37e3cc6",
+    "sign-rail-capacity.json": "12b7db30482faed10be714a83880aea9a8052b1a7765f42c371dab1d6fdcc018"
+  },
+  "label_runtime": "Python 3.12.16 (main, Nov 11 2026, 00:09:12) [Clang 23.1.3 ]",
+  "label_verification": "Five CPython 3.12.16 processes per row by the author and five by the lead.",
+  "overlap": {
+    "fresh:previous": {
+      "closest_pair_ids": [
+        "aliased-register-closures",
+        "v041-confirm-2-02"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.7058823529411765,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 1632
+    },
+    "fresh:replacement": {
+      "closest_pair_ids": [
+        "intake-dispatch-handoff",
+        "sign-rail-capacity"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.3388704318936877,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 12
+    },
+    "near_duplicate_threshold": 0.85,
+    "replacement:previous_eval": {
+      "closest_pair_ids": [
+        "sign-rail-capacity",
+        "v041-final-b03"
+      ],
+      "family_matches": 0,
+      "id_matches": 0,
+      "max_token_similarity": 0.40588235294117647,
+      "near_duplicate_matches": 0,
+      "normalized_code_matches": 0,
+      "pairs_compared": 112
+    },
+    "within_fresh": {
+      "max_token_similarity": 0.5070422535211268,
+      "pairs_compared": 66
+    }
+  },
+  "promotion_gate": {
+    "confirmation": "Run only if seed 42 passes; require the same gate and at least one shared newly correct fresh recursion case across both training seeds.",
+    "evaluation_seeds": [
+      17,
+      29,
+      43
+    ],
+    "first": "Gain the same fresh recursion case at every evaluation seed; preserve all v0.4.1 passes on the fresh and prior selection splits and all 22 retention rows at every seed.",
+    "training_seeds": [
+      42,
+      137
+    ]
+  },
+  "purpose": "Independent full-stdout selection for the v0.4.3 recursion challenger against v0.4.1.",
+  "recursion_ids": [
+    "nested-tag-search",
+    "intake-dispatch-handoff",
+    "label-decoder-delegation",
+    "settlement-finally-override",
+    "room-path-cycle-guard",
+    "remainder-coefficient-unwind"
+  ],
+  "splits": {
+    "diagnostic": {
+      "count": 12,
+      "families": {
+        "fresh_aliased_register_closures": 1,
+        "fresh_catalog_prefix_order": 1,
+        "fresh_intake_dispatch_handoff": 1,
+        "fresh_label_decoder_delegation": 1,
+        "fresh_live_and_saved_prefixes": 1,
+        "fresh_nested_tag_search": 1,
+        "fresh_packet_sentinel_stop": 1,
+        "fresh_remainder_coefficient_unwind": 1,
+        "fresh_room_path_cycle_guard": 1,
+        "fresh_settlement_finally_override": 1,
+        "fresh_stamped_list_comparisons": 1,
+        "fresh_zip_overreads_labels": 1
+      },
+      "file": "diagnostic.jsonl",
+      "sha256": "5b5b6af161b21b3d3a5c6a6cd6d48a3fbc336daa46e9f61d7d1e1e625c3d01c9",
+      "target_modes": {
+        "full_stdout": 12
+      }
+    }
+  },
+  "version": "diagnostic-challenger-v0.1"
+}

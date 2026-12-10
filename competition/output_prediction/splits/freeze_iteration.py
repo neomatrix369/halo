@@ -37,6 +37,7 @@ TRAINING_EXPANSIONS = {
     "v0.4": (V03_MANIFEST, V03_MANIFEST_SHA256, V04_REPLACED_IDS, 3),
     "v0.4.1": (V03_MANIFEST, V03_MANIFEST_SHA256, frozenset(), 3),
     "v0.4.2": (V041_MANIFEST, V041_MANIFEST_SHA256, frozenset(), 4),
+    "v0.4.3": (V041_MANIFEST, V041_MANIFEST_SHA256, V04_REPLACED_IDS, 0),
 }
 QUESTION = "What does this Python program print?"
 
@@ -91,8 +92,14 @@ def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, ve
     retained = [row for row in prior["train"] if row["id"] not in replaced_ids]
     if len(prior["train"]) - len(retained) != len(replaced_ids):
         raise ValueError("Replacement IDs do not match the frozen training set")
+    if version == "v0.4.3":
+        # Preserve the indices used by the seeded sampler for the unchanged examples.
+        (replacement,) = new_train
+        train = [replacement if row["id"] in replaced_ids else row for row in prior["train"]]
+    else:
+        train = sorted([*retained, *new_train], key=lambda row: row["id"])
     splits = {
-        "train": sorted([*retained, *new_train], key=lambda row: row["id"]),
+        "train": train,
         "dev": prior["dev"],
         "regression": prior["regression"],
     }
@@ -107,7 +114,7 @@ def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, ve
         for row in rows:
             to_sft_row(row)
     overlap = verify_isolation(splits)
-    if version == "v0.4.2":
+    if version in {"v0.4.2", "v0.4.3"}:
         if get_sha256(V041_FINAL_MANIFEST) != V041_FINAL_MANIFEST_SHA256:
             raise ValueError(f"{V041_FINAL_MANIFEST} SHA-256 mismatch")
         spec = json.loads(V041_FINAL_MANIFEST.read_bytes())["splits"]["final_eval"]
@@ -153,7 +160,9 @@ def freeze(new_train_path: Path, fresh_final_path: Path | None, output: Path, ve
         manifest["input_jsonl_sha256"]["fresh_final"] = get_sha256(fresh_final_path)
         manifest["overlap_check"]["retired_final_vs_fresh_final"] = retired_final_overlap["retired_final:fresh_final"]
     else:
-        if version == "v0.4.2":
+        if version == "v0.4.3":
+            manifest["change"] = "Replace one redundant v0.4.1 asyncio example in place with a recursive return trace."
+        elif version == "v0.4.2":
             manifest["change"] = "Keep all 15 v0.4.1 training rows and add four reviewed full-stdout examples."
         elif version == "v0.4.1":
             manifest["change"] = "Keep all 12 v0.3 training rows and add three verified examples from v0.4."

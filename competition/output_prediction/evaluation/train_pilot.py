@@ -57,7 +57,7 @@ def main():
     (args.destination / "training-data.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
     config = yaml.safe_load(args.recipe.read_text(encoding="utf-8"))
-    schedules = {"v0.4": (15, 6), "v0.4.1": (15, 6), "v0.4.2": (19, 8), "v0.4.4": (30, 6)}
+    schedules = {"v0.4": (15, 6), "v0.4.1": (15, 6), "v0.4.2": (19, 8), "v0.4.3": (15, 6), "v0.4.4": (30, 6)}
     version = evidence.get("version")
     if version in schedules:
         expected_rows, updates = schedules[version]

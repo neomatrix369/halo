@@ -1,0 +1,3455 @@
+{
+  "decision": "retain v0.4.1",
+  "second_training_seed_run": false,
+  "sealed_final_run": false,
+  "replayed_predictions": 360,
+  "inference_seeds": [
+    17,
+    29,
+    43
+  ],
+  "modal_volume": "halo-runs",
+  "modal_environment": "white-circle-halo-hackathon",
+  "training": {
+    "run_id": "ministral-sft-v043-seed42-20261210",
+    "training_seed": 42,
+    "global_step": 6,
+    "epoch": 2.0,
+    "dataset": {
+      "version": "v0.4.3",
+      "manifest_sha256": "cee138f886c54981b0401f76e0b78e31d4663537054c46dd600c17c5e8006dc4",
+      "splits": {
+        "train": {
+          "rows": 15,
+          "sha256": "806c11ae9976ed7881d7d8ad2d765e28b173182a3f94e89b8b12b362658849aa"
+        }
+      }
+    },
+    "timings": {
+      "checks_seconds": 30.303826896,
+      "training_and_save_seconds": 64.490267151,
+      "evaluation_seconds": 56.59374140899999,
+      "run_seconds": 151.387835727,
+      "gpu": "NVIDIA H100 80GB HBM3, 81089, 620.70.06"
+    },
+    "artifact_sha256": {
+      "pilot.yaml": "7e46e93eb2f095bb04a763533925c51779b409bfedb70569a15dd96b443b0f6e",
+      "training-data.json": "ac10d52be3a1c167f1a24a09b9043274b0f345f4adf782102ea1ceba728c41a5",
+      "trainer_state.json": "02a1d28aed2d09165a14d882ef4af1491beec7ca045d1a29dabc4f530a5c4561",
+      "adapter.json": "3a512d11a11bd4f1bff5fd2aaa3484cc8f56c232dcbd1e99c29c84a32b486f23",
+      "timing.json": "f488bb68dc62770df697b3beccfa35c812fd2ff327d4efe8771a6f2d2259c89e",
+      "training.log": "04139bc500e0c090e0f4eb34240e26cc8c95bd4fae1209cafea44185d614c496"
+    }
+  },
+  "fresh_panel_manifest_sha256": "51afe6af870c614dc81a1762832c31f52abbbab7d3a4f40ea977cc15bd93cd6f",
+  "evaluation_launcher_sha256": {
+    "v0.4.1": {
+      "original": "c587aced816cf25cd7921fdb10c9674d748d3ac4b7a12981f5ef72e973ac71b3",
+      "confirmation": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407",
+      "retention": "c587aced816cf25cd7921fdb10c9674d748d3ac4b7a12981f5ef72e973ac71b3",
+      "fresh": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407"
+    },
+    "v0.4.3": {
+      "original": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407",
+      "confirmation": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407",
+      "retention": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407",
+      "fresh": "8ca33e868fd79373925273acc73d0bfaa51d381179c06a9bc4f22b9e7b544407"
+    }
+  },
+  "modal_apps": {
+    "train-seed42": {
+      "url": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-ZKbX0VabonzJHUvzda4Av3",
+      "metered_usd": "0.21798418"
+    },
+    "fresh-v041": {
+      "url": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-PwLDF41LyUItudt3ScPb4Q",
+      "metered_usd": "0.12132446"
+    },
+    "ministral-v043-confirmation-volume-v01": {
+      "url": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-TETlb50woPUMwAy1SvVqiv",
+      "metered_usd": "0.08281205"
+    },
+    "ministral-v043-diagnostic-v01": {
+      "url": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-bOeWjIXDuFH8OGc82TQJrW",
+      "metered_usd": "0.09537967"
+    },
+    "ministral-v043-fresh-challenger-v01": {
+      "url": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-PFKaia3F5IvLaHPEbLFkYS",
+      "metered_usd": "0.12589317"
+    },
+    "ministral-v043-retention-v01": {
+      "url": "https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-aBdYoYtXLrnwOy6KGV0R5K",
+      "metered_usd": "0.12649600"
+    }
+  },
+  "total_metered_usd": "0.76988953",
+  "comparisons": {
+    "dev": {
+      "17": {
+        "v0.4.1_correct": 6,
+        "v0.4.3_correct": 6,
+        "total": 6,
+        "gained": [],
+        "lost": []
+      },
+      "29": {
+        "v0.4.1_correct": 6,
+        "v0.4.3_correct": 6,
+        "total": 6,
+        "gained": [],
+        "lost": []
+      },
+      "43": {
+        "v0.4.1_correct": 6,
+        "v0.4.3_correct": 6,
+        "total": 6,
+        "gained": [],
+        "lost": []
+      }
+    },
+    "regression": {
+      "17": {
+        "v0.4.1_correct": 5,
+        "v0.4.3_correct": 5,
+        "total": 8,
+        "gained": [],
+        "lost": []
+      },
+      "29": {
+        "v0.4.1_correct": 5,
+        "v0.4.3_correct": 5,
+        "total": 8,
+        "gained": [],
+        "lost": []
+      },
+      "43": {
+        "v0.4.1_correct": 5,
+        "v0.4.3_correct": 5,
+        "total": 8,
+        "gained": [],
+        "lost": []
+      }
+    },
+    "original": {
+      "17": {
+        "v0.4.1_correct": 4,
+        "v0.4.3_correct": 3,
+        "total": 12,
+        "gained": [],
+        "lost": [
+          "v04-diag-4-01"
+        ]
+      },
+      "29": {
+        "v0.4.1_correct": 4,
+        "v0.4.3_correct": 3,
+        "total": 12,
+        "gained": [],
+        "lost": [
+          "v04-diag-4-01"
+        ]
+      },
+      "43": {
+        "v0.4.1_correct": 4,
+        "v0.4.3_correct": 3,
+        "total": 12,
+        "gained": [],
+        "lost": [
+          "v04-diag-4-01"
+        ]
+      }
+    },
+    "confirmation": {
+      "17": {
+        "v0.4.1_correct": 3,
+        "v0.4.3_correct": 3,
+        "total": 12,
+        "gained": [],
+        "lost": []
+      },
+      "29": {
+        "v0.4.1_correct": 3,
+        "v0.4.3_correct": 3,
+        "total": 12,
+        "gained": [],
+        "lost": []
+      },
+      "43": {
+        "v0.4.1_correct": 3,
+        "v0.4.3_correct": 3,
+        "total": 12,
+        "gained": [],
+        "lost": []
+      }
+    },
+    "retention": {
+      "17": {
+        "v0.4.1_correct": 22,
+        "v0.4.3_correct": 22,
+        "total": 22,
+        "gained": [],
+        "lost": []
+      },
+      "29": {
+        "v0.4.1_correct": 22,
+        "v0.4.3_correct": 22,
+        "total": 22,
+        "gained": [],
+        "lost": []
+      },
+      "43": {
+        "v0.4.1_correct": 22,
+        "v0.4.3_correct": 22,
+        "total": 22,
+        "gained": [],
+        "lost": []
+      }
+    },
+    "fresh": {
+      "17": {
+        "v0.4.1_correct": 0,
+        "v0.4.3_correct": 0,
+        "total": 12,
+        "gained": [],
+        "lost": []
+      },
+      "29": {
+        "v0.4.1_correct": 0,
+        "v0.4.3_correct": 0,
+        "total": 12,
+        "gained": [],
+        "lost": []
+      },
+      "43": {
+        "v0.4.1_correct": 0,
+        "v0.4.3_correct": 0,
+        "total": 12,
+        "gained": [],
+        "lost": []
+      }
+    }
+  },
+  "promotion_gate": {
+    "fresh_gain_at_every_seed": false,
+    "same_recursion_gain_at_every_seed": false,
+    "existing_passes_preserved": false,
+    "base_correct_retention": true
+  },
+  "repeated_recursion_gains": [],
+  "seed42_passed": false,
+  "candidates": {
+    "v0.4.1": {
+      "adapter_sha256": {
+        "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+        "adapter_model.safetensors": "c319572abd5425c549150c8efadecfe6a0c34d6422fae5f7062f7fa78c7b5f7b"
+      },
+      "splits": {
+        "dev": {
+          "run_id": "ministral-sft-v041-seed42-20261210",
+          "report_sha256": "0ef906412c330d9822d50f48524bf24b4ea8e352eb1550b6b9496a9cf5f07995",
+          "case_file_sha256": "f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a",
+              "groups": {
+                "all": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_throw_recovery": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_send": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                }
+              },
+              "per_row": {
+                "pilot-06654de12c7ec04c3dac": "correct",
+                "pilot-3ee566bcb66450c98424": "correct",
+                "pilot-6780d98c10919227b05c": "correct",
+                "pilot-a9cabf5928c6299084d7": "correct",
+                "pilot-c3b0cccc5d3604b7a324": "correct",
+                "pilot-e4f6a89989bb7084d758": "correct"
+              }
+            },
+            "29": {
+              "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a",
+              "groups": {
+                "all": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_throw_recovery": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_send": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                }
+              },
+              "per_row": {
+                "pilot-06654de12c7ec04c3dac": "correct",
+                "pilot-3ee566bcb66450c98424": "correct",
+                "pilot-6780d98c10919227b05c": "correct",
+                "pilot-a9cabf5928c6299084d7": "correct",
+                "pilot-c3b0cccc5d3604b7a324": "correct",
+                "pilot-e4f6a89989bb7084d758": "correct"
+              }
+            },
+            "43": {
+              "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a",
+              "groups": {
+                "all": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_throw_recovery": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_send": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                }
+              },
+              "per_row": {
+                "pilot-06654de12c7ec04c3dac": "correct",
+                "pilot-3ee566bcb66450c98424": "correct",
+                "pilot-6780d98c10919227b05c": "correct",
+                "pilot-a9cabf5928c6299084d7": "correct",
+                "pilot-c3b0cccc5d3604b7a324": "correct",
+                "pilot-e4f6a89989bb7084d758": "correct"
+              }
+            }
+          }
+        },
+        "regression": {
+          "run_id": "ministral-sft-v041-seed42-20261210",
+          "report_sha256": "0ef906412c330d9822d50f48524bf24b4ea8e352eb1550b6b9496a9cf5f07995",
+          "case_file_sha256": "cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20",
+              "groups": {
+                "all": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-gather-exception-type": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-task-cancelled": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/asyncio-yield-before-finish": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/generator-exhaustion": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/late-binding-closure": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/mutable-default-arg": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/string-lexicographic-max": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/wrong-base-case": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "asyncio-gather-exception-type": "correct",
+                "asyncio-task-cancelled": "correct",
+                "asyncio-yield-before-finish": "correct",
+                "generator-exhaustion": "correct",
+                "late-binding-closure": "wrong_answer",
+                "mutable-default-arg": "correct",
+                "string-lexicographic-max": "wrong_answer",
+                "wrong-base-case": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20",
+              "groups": {
+                "all": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-gather-exception-type": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-task-cancelled": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/asyncio-yield-before-finish": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/generator-exhaustion": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/late-binding-closure": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/mutable-default-arg": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/string-lexicographic-max": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/wrong-base-case": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "asyncio-gather-exception-type": "correct",
+                "asyncio-task-cancelled": "correct",
+                "asyncio-yield-before-finish": "correct",
+                "generator-exhaustion": "correct",
+                "late-binding-closure": "wrong_answer",
+                "mutable-default-arg": "correct",
+                "string-lexicographic-max": "wrong_answer",
+                "wrong-base-case": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20",
+              "groups": {
+                "all": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-gather-exception-type": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-task-cancelled": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/asyncio-yield-before-finish": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/generator-exhaustion": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/late-binding-closure": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/mutable-default-arg": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/string-lexicographic-max": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/wrong-base-case": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "asyncio-gather-exception-type": "correct",
+                "asyncio-task-cancelled": "correct",
+                "asyncio-yield-before-finish": "correct",
+                "generator-exhaustion": "correct",
+                "late-binding-closure": "wrong_answer",
+                "mutable-default-arg": "correct",
+                "string-lexicographic-max": "wrong_answer",
+                "wrong-base-case": "wrong_answer"
+              }
+            }
+          }
+        },
+        "original": {
+          "run_id": "ministral-v041-diagnostic-v01",
+          "report_sha256": "f725dacffd6b458230b2e712926ed405a209084c5d518712d25104d896d2a307",
+          "case_file_sha256": "d44159d0d65b97e7f315e11c131687d8af130ac754a8b10880154b554f0242b1",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "41fc647f290bd9101c746c86f3e5f28129135635b4a74308d6021a8f95147034",
+              "groups": {
+                "all": {
+                  "correct": 4,
+                  "total": 12,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 4,
+                    "wrong_answer": 8
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 4,
+                  "total": 12,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 4,
+                    "wrong_answer": 8
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 2,
+                  "total": 3,
+                  "accuracy": 0.6666666666666666,
+                  "verdict_counts": {
+                    "correct": 2,
+                    "wrong_answer": 1
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v04-diag-3-1": "correct",
+                "v04-diag-3-2": "wrong_answer",
+                "v04-diag-3-3": "wrong_answer",
+                "v04-diag-3-4": "correct",
+                "v04-diag-3-5": "wrong_answer",
+                "v04-diag-3-6": "correct",
+                "v04-diag-4-01": "correct",
+                "v04-diag-4-02": "wrong_answer",
+                "v04-diag-4-03": "wrong_answer",
+                "v04-diag-4-04": "wrong_answer",
+                "v04-diag-4-05": "wrong_answer",
+                "v04-diag-4-06": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "41fc647f290bd9101c746c86f3e5f28129135635b4a74308d6021a8f95147034",
+              "groups": {
+                "all": {
+                  "correct": 4,
+                  "total": 12,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 4,
+                    "wrong_answer": 8
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 4,
+                  "total": 12,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 4,
+                    "wrong_answer": 8
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 2,
+                  "total": 3,
+                  "accuracy": 0.6666666666666666,
+                  "verdict_counts": {
+                    "correct": 2,
+                    "wrong_answer": 1
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v04-diag-3-1": "correct",
+                "v04-diag-3-2": "wrong_answer",
+                "v04-diag-3-3": "wrong_answer",
+                "v04-diag-3-4": "correct",
+                "v04-diag-3-5": "wrong_answer",
+                "v04-diag-3-6": "correct",
+                "v04-diag-4-01": "correct",
+                "v04-diag-4-02": "wrong_answer",
+                "v04-diag-4-03": "wrong_answer",
+                "v04-diag-4-04": "wrong_answer",
+                "v04-diag-4-05": "wrong_answer",
+                "v04-diag-4-06": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "41fc647f290bd9101c746c86f3e5f28129135635b4a74308d6021a8f95147034",
+              "groups": {
+                "all": {
+                  "correct": 4,
+                  "total": 12,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 4,
+                    "wrong_answer": 8
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 4,
+                  "total": 12,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 4,
+                    "wrong_answer": 8
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 2,
+                  "total": 3,
+                  "accuracy": 0.6666666666666666,
+                  "verdict_counts": {
+                    "correct": 2,
+                    "wrong_answer": 1
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v04-diag-3-1": "correct",
+                "v04-diag-3-2": "wrong_answer",
+                "v04-diag-3-3": "wrong_answer",
+                "v04-diag-3-4": "correct",
+                "v04-diag-3-5": "wrong_answer",
+                "v04-diag-3-6": "correct",
+                "v04-diag-4-01": "correct",
+                "v04-diag-4-02": "wrong_answer",
+                "v04-diag-4-03": "wrong_answer",
+                "v04-diag-4-04": "wrong_answer",
+                "v04-diag-4-05": "wrong_answer",
+                "v04-diag-4-06": "wrong_answer"
+              }
+            }
+          },
+          "lock_sha256": "a39204db258e34f76c02539040d1c1268c7b80069195ff12a9fff03b207f94d5"
+        },
+        "confirmation": {
+          "run_id": "ministral-v041-confirmation-volume-v01",
+          "report_sha256": "982eded670eaccfeb5475c1d997c56798c444d5a971c82a65dcb9a215549ff81",
+          "case_file_sha256": "17f26c5106d6fe61b52c67b38df22f868382484a3ae2a39eb7cbd92be097d82f",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "wrong_answer": 2,
+                    "correct": 1
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v041-confirm-1-01": "correct",
+                "v041-confirm-1-02": "wrong_answer",
+                "v041-confirm-1-03": "wrong_answer",
+                "v041-confirm-1-04": "correct",
+                "v041-confirm-1-05": "wrong_answer",
+                "v041-confirm-1-06": "wrong_answer",
+                "v041-confirm-2-01": "wrong_answer",
+                "v041-confirm-2-02": "correct",
+                "v041-confirm-2-03": "wrong_answer",
+                "v041-confirm-2-04": "wrong_answer",
+                "v041-confirm-2-05": "wrong_answer",
+                "v041-confirm-2-06": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "wrong_answer": 2,
+                    "correct": 1
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v041-confirm-1-01": "correct",
+                "v041-confirm-1-02": "wrong_answer",
+                "v041-confirm-1-03": "wrong_answer",
+                "v041-confirm-1-04": "correct",
+                "v041-confirm-1-05": "wrong_answer",
+                "v041-confirm-1-06": "wrong_answer",
+                "v041-confirm-2-01": "wrong_answer",
+                "v041-confirm-2-02": "correct",
+                "v041-confirm-2-03": "wrong_answer",
+                "v041-confirm-2-04": "wrong_answer",
+                "v041-confirm-2-05": "wrong_answer",
+                "v041-confirm-2-06": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "cb25442386219d87a656ff94e446927e70f6eec620bcd8a18452f5ce6e3c5252",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "wrong_answer": 2,
+                    "correct": 1
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v041-confirm-1-01": "correct",
+                "v041-confirm-1-02": "wrong_answer",
+                "v041-confirm-1-03": "wrong_answer",
+                "v041-confirm-1-04": "correct",
+                "v041-confirm-1-05": "wrong_answer",
+                "v041-confirm-1-06": "wrong_answer",
+                "v041-confirm-2-01": "wrong_answer",
+                "v041-confirm-2-02": "correct",
+                "v041-confirm-2-03": "wrong_answer",
+                "v041-confirm-2-04": "wrong_answer",
+                "v041-confirm-2-05": "wrong_answer",
+                "v041-confirm-2-06": "wrong_answer"
+              }
+            }
+          },
+          "lock_sha256": "4df9e0bcb340b3544f729b1d78ed73fe36e8f5ff6bdf4685337f370804f56ceb"
+        },
+        "retention": {
+          "run_id": "ministral-v041-retention-v01",
+          "report_sha256": "271637ed1d66f68d61963bbdbb99bff248a5f2d65bb9a00d84fa73eef6a7537a",
+          "case_file_sha256": "76ee7b993f3492ed6b3a0ab89fc53ad7817dabc476368ae53f8bd7f20dc35d08",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+              "groups": {
+                "all": {
+                  "correct": 22,
+                  "total": 22,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 22
+                  }
+                },
+                "family/control flow": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/first_line": {
+                  "correct": 21,
+                  "total": 21,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 21
+                  }
+                },
+                "family/built-in containers": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/function_calls": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/expressions": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/strings": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                },
+                "family/iterators": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                }
+              },
+              "per_row": {
+                "retention-a01": "correct",
+                "retention-a06": "correct",
+                "retention-a08": "correct",
+                "retention-a11": "correct",
+                "retention-b09": "correct",
+                "retention-c01": "correct",
+                "retention-c02": "correct",
+                "retention-c03": "correct",
+                "retention-c04": "correct",
+                "retention-c06": "correct",
+                "retention-c07": "correct",
+                "retention-c08": "correct",
+                "retention-c10": "correct",
+                "retention-c12": "correct",
+                "retention-d03": "correct",
+                "retention-d04": "correct",
+                "retention-d06": "correct",
+                "retention-d07": "correct",
+                "retention-d08": "correct",
+                "retention-d09": "correct",
+                "retention-d12": "correct",
+                "retention-d13": "correct"
+              }
+            },
+            "29": {
+              "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+              "groups": {
+                "all": {
+                  "correct": 22,
+                  "total": 22,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 22
+                  }
+                },
+                "family/control flow": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/first_line": {
+                  "correct": 21,
+                  "total": 21,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 21
+                  }
+                },
+                "family/built-in containers": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/function_calls": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/expressions": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/strings": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                },
+                "family/iterators": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                }
+              },
+              "per_row": {
+                "retention-a01": "correct",
+                "retention-a06": "correct",
+                "retention-a08": "correct",
+                "retention-a11": "correct",
+                "retention-b09": "correct",
+                "retention-c01": "correct",
+                "retention-c02": "correct",
+                "retention-c03": "correct",
+                "retention-c04": "correct",
+                "retention-c06": "correct",
+                "retention-c07": "correct",
+                "retention-c08": "correct",
+                "retention-c10": "correct",
+                "retention-c12": "correct",
+                "retention-d03": "correct",
+                "retention-d04": "correct",
+                "retention-d06": "correct",
+                "retention-d07": "correct",
+                "retention-d08": "correct",
+                "retention-d09": "correct",
+                "retention-d12": "correct",
+                "retention-d13": "correct"
+              }
+            },
+            "43": {
+              "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+              "groups": {
+                "all": {
+                  "correct": 22,
+                  "total": 22,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 22
+                  }
+                },
+                "family/control flow": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/first_line": {
+                  "correct": 21,
+                  "total": 21,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 21
+                  }
+                },
+                "family/built-in containers": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/function_calls": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/expressions": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/strings": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                },
+                "family/iterators": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                }
+              },
+              "per_row": {
+                "retention-a01": "correct",
+                "retention-a06": "correct",
+                "retention-a08": "correct",
+                "retention-a11": "correct",
+                "retention-b09": "correct",
+                "retention-c01": "correct",
+                "retention-c02": "correct",
+                "retention-c03": "correct",
+                "retention-c04": "correct",
+                "retention-c06": "correct",
+                "retention-c07": "correct",
+                "retention-c08": "correct",
+                "retention-c10": "correct",
+                "retention-c12": "correct",
+                "retention-d03": "correct",
+                "retention-d04": "correct",
+                "retention-d06": "correct",
+                "retention-d07": "correct",
+                "retention-d08": "correct",
+                "retention-d09": "correct",
+                "retention-d12": "correct",
+                "retention-d13": "correct"
+              }
+            }
+          },
+          "lock_sha256": "b67f23c1c2d7f877c565de1c82b01e704112781a74b000affda3014a280dec4c"
+        },
+        "fresh": {
+          "run_id": "ministral-v041-fresh-challenger-v01",
+          "report_sha256": "f3848cd54a90ae5f34e2d79851f7591f085cc429e1c44b0d0e582cdbc0c51ea9",
+          "case_file_sha256": "5b5b6af161b21b3d3a5c6a6cd6d48a3fbc336daa46e9f61d7d1e1e625c3d01c9",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "8f1c3040418d067832e12edee42354b1662006512e3c45b76ee6e3deb1062c37",
+              "groups": {
+                "all": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_nested_tag_search": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_zip_overreads_labels": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_intake_dispatch_handoff": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_catalog_prefix_order": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_label_decoder_delegation": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_live_and_saved_prefixes": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_settlement_finally_override": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_packet_sentinel_stop": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_room_path_cycle_guard": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_stamped_list_comparisons": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_remainder_coefficient_unwind": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_aliased_register_closures": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "nested-tag-search": "wrong_answer",
+                "zip-overreads-labels": "wrong_answer",
+                "intake-dispatch-handoff": "wrong_answer",
+                "catalog-prefix-order": "wrong_answer",
+                "label-decoder-delegation": "wrong_answer",
+                "live-and-saved-prefixes": "wrong_answer",
+                "settlement-finally-override": "wrong_answer",
+                "packet-sentinel-stop": "wrong_answer",
+                "room-path-cycle-guard": "wrong_answer",
+                "stamped-list-comparisons": "wrong_answer",
+                "remainder-coefficient-unwind": "wrong_answer",
+                "aliased-register-closures": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "8f1c3040418d067832e12edee42354b1662006512e3c45b76ee6e3deb1062c37",
+              "groups": {
+                "all": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_nested_tag_search": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_zip_overreads_labels": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_intake_dispatch_handoff": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_catalog_prefix_order": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_label_decoder_delegation": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_live_and_saved_prefixes": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_settlement_finally_override": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_packet_sentinel_stop": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_room_path_cycle_guard": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_stamped_list_comparisons": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_remainder_coefficient_unwind": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_aliased_register_closures": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "nested-tag-search": "wrong_answer",
+                "zip-overreads-labels": "wrong_answer",
+                "intake-dispatch-handoff": "wrong_answer",
+                "catalog-prefix-order": "wrong_answer",
+                "label-decoder-delegation": "wrong_answer",
+                "live-and-saved-prefixes": "wrong_answer",
+                "settlement-finally-override": "wrong_answer",
+                "packet-sentinel-stop": "wrong_answer",
+                "room-path-cycle-guard": "wrong_answer",
+                "stamped-list-comparisons": "wrong_answer",
+                "remainder-coefficient-unwind": "wrong_answer",
+                "aliased-register-closures": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "8f1c3040418d067832e12edee42354b1662006512e3c45b76ee6e3deb1062c37",
+              "groups": {
+                "all": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_nested_tag_search": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_zip_overreads_labels": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_intake_dispatch_handoff": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_catalog_prefix_order": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_label_decoder_delegation": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_live_and_saved_prefixes": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_settlement_finally_override": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_packet_sentinel_stop": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_room_path_cycle_guard": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_stamped_list_comparisons": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_remainder_coefficient_unwind": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_aliased_register_closures": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "nested-tag-search": "wrong_answer",
+                "zip-overreads-labels": "wrong_answer",
+                "intake-dispatch-handoff": "wrong_answer",
+                "catalog-prefix-order": "wrong_answer",
+                "label-decoder-delegation": "wrong_answer",
+                "live-and-saved-prefixes": "wrong_answer",
+                "settlement-finally-override": "wrong_answer",
+                "packet-sentinel-stop": "wrong_answer",
+                "room-path-cycle-guard": "wrong_answer",
+                "stamped-list-comparisons": "wrong_answer",
+                "remainder-coefficient-unwind": "wrong_answer",
+                "aliased-register-closures": "wrong_answer"
+              }
+            }
+          },
+          "lock_sha256": "5eddff9ff6376494fbf882f97ed373f9394b7bbd1ae8ef55b97198aa6b3027d8"
+        }
+      }
+    },
+    "v0.4.3": {
+      "adapter_sha256": {
+        "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+        "adapter_model.safetensors": "02ee556c9c638276961e2be47a2a9298f001c6b08777aab0d527cd205dd8cb99"
+      },
+      "splits": {
+        "dev": {
+          "run_id": "ministral-sft-v043-seed42-20261210",
+          "report_sha256": "3a512d11a11bd4f1bff5fd2aaa3484cc8f56c232dcbd1e99c29c84a32b486f23",
+          "case_file_sha256": "f27a6081534c79986212794feb14f04157b9fd1351c00ef2416217011c672fab",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a",
+              "groups": {
+                "all": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_throw_recovery": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_send": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                }
+              },
+              "per_row": {
+                "pilot-06654de12c7ec04c3dac": "correct",
+                "pilot-3ee566bcb66450c98424": "correct",
+                "pilot-6780d98c10919227b05c": "correct",
+                "pilot-a9cabf5928c6299084d7": "correct",
+                "pilot-c3b0cccc5d3604b7a324": "correct",
+                "pilot-e4f6a89989bb7084d758": "correct"
+              }
+            },
+            "29": {
+              "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a",
+              "groups": {
+                "all": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_throw_recovery": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_send": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                }
+              },
+              "per_row": {
+                "pilot-06654de12c7ec04c3dac": "correct",
+                "pilot-3ee566bcb66450c98424": "correct",
+                "pilot-6780d98c10919227b05c": "correct",
+                "pilot-a9cabf5928c6299084d7": "correct",
+                "pilot-c3b0cccc5d3604b7a324": "correct",
+                "pilot-e4f6a89989bb7084d758": "correct"
+              }
+            },
+            "43": {
+              "prediction_sha256": "2dcfcf9836320c14c813f2e1941ccf57973f5939d93a161c0154df375644256a",
+              "groups": {
+                "all": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_throw_recovery": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 6,
+                  "total": 6,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 6
+                  }
+                },
+                "family/generator_send": {
+                  "correct": 3,
+                  "total": 3,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 3
+                  }
+                }
+              },
+              "per_row": {
+                "pilot-06654de12c7ec04c3dac": "correct",
+                "pilot-3ee566bcb66450c98424": "correct",
+                "pilot-6780d98c10919227b05c": "correct",
+                "pilot-a9cabf5928c6299084d7": "correct",
+                "pilot-c3b0cccc5d3604b7a324": "correct",
+                "pilot-e4f6a89989bb7084d758": "correct"
+              }
+            }
+          }
+        },
+        "regression": {
+          "run_id": "ministral-sft-v043-seed42-20261210",
+          "report_sha256": "3a512d11a11bd4f1bff5fd2aaa3484cc8f56c232dcbd1e99c29c84a32b486f23",
+          "case_file_sha256": "cf0d4a55c87c3c892fdfc776ca48b64bd8af240a3b978acb3526e90b42448009",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20",
+              "groups": {
+                "all": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-gather-exception-type": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-task-cancelled": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/asyncio-yield-before-finish": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/generator-exhaustion": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/late-binding-closure": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/mutable-default-arg": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/string-lexicographic-max": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/wrong-base-case": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "asyncio-gather-exception-type": "correct",
+                "asyncio-task-cancelled": "correct",
+                "asyncio-yield-before-finish": "correct",
+                "generator-exhaustion": "correct",
+                "late-binding-closure": "wrong_answer",
+                "mutable-default-arg": "correct",
+                "string-lexicographic-max": "wrong_answer",
+                "wrong-base-case": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20",
+              "groups": {
+                "all": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-gather-exception-type": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-task-cancelled": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/asyncio-yield-before-finish": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/generator-exhaustion": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/late-binding-closure": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/mutable-default-arg": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/string-lexicographic-max": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/wrong-base-case": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "asyncio-gather-exception-type": "correct",
+                "asyncio-task-cancelled": "correct",
+                "asyncio-yield-before-finish": "correct",
+                "generator-exhaustion": "correct",
+                "late-binding-closure": "wrong_answer",
+                "mutable-default-arg": "correct",
+                "string-lexicographic-max": "wrong_answer",
+                "wrong-base-case": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "85973cc2d5f314baf94c217aacb93a204ccf8c7891a650e4964981e6f5fa5e20",
+              "groups": {
+                "all": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-gather-exception-type": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 5,
+                  "total": 8,
+                  "accuracy": 0.625,
+                  "verdict_counts": {
+                    "correct": 5,
+                    "wrong_answer": 3
+                  }
+                },
+                "family/asyncio-task-cancelled": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/asyncio-yield-before-finish": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/generator-exhaustion": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/late-binding-closure": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/mutable-default-arg": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/string-lexicographic-max": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/wrong-base-case": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "asyncio-gather-exception-type": "correct",
+                "asyncio-task-cancelled": "correct",
+                "asyncio-yield-before-finish": "correct",
+                "generator-exhaustion": "correct",
+                "late-binding-closure": "wrong_answer",
+                "mutable-default-arg": "correct",
+                "string-lexicographic-max": "wrong_answer",
+                "wrong-base-case": "wrong_answer"
+              }
+            }
+          }
+        },
+        "original": {
+          "run_id": "ministral-v043-diagnostic-v01",
+          "report_sha256": "5c6678ea20eb7bfe19b98749164560fa7910d2a5bdbf89f77a411699f5266000",
+          "case_file_sha256": "d44159d0d65b97e7f315e11c131687d8af130ac754a8b10880154b554f0242b1",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "b093498daea23ea8e49080579f0c14e8ce0a448ab75a9b3021f4bb7a31c0f38b",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 2,
+                  "total": 3,
+                  "accuracy": 0.6666666666666666,
+                  "verdict_counts": {
+                    "correct": 2,
+                    "wrong_answer": 1
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v04-diag-3-1": "correct",
+                "v04-diag-3-2": "wrong_answer",
+                "v04-diag-3-3": "wrong_answer",
+                "v04-diag-3-4": "correct",
+                "v04-diag-3-5": "wrong_answer",
+                "v04-diag-3-6": "correct",
+                "v04-diag-4-01": "wrong_answer",
+                "v04-diag-4-02": "wrong_answer",
+                "v04-diag-4-03": "wrong_answer",
+                "v04-diag-4-04": "wrong_answer",
+                "v04-diag-4-05": "wrong_answer",
+                "v04-diag-4-06": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "b093498daea23ea8e49080579f0c14e8ce0a448ab75a9b3021f4bb7a31c0f38b",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 2,
+                  "total": 3,
+                  "accuracy": 0.6666666666666666,
+                  "verdict_counts": {
+                    "correct": 2,
+                    "wrong_answer": 1
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v04-diag-3-1": "correct",
+                "v04-diag-3-2": "wrong_answer",
+                "v04-diag-3-3": "wrong_answer",
+                "v04-diag-3-4": "correct",
+                "v04-diag-3-5": "wrong_answer",
+                "v04-diag-3-6": "correct",
+                "v04-diag-4-01": "wrong_answer",
+                "v04-diag-4-02": "wrong_answer",
+                "v04-diag-4-03": "wrong_answer",
+                "v04-diag-4-04": "wrong_answer",
+                "v04-diag-4-05": "wrong_answer",
+                "v04-diag-4-06": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "b093498daea23ea8e49080579f0c14e8ce0a448ab75a9b3021f4bb7a31c0f38b",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 2,
+                  "total": 3,
+                  "accuracy": 0.6666666666666666,
+                  "verdict_counts": {
+                    "correct": 2,
+                    "wrong_answer": 1
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v04-diag-3-1": "correct",
+                "v04-diag-3-2": "wrong_answer",
+                "v04-diag-3-3": "wrong_answer",
+                "v04-diag-3-4": "correct",
+                "v04-diag-3-5": "wrong_answer",
+                "v04-diag-3-6": "correct",
+                "v04-diag-4-01": "wrong_answer",
+                "v04-diag-4-02": "wrong_answer",
+                "v04-diag-4-03": "wrong_answer",
+                "v04-diag-4-04": "wrong_answer",
+                "v04-diag-4-05": "wrong_answer",
+                "v04-diag-4-06": "wrong_answer"
+              }
+            }
+          },
+          "lock_sha256": "f82ce0ac9e9cda8a69dbdb0788dc0154dccdedd6f2dc8ec37c9766c8b3eff990"
+        },
+        "confirmation": {
+          "run_id": "ministral-v043-confirmation-volume-v01",
+          "report_sha256": "817f09130505a54895ff0b2fb7821c8e941daa2c393c04b8edbfae57125c73d7",
+          "case_file_sha256": "17f26c5106d6fe61b52c67b38df22f868382484a3ae2a39eb7cbd92be097d82f",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "08041bac49bc8d88a9b75d4e3faa02b9ce1fd287fe8d37a91f7d01d4903aade5",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "wrong_answer": 2,
+                    "correct": 1
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v041-confirm-1-01": "correct",
+                "v041-confirm-1-02": "wrong_answer",
+                "v041-confirm-1-03": "wrong_answer",
+                "v041-confirm-1-04": "correct",
+                "v041-confirm-1-05": "wrong_answer",
+                "v041-confirm-1-06": "wrong_answer",
+                "v041-confirm-2-01": "wrong_answer",
+                "v041-confirm-2-02": "correct",
+                "v041-confirm-2-03": "wrong_answer",
+                "v041-confirm-2-04": "wrong_answer",
+                "v041-confirm-2-05": "wrong_answer",
+                "v041-confirm-2-06": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "08041bac49bc8d88a9b75d4e3faa02b9ce1fd287fe8d37a91f7d01d4903aade5",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "wrong_answer": 2,
+                    "correct": 1
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v041-confirm-1-01": "correct",
+                "v041-confirm-1-02": "wrong_answer",
+                "v041-confirm-1-03": "wrong_answer",
+                "v041-confirm-1-04": "correct",
+                "v041-confirm-1-05": "wrong_answer",
+                "v041-confirm-1-06": "wrong_answer",
+                "v041-confirm-2-01": "wrong_answer",
+                "v041-confirm-2-02": "correct",
+                "v041-confirm-2-03": "wrong_answer",
+                "v041-confirm-2-04": "wrong_answer",
+                "v041-confirm-2-05": "wrong_answer",
+                "v041-confirm-2-06": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "08041bac49bc8d88a9b75d4e3faa02b9ce1fd287fe8d37a91f7d01d4903aade5",
+              "groups": {
+                "all": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/iterator_reuse_after_partial_drain": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 3,
+                  "total": 12,
+                  "accuracy": 0.25,
+                  "verdict_counts": {
+                    "correct": 3,
+                    "wrong_answer": 9
+                  }
+                },
+                "family/lexical_string_order": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "correct": 1,
+                    "wrong_answer": 2
+                  }
+                },
+                "family/closure_lookup_after_rebinding": {
+                  "correct": 1,
+                  "total": 3,
+                  "accuracy": 0.3333333333333333,
+                  "verdict_counts": {
+                    "wrong_answer": 2,
+                    "correct": 1
+                  }
+                },
+                "family/recursive_termination_boundary": {
+                  "correct": 0,
+                  "total": 3,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 3
+                  }
+                }
+              },
+              "per_row": {
+                "v041-confirm-1-01": "correct",
+                "v041-confirm-1-02": "wrong_answer",
+                "v041-confirm-1-03": "wrong_answer",
+                "v041-confirm-1-04": "correct",
+                "v041-confirm-1-05": "wrong_answer",
+                "v041-confirm-1-06": "wrong_answer",
+                "v041-confirm-2-01": "wrong_answer",
+                "v041-confirm-2-02": "correct",
+                "v041-confirm-2-03": "wrong_answer",
+                "v041-confirm-2-04": "wrong_answer",
+                "v041-confirm-2-05": "wrong_answer",
+                "v041-confirm-2-06": "wrong_answer"
+              }
+            }
+          },
+          "lock_sha256": "5c359bb3a3cefd7f069820b4a6248472e1ae45e32bcbc144b2d5ddaf2196a815"
+        },
+        "retention": {
+          "run_id": "ministral-v043-retention-v01",
+          "report_sha256": "e741bf43c6b71cefa1fad1a8c29fb0541a7f2daa18ebe884e70d67ccaa8529a2",
+          "case_file_sha256": "76ee7b993f3492ed6b3a0ab89fc53ad7817dabc476368ae53f8bd7f20dc35d08",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+              "groups": {
+                "all": {
+                  "correct": 22,
+                  "total": 22,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 22
+                  }
+                },
+                "family/control flow": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/first_line": {
+                  "correct": 21,
+                  "total": 21,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 21
+                  }
+                },
+                "family/built-in containers": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/function_calls": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/expressions": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/strings": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                },
+                "family/iterators": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                }
+              },
+              "per_row": {
+                "retention-a01": "correct",
+                "retention-a06": "correct",
+                "retention-a08": "correct",
+                "retention-a11": "correct",
+                "retention-b09": "correct",
+                "retention-c01": "correct",
+                "retention-c02": "correct",
+                "retention-c03": "correct",
+                "retention-c04": "correct",
+                "retention-c06": "correct",
+                "retention-c07": "correct",
+                "retention-c08": "correct",
+                "retention-c10": "correct",
+                "retention-c12": "correct",
+                "retention-d03": "correct",
+                "retention-d04": "correct",
+                "retention-d06": "correct",
+                "retention-d07": "correct",
+                "retention-d08": "correct",
+                "retention-d09": "correct",
+                "retention-d12": "correct",
+                "retention-d13": "correct"
+              }
+            },
+            "29": {
+              "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+              "groups": {
+                "all": {
+                  "correct": 22,
+                  "total": 22,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 22
+                  }
+                },
+                "family/control flow": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/first_line": {
+                  "correct": 21,
+                  "total": 21,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 21
+                  }
+                },
+                "family/built-in containers": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/function_calls": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/expressions": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/strings": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                },
+                "family/iterators": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                }
+              },
+              "per_row": {
+                "retention-a01": "correct",
+                "retention-a06": "correct",
+                "retention-a08": "correct",
+                "retention-a11": "correct",
+                "retention-b09": "correct",
+                "retention-c01": "correct",
+                "retention-c02": "correct",
+                "retention-c03": "correct",
+                "retention-c04": "correct",
+                "retention-c06": "correct",
+                "retention-c07": "correct",
+                "retention-c08": "correct",
+                "retention-c10": "correct",
+                "retention-c12": "correct",
+                "retention-d03": "correct",
+                "retention-d04": "correct",
+                "retention-d06": "correct",
+                "retention-d07": "correct",
+                "retention-d08": "correct",
+                "retention-d09": "correct",
+                "retention-d12": "correct",
+                "retention-d13": "correct"
+              }
+            },
+            "43": {
+              "prediction_sha256": "bb9b820bcfa4ee10229f7c309cd171913c6343c37cc661bf06d66e786cd396a1",
+              "groups": {
+                "all": {
+                  "correct": 22,
+                  "total": 22,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 22
+                  }
+                },
+                "family/control flow": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/first_line": {
+                  "correct": 21,
+                  "total": 21,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 21
+                  }
+                },
+                "family/built-in containers": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/function_calls": {
+                  "correct": 5,
+                  "total": 5,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 5
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 1,
+                  "total": 1,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 1
+                  }
+                },
+                "family/expressions": {
+                  "correct": 4,
+                  "total": 4,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 4
+                  }
+                },
+                "family/strings": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                },
+                "family/iterators": {
+                  "correct": 2,
+                  "total": 2,
+                  "accuracy": 1.0,
+                  "verdict_counts": {
+                    "correct": 2
+                  }
+                }
+              },
+              "per_row": {
+                "retention-a01": "correct",
+                "retention-a06": "correct",
+                "retention-a08": "correct",
+                "retention-a11": "correct",
+                "retention-b09": "correct",
+                "retention-c01": "correct",
+                "retention-c02": "correct",
+                "retention-c03": "correct",
+                "retention-c04": "correct",
+                "retention-c06": "correct",
+                "retention-c07": "correct",
+                "retention-c08": "correct",
+                "retention-c10": "correct",
+                "retention-c12": "correct",
+                "retention-d03": "correct",
+                "retention-d04": "correct",
+                "retention-d06": "correct",
+                "retention-d07": "correct",
+                "retention-d08": "correct",
+                "retention-d09": "correct",
+                "retention-d12": "correct",
+                "retention-d13": "correct"
+              }
+            }
+          },
+          "lock_sha256": "d19c077aa3d6bc227e5f7363497c6e2953f467475a52f17c10393317eedefa71"
+        },
+        "fresh": {
+          "run_id": "ministral-v043-fresh-challenger-v01",
+          "report_sha256": "9c2f770694fd84d2f69eaa66f4d8fdcb5ad6fc9676956c6dd0c9f91f487282e7",
+          "case_file_sha256": "5b5b6af161b21b3d3a5c6a6cd6d48a3fbc336daa46e9f61d7d1e1e625c3d01c9",
+          "by_seed": {
+            "17": {
+              "prediction_sha256": "2e895d9ad8d7520375785a82dfd3cc56881eea5ccc9ef5b2ae7d4e99ea35551e",
+              "groups": {
+                "all": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_nested_tag_search": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_zip_overreads_labels": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_intake_dispatch_handoff": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_catalog_prefix_order": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_label_decoder_delegation": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_live_and_saved_prefixes": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_settlement_finally_override": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_packet_sentinel_stop": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_room_path_cycle_guard": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_stamped_list_comparisons": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_remainder_coefficient_unwind": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_aliased_register_closures": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "nested-tag-search": "wrong_answer",
+                "zip-overreads-labels": "wrong_answer",
+                "intake-dispatch-handoff": "wrong_answer",
+                "catalog-prefix-order": "wrong_answer",
+                "label-decoder-delegation": "wrong_answer",
+                "live-and-saved-prefixes": "wrong_answer",
+                "settlement-finally-override": "wrong_answer",
+                "packet-sentinel-stop": "wrong_answer",
+                "room-path-cycle-guard": "wrong_answer",
+                "stamped-list-comparisons": "wrong_answer",
+                "remainder-coefficient-unwind": "wrong_answer",
+                "aliased-register-closures": "wrong_answer"
+              }
+            },
+            "29": {
+              "prediction_sha256": "2e895d9ad8d7520375785a82dfd3cc56881eea5ccc9ef5b2ae7d4e99ea35551e",
+              "groups": {
+                "all": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_nested_tag_search": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_zip_overreads_labels": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_intake_dispatch_handoff": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_catalog_prefix_order": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_label_decoder_delegation": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_live_and_saved_prefixes": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_settlement_finally_override": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_packet_sentinel_stop": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_room_path_cycle_guard": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_stamped_list_comparisons": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_remainder_coefficient_unwind": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_aliased_register_closures": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "nested-tag-search": "wrong_answer",
+                "zip-overreads-labels": "wrong_answer",
+                "intake-dispatch-handoff": "wrong_answer",
+                "catalog-prefix-order": "wrong_answer",
+                "label-decoder-delegation": "wrong_answer",
+                "live-and-saved-prefixes": "wrong_answer",
+                "settlement-finally-override": "wrong_answer",
+                "packet-sentinel-stop": "wrong_answer",
+                "room-path-cycle-guard": "wrong_answer",
+                "stamped-list-comparisons": "wrong_answer",
+                "remainder-coefficient-unwind": "wrong_answer",
+                "aliased-register-closures": "wrong_answer"
+              }
+            },
+            "43": {
+              "prediction_sha256": "2e895d9ad8d7520375785a82dfd3cc56881eea5ccc9ef5b2ae7d4e99ea35551e",
+              "groups": {
+                "all": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_nested_tag_search": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "mode/full_stdout": {
+                  "correct": 0,
+                  "total": 12,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 12
+                  }
+                },
+                "family/fresh_zip_overreads_labels": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_intake_dispatch_handoff": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_catalog_prefix_order": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_label_decoder_delegation": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_live_and_saved_prefixes": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_settlement_finally_override": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_packet_sentinel_stop": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_room_path_cycle_guard": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_stamped_list_comparisons": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_remainder_coefficient_unwind": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                },
+                "family/fresh_aliased_register_closures": {
+                  "correct": 0,
+                  "total": 1,
+                  "accuracy": 0.0,
+                  "verdict_counts": {
+                    "wrong_answer": 1
+                  }
+                }
+              },
+              "per_row": {
+                "nested-tag-search": "wrong_answer",
+                "zip-overreads-labels": "wrong_answer",
+                "intake-dispatch-handoff": "wrong_answer",
+                "catalog-prefix-order": "wrong_answer",
+                "label-decoder-delegation": "wrong_answer",
+                "live-and-saved-prefixes": "wrong_answer",
+                "settlement-finally-override": "wrong_answer",
+                "packet-sentinel-stop": "wrong_answer",
+                "room-path-cycle-guard": "wrong_answer",
+                "stamped-list-comparisons": "wrong_answer",
+                "remainder-coefficient-unwind": "wrong_answer",
+                "aliased-register-closures": "wrong_answer"
+              }
+            }
+          },
+          "lock_sha256": "948feee74178a95e163dab733420761c220a00a83509542c69e43f0facf1bcb2"
+        }
+      }
+    }
+  }
+}
