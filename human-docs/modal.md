@@ -69,6 +69,11 @@ Run these from the repository root after setting `MODAL_ENVIRONMENT` and
    4/6 development and 3/8 regression for seeds 17, 29, and 43. See the [run ledger](../agent-docs/PROGRESS.md#four-update-candidate-on-2026-12-09)
    for the original adapter hashes and run link.
 
+For regular candidate training, the [pilot launcher](../competition/output_prediction/evaluation/README.md#publish-trained-versions)
+uses `--train` to save the run on Modal and publish the paired dataset and adapter to the private Hub.
+Use the launcher's `--publish-existing` maintenance mode with the original run ID to recover publication
+from the saved checkpoint. The launcher requires local Hub write access for both modes.
+
 ## Prerequisites for an independent setup
 
 Use this setup for the example apps below. The three competition launchers require

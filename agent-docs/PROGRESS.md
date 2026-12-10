@@ -365,6 +365,19 @@ The raw completions sit beside the reports under `baseline-predictions/` and `ad
 
 ### Final-set status and next action
 
-The v0.1 final set is consumed. The [original pilot comparison](#held-out-comparison-on-2026-12-09) and the [paired full-checkpoint comparison](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-YoWFcqsNIiVGIoyScZHnRN) both used the same six final rows after candidate selection. The base and each adapter scored 0/6 at all three seeds. The full comparison ran on `8d044c66d2c4d4b3d05c8c0cb75e7a26a215830e` with the saved full checkpoint and v0.1 Hub pin. No replacement final split has a verified freeze. This error review used development and regression only and did not rerun final inference. [Full comparison and artifact hashes](https://app.devin.ai/sessions/3b59857e866c4590bd4363accccdad1f)
+The v0.1 final set is consumed. The [original pilot comparison](#held-out-comparison-on-2026-12-09) and the [paired full-checkpoint comparison](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-YoWFcqsNIiVGIoyScZHnRN) both used the same six final rows after candidate selection. The base and each adapter scored 0/6 at all three seeds. The full comparison ran on `8d044c66d2c4d4b3d05c8c0cb75e7a26a215830e` with the saved full checkpoint and v0.1 Hub pin. At the time of this v0.1 review, no replacement final split had a verified freeze. This error review used development and regression only and did not rerun final inference. [Full comparison and artifact hashes](https://app.devin.ai/sessions/3b59857e866c4590bd4363accccdad1f)
 
 **Next cycle — change training-set composition only.** Prepare a size-matched, execution-verified training variant with distinct templates that exercise exception recovery through the final yield and generator state after exhaustion. Keep the base, LoRA recipe, four-update budget, seed, prompt, inference and scorer fixed. Version the variant and audit it for overlap with all evaluation splits. Compare the new adapter, current adapter and base on the same frozen development and regression rows. Use additional base-correct probes on a separately versioned regression check to measure retention before lock. Reassess against the agreed quality criteria. Once a candidate passes, record the code commit, resolved training and inference config hashes, checkpoint hashes, and immutable dataset revision with split hashes before scoring a fresh, family-disjoint final set.
+
+## v0.3 iteration and private Hub publication on 2026-12-10
+
+The size-matched iteration described above is complete. v0.3 leads with 6/6 development and 4/8
+regression at each of seeds 17, 29, and 43. Saved predictions for the matched base and v0.3 replayed
+exactly. The base scored 0/8 on regression, so separately versioned base-correct retention probes
+are still needed before candidate lock. The fresh v0.3 final set is frozen and unscored. The final
+launcher still resolves the consumed v0.1 holdout. [Iteration and split evidence](data/output-prediction-iteration.md)
+
+The private Hub backfill was verified for three dataset tags and four trained adapter tags, including
+the original v0.1 pilot. Each saved run has a Modal receipt with the paired immutable commits. A
+v0.3 retry from the saved checkpoint returned the same pair. Future training runs publish the pair
+after saving the checkpoint and development and regression reports. [Published versions](data/output-prediction-iteration.md#private-hugging-face-versions) · [Operator commands](../competition/output_prediction/evaluation/README.md#publish-trained-versions)

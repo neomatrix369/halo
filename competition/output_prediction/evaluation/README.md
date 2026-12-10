@@ -61,11 +61,12 @@ scoped `HALO_HF_DATASET_READ_TOKEN`. See the [Modal cutover and run history](../
 for earlier jobs and the [Modal smoke tests](../../../human-docs/modal.md#competition-smoke-tests)
 for a repeatable setup check.
 
-Use a unique run ID for each invocation. Run the baseline before training. The training command downloads
-and verifies only the pinned Hub `train` Parquet. Halo 1.3.0 loads a `test` placeholder from the same
-training rows with trainer evaluation disabled. After saving the checkpoint, the separate evaluator loads
-and scores `dev` and `regression` against the canonical scoring references. A `--final` invocation reads
-the final split.
+Use a unique run ID for each training or evaluation run. Run the baseline before training. By default, training
+reads only the pinned v0.1 Hub `train` Parquet. For later freezes, pass the staged dataset's
+`--training-manifest-sha256` and keep the corresponding `splits/<version>` freeze in the checkout.
+Halo 1.3.0 loads a `test` placeholder from the same training rows with trainer evaluation disabled.
+After saving the checkpoint, the separate evaluator scores the pinned v0.1 `dev` and `regression`
+references. Changing the training manifest leaves the evaluation pin at v0.1.
 See the [dataset record](../../../agent-docs/data/output-prediction-dataset.md#halo-sft-and-private-hub-staging)
 for the exact commit and manifest digest.
 
@@ -76,19 +77,54 @@ RUN_SUFFIX="$(date -u +%Y%m%d-%H%M%S)-$$"
 BASE_RUN_ID="pilot-base-$RUN_SUFFIX"
 TRAIN_RUN_ID="pilot-train-$RUN_SUFFIX"
 modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id "$BASE_RUN_ID"
-modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py --run-id "$TRAIN_RUN_ID" --train
+uv run --no-project --python 3.12 --with modal==1.6.4 --with huggingface-hub==1.33.0 \
+  --with datasets==5.0.1 --with pyyaml==6.0.3 \
+  python -m modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py \
+  --run-id "$TRAIN_RUN_ID" --train
 ```
 
 The run directory is `/mnt/halo/evaluations/<run-id>` on Modal. It holds the scorer and parity logs,
-per-seed JSON report, and timings. The reports and `training-data.json` record the dataset commit,
-release manifest hash, and each loaded split's count and Parquet hash. Training also stores the resolved
-recipe, trainer log, and `training/checkpoint-4`. To score a saved checkpoint again, pass its absolute Volume path with
+per-seed JSON report, and timings. For Hub-backed inputs, the data receipts record the commit, release
+manifest digest, and loaded Parquet counts and digests. For a staged training freeze, `training-data.json`
+records the canonical training manifest digest and the `train.jsonl` count and digest. Training also stores
+the resolved recipe, trainer log, and `training/checkpoint-4`. To score a saved checkpoint again, pass its absolute Volume path with
 `--adapter-path`. Local and Hub adapters must declare the pinned base model and base revision in
 `adapter_config.json`. Evaluation fails if PEFT reports incomplete or unexpected adapter tensors.
-After selecting a checkpoint on development and checking regression, add `--final` to score both
-base and selected adapter on final evaluation and regression in one job. The job verifies the
-checkpoint files and pinned base metadata before reading the holdout, checks Halo prompt parity
-on all splits, and reuses the verified dataset downloads for both scores.
+In adapter evaluation mode, `--final` scores the base and selected adapter on final evaluation and
+regression in one job. It currently reads the consumed v0.1 final split. Before scoring a fresh final
+set, lock the candidate and wire the launcher to the selected holdout by immutable revision and hash.
+The job verifies the checkpoint files and pinned base metadata before reading the holdout, checks Halo
+prompt parity on all splits, and reuses the verified dataset downloads for both scores.
+
+### Publish trained versions
+
+`--train` uses the launcher's local Hugging Face login or `HF_TOKEN`. The credential needs write access to the
+[private dataset repo](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon) and the
+[private model repo](https://huggingface.co/neomatrix369/white-circle-halo-hackathon). After the checkpoint and
+its development and regression scores are saved, the launcher verifies the adapter against the scoring report
+and publishes the frozen dataset before publishing the adapter. The dataset tag is its frozen split version.
+The model tag is its run ID, including for repeat training runs on the same dataset. Both commit SHAs are printed
+and saved to `hub-model.json` in the Modal run directory. Use
+`--adapter neomatrix369/white-circle-halo-hackathon --adapter-revision <commit-sha>` with the evaluator.
+
+```mermaid
+flowchart LR
+    run[Modal training and dev/regression] --> saved[Saved checkpoint and reports]
+    saved --> dataset[Verify and tag the private Hub dataset]
+    dataset --> model[Verify and tag the private Hub adapter]
+    model --> receipt[Record both commits on Modal]
+```
+
+To publish a completed run or retry an interrupted upload, use the same Modal environment and pass the
+original run ID. This maintenance command uses the saved checkpoint and reports and runs without GPU
+inference or training.
+
+```bash
+uv run --no-project --python 3.12 --with modal==1.6.4 --with huggingface-hub==1.33.0 \
+  --with datasets==5.0.1 --with pyyaml==6.0.3 \
+  python -m modal run --env "$MODAL_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py \
+  --run-id "$TRAIN_RUN_ID" --publish-existing
+```
 
 Modal writes the raw decoded completions under `baseline-predictions/` or `adapter-predictions/` in the run directory. Each `<split>-seed-<seed>.jsonl` file contains `id`, `completion`, and `finish_reason` (`stop` or `length`) for every row in one split. For direct evaluation, pass `--predictions-dir` with a new directory to write the same files.
 

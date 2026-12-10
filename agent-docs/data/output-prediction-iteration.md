@@ -74,3 +74,16 @@ The checkpoint and evidence are under `halo-runs:/evaluations/ministral-sft-v03-
 | `timing.json` | `b7d007eb03f2d9c6afc1ae1ac6ca29cd5abc13fd2b5afadcfacac87056802b74` |
 
 **Decision — complete this iteration with v0.3 as the leading candidate.** The controlled run closed the development recovery gap. The matched base scored 0/8 on regression, so the suite has no base-correct cases to test retention. Before locking, evaluate retention on separately versioned base-correct probes. The four remaining regression misses, including iterator exhaustion, are evidence for any later data change. The six fresh final cases (SHA-256 `579e2d5f6307c7d84da7bd659c3ef6c9ff2ec5fbadabe9ba7f355cc7caf53a49`) remain unscored. The Modal final entry point still resolves the v0.1 data pin and must be pointed at the chosen fresh freeze before a new final run. Phase 6 awaits candidate lock and a fresh final result.
+
+## Private Hugging Face versions
+
+| Dataset tag and commit | Modal run and model tag | Model commit |
+| --- | --- | --- |
+| [v0.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/4f17a719e8bc51fb6c12cbae84ec1610e834f594) | `ministral-pilot-v01-20261209` | [`2cea3e4`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/2cea3e4c31305c3f91c9d0a604673feaf15e084c) |
+| [v0.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/4f17a719e8bc51fb6c12cbae84ec1610e834f594) | `ministral-sft-v01-seed42-20261209` | [`a4139d7`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/a4139d74e17493186b400977c786b95b57ddf4b3) |
+| [v0.2](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/5befca96162e77c1612b57188b56c36befa6a991) | `ministral-sft-v02-seed42-20261209` | [`d24a2d4`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/d24a2d4b57f1de56c39cf11766178cdbbe56d202) |
+| [v0.3](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/64ed84f0ebed0760d320d2405a015b1a32034a4c) | `ministral-sft-v03-seed42-20261209` | [`0be8c9c`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/0be8c9ce49a6032efa32c68eec59ad0455f1a2c2) |
+
+The original pilot ran in `neomatrix369/main`. Its published checkpoint came from the verified copy on the competition Volume. The pilot's Hub provenance records the frozen v0.1 JSONL digest. The dataset commit link for that pilot is in its Modal receipt.
+
+Each `halo-runs:/evaluations/<run-id>/hub-model.json` records both immutable Hub revisions and their tags. The v0.2 and v0.3 data releases include the exact canonical files along with the Parquet splits. The uploaded adapter bytes match the hashes recorded by development and regression evaluation. See [Publish trained versions](../../competition/output_prediction/evaluation/README.md#publish-trained-versions) for the automatic upload and recovery commands.
