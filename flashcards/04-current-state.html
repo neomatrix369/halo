@@ -96,8 +96,8 @@
     .results-chart .labels { fill: var(--muted); font-size: 21px; }
     .results-chart .current { fill: var(--accent); }
     .results-chart .track { stroke: var(--rule); stroke-width: 3; }
-    .results-chart .prior { stroke: var(--ink); stroke-width: 3; }
-    .results-chart .latest { stroke: var(--accent); stroke-width: 3; }
+    .results-chart .comparison { stroke: var(--ink); stroke-width: 3; }
+    .results-chart .selected { stroke: var(--accent); stroke-width: 3; }
     .status {
       display: grid;
       align-content: center;
@@ -122,46 +122,46 @@
         <span>Current state</span>
       </header>
       <div>
-        <h1 id="headline">v0.3 leads on development</h1>
-        <p class="lede">Same cases and three matched seeds across all four runs.</p>
+        <h1 id="headline">v0.4.1 stays selected</h1>
+        <p class="lede">Historical scores held across three matched seeds.</p>
       </div>
       <div class="scorecard">
         <figure>
-          <div class="score">6/6</div>
-          <p class="score-caption">Exact stdout matches on development at each seed</p>
+          <div class="score">0/6</div>
+          <p class="score-caption">Sealed full-stdout cases · one pass at seed 17</p>
           <svg class="results-chart" viewBox="0 0 552 148" role="img" aria-labelledby="results-title results-description">
-            <title id="results-title">Matched exact stdout scores from base to v0.3</title>
-            <desc id="results-description">Development: base 0 of 6, v0.1 4 of 6, v0.2 4 of 6, v0.3 6 of 6. Regression: base 0 of 8, v0.1 3 of 8, v0.2 4 of 8, v0.3 4 of 8. Scores were the same at all three seeds.</desc>
+            <title id="results-title">Matched scores on historical development and regression</title>
+            <desc id="results-description">Development: base 0 of 6, v0.3 6 of 6, selected v0.4.1 6 of 6, v0.4.4 6 of 6. Regression: base 0 of 8, v0.3 4 of 8, selected v0.4.1 5 of 8, v0.4.4 4 of 8. Scores matched at seeds 17, 29 and 43.</desc>
             <g class="labels">
               <text x="156" y="23">Base</text>
-              <text x="259" y="23">v0.1</text>
-              <text x="362" y="23">v0.2</text>
-              <text x="465" y="23" class="current">v0.3</text>
+              <text x="259" y="23">v0.3</text>
+              <text x="362" y="23" class="current">v0.4.1</text>
+              <text x="465" y="23">v0.4.4</text>
               <text x="0" y="68">Development</text>
               <text x="0" y="120">Regression</text>
             </g>
             <path class="track" d="M156 81h72m31 0h72m31 0h72m31 0h72M156 133h72m31 0h72m31 0h72m31 0h72"/>
-            <path class="prior" d="M259 81h48m55 0h48M259 133h27m76 0h36"/>
-            <path class="latest" d="M465 81h72M465 133h36"/>
-            <text x="156" y="68">0/6</text><text x="259" y="68">4/6</text><text x="362" y="68">4/6</text><text class="current" x="465" y="68">6/6</text>
-            <text x="156" y="120">0/8</text><text x="259" y="120">3/8</text><text x="362" y="120">4/8</text><text class="current" x="465" y="120">4/8</text>
+            <path class="comparison" d="M259 81h72M465 81h72M259 133h36M465 133h36"/>
+            <path class="selected" d="M362 81h72M362 133h45"/>
+            <text x="156" y="68">0/6</text><text x="259" y="68">6/6</text><text class="current" x="362" y="68">6/6</text><text x="465" y="68">6/6</text>
+            <text x="156" y="120">0/8</text><text x="259" y="120">4/8</text><text class="current" x="362" y="120">5/8</text><text x="465" y="120">4/8</text>
           </svg>
         </figure>
         <div class="status">
           <section>
-            <h2>Done</h2>
-            <p>v0.3 closed both development recovery misses. Its adapter and dataset are versioned on Hugging Face.</p>
+            <h2>Why v0.4.1 stays</h2>
+            <p>It kept 22/22 base-correct cases. With twice the training data, v0.4.4 gained no cases and lost one regression pass.</p>
           </section>
           <section>
             <h2>Next</h2>
-            <p>Check retention on cases the base gets right, then lock the candidate and score the fresh holdout.</p>
-            <p class="placeholder">[PLACEHOLDER: fresh holdout score]</p>
+            <p>The public judge rerun and artifact packaging are pending.</p>
+            <p class="placeholder">[PLACEHOLDER: public judge score]</p>
           </section>
         </div>
       </div>
       <footer class="foot">
-        <span>Run results · <a href="https://github.com/neomatrix369/halo-private/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a> &nbsp; v0.3 adapter · <a href="https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/0be8c9ce49a6032efa32c68eec59ad0455f1a2c2">0be8c9</a></span>
-        <span>Dec 9, 2026</span>
+        <span>Sealed result · <a href="https://github.com/neomatrix369/halo-private/blob/931e0cc2249b7ffa18643dae3becb933b4ed03b3/competition/output_prediction/evaluation/v0.4.1-final-result.json">931e0c</a> &nbsp; Scaling · <a href="https://github.com/neomatrix369/halo-private/blob/6070c8de5778a48ca9c46e73fe6dc0911427566d/agent-docs/data/output-prediction-v0.4.4.md#matched-results">6070c8</a> &nbsp; Selected adapter · <a href="https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/3c8855353bb4bab636067d833872cd87437f5cc1">3c8855</a></span>
+        <span>Dec 10, 2026</span>
       </footer>
     </main>
   </div>
