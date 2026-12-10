@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current state | Halo post-training</title>
+  <style>
+    :root {
+      --paper: #faf9f5;
+      --ink: #151b26;
+      --muted: #485564;
+      --accent: #16518e;
+      --rule: #a6b0ba;
+      --soft: #e9eff5;
+      --serif: Georgia, "Bitstream Charter", serif;
+      --sans: "Avenir Next", "Trebuchet MS", "Liberation Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      background: #212831;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    .frame {
+      width: min(100vw, 177.7778vh);
+      container-type: inline-size;
+    }
+    .slide {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 1.75cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.25cqw 5cqw 2.8cqw;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .slide.dark {
+      --paper: #000;
+      --ink: #f5f5f5;
+      --muted: #c0c8d2;
+      --accent: #7dbdff;
+      --rule: #6e7b8a;
+      --soft: #202a35;
+    }
+    :where(h1, h2, p, ol, figure) { margin: 0; }
+    .mast, .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2cqw;
+      color: var(--muted);
+    }
+    .mast {
+      padding-bottom: 1.05cqw;
+      border-bottom: 1px solid var(--rule);
+      font-size: 1.48cqw;
+      font-weight: 600;
+    }
+    .foot {
+      padding-top: 1.05cqw;
+      border-top: 1px solid var(--rule);
+      font-size: 1.35cqw;
+      line-height: 1.25;
+    }
+    .foot a { color: inherit; text-underline-offset: 0.2em; }
+    h1 {
+      font: 400 5.5cqw / 1.02 var(--serif);
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font: 700 2.18cqw / 1.17 var(--sans);
+      letter-spacing: -0.022em;
+    }
+    p, li { font-size: 1.84cqw; line-height: 1.33; }
+    .lede {
+      max-width: 66cqw;
+      margin-top: 0.95cqw;
+      color: var(--muted);
+      font-size: 2.04cqw;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    .scorecard {
+      display: grid;
+      grid-template-columns: 1.24fr 1fr;
+      align-self: center;
+      align-items: center;
+      gap: 4cqw;
+    }
+    .score { font: 400 8.9cqw / 0.94 var(--serif); color: var(--accent); }
+    .score-caption { margin: 0.55cqw 0 1.6cqw; color: var(--muted); }
+    .results-chart { font: 600 23px var(--sans); fill: var(--ink); }
+    .results-chart .labels { fill: var(--muted); font-size: 21px; }
+    .results-chart .current { fill: var(--accent); }
+    .results-chart .track { stroke: var(--rule); stroke-width: 3; }
+    .results-chart .prior { stroke: var(--ink); stroke-width: 3; }
+    .results-chart .latest { stroke: var(--accent); stroke-width: 3; }
+    .status {
+      display: grid;
+      align-content: center;
+      gap: 1.8cqw;
+      padding: 0.4cqw 0 0.4cqw 3.8cqw;
+      border-left: 1px solid var(--rule);
+    }
+    .status p { margin-top: 0.52cqw; color: var(--muted); }
+    .status .placeholder { color: var(--accent); font-size: 1.46cqw; margin-top: 0.8cqw; }
+    @page { size: 16in 9in; margin: 0; }
+    @media print {
+      body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .frame { width: 16in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide dark" aria-labelledby="headline">
+      <header class="mast">
+        <span>White Circle Halo Competition</span>
+        <span>Current state</span>
+      </header>
+      <div>
+        <h1 id="headline">v0.3 leads on development</h1>
+        <p class="lede">Same cases and three matched seeds across all four runs.</p>
+      </div>
+      <div class="scorecard">
+        <figure>
+          <div class="score">6/6</div>
+          <p class="score-caption">Exact stdout matches on development at each seed</p>
+          <svg class="results-chart" viewBox="0 0 552 148" role="img" aria-labelledby="results-title results-description">
+            <title id="results-title">Matched exact stdout scores from base to v0.3</title>
+            <desc id="results-description">Development: base 0 of 6, v0.1 4 of 6, v0.2 4 of 6, v0.3 6 of 6. Regression: base 0 of 8, v0.1 3 of 8, v0.2 4 of 8, v0.3 4 of 8. Scores were the same at all three seeds.</desc>
+            <g class="labels">
+              <text x="156" y="23">Base</text>
+              <text x="259" y="23">v0.1</text>
+              <text x="362" y="23">v0.2</text>
+              <text x="465" y="23" class="current">v0.3</text>
+              <text x="0" y="68">Development</text>
+              <text x="0" y="120">Regression</text>
+            </g>
+            <path class="track" d="M156 81h72m31 0h72m31 0h72m31 0h72M156 133h72m31 0h72m31 0h72m31 0h72"/>
+            <path class="prior" d="M259 81h48m55 0h48M259 133h27m76 0h36"/>
+            <path class="latest" d="M465 81h72M465 133h36"/>
+            <text x="156" y="68">0/6</text><text x="259" y="68">4/6</text><text x="362" y="68">4/6</text><text class="current" x="465" y="68">6/6</text>
+            <text x="156" y="120">0/8</text><text x="259" y="120">3/8</text><text x="362" y="120">4/8</text><text class="current" x="465" y="120">4/8</text>
+          </svg>
+        </figure>
+        <div class="status">
+          <section>
+            <h2>Done</h2>
+            <p>v0.3 closed both development recovery misses. Regression held at 4/8.</p>
+          </section>
+          <section>
+            <h2>Next</h2>
+            <p>Check retention on cases the base gets right, then lock the candidate and score the fresh holdout.</p>
+            <p class="placeholder">[PLACEHOLDER: fresh holdout score]</p>
+          </section>
+        </div>
+      </div>
+      <footer class="foot">
+        <span>Run results · <a href="https://github.com/neomatrix369/halo-private/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a></span>
+        <span>Dec 9, 2026</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

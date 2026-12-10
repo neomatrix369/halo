@@ -42,6 +42,8 @@ the [`competition` branch](https://github.com/whitecircle/halo/tree/competition#
   competition Discord or at halo@whitecircle.ai. A loophole in a track's benchmark, or a bug that
   changes a track's score, goes to them too and not into a public issue (Terms, section 5.2).
 - Issues and pull requests here are public, so every team can read what you post in them.
+- When a change affects a milestone, a pivot, or the current state of the `ft-mistral` project, update
+  the matching [project flashcard](flashcards/README.md) and its evidence reference in the same change.
 
 ## The one rule
 

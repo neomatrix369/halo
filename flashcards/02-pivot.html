@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Key pivot | Halo post-training</title>
+  <style>
+    :root {
+      --paper: #faf9f5;
+      --ink: #151b26;
+      --muted: #485564;
+      --accent: #16518e;
+      --rule: #a6b0ba;
+      --soft: #e9eff5;
+      --serif: Georgia, "Bitstream Charter", serif;
+      --sans: "Avenir Next", "Trebuchet MS", "Liberation Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      background: #212831;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    .frame {
+      width: min(100vw, 177.7778vh);
+      container-type: inline-size;
+    }
+    .slide {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 2.25cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.25cqw 5cqw 2.8cqw;
+      background: var(--paper);
+    }
+    :where(h1, h2, p, ol, figure) { margin: 0; }
+    .mast, .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2cqw;
+      color: var(--muted);
+    }
+    .mast {
+      padding-bottom: 1.05cqw;
+      border-bottom: 1px solid var(--rule);
+      font-size: 1.48cqw;
+      font-weight: 600;
+    }
+    .foot {
+      padding-top: 1.05cqw;
+      border-top: 1px solid var(--rule);
+      font-size: 1.35cqw;
+      line-height: 1.25;
+    }
+    .foot a { color: inherit; text-underline-offset: 0.2em; }
+    h1 {
+      font: 400 5.5cqw / 1.02 var(--serif);
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font: 700 2.18cqw / 1.17 var(--sans);
+      letter-spacing: -0.022em;
+    }
+    p, li { font-size: 1.84cqw; line-height: 1.33; }
+    .lede {
+      max-width: 66cqw;
+      margin-top: 0.95cqw;
+      color: var(--muted);
+      font-size: 2.04cqw;
+    }
+    .section-label {
+      display: block;
+      margin-bottom: 0.65cqw;
+      color: var(--accent);
+      font-size: 1.47cqw;
+      font-weight: 700;
+    }
+    .figure { align-self: center; }
+    svg { display: block; width: 100%; height: auto; }
+    .stroke { fill: none; stroke: var(--ink); }
+    .accent-stroke { fill: none; stroke: var(--accent); }
+    .guide { fill: none; stroke: var(--rule); }
+    .retained { fill: var(--soft); stroke: var(--rule); }
+    .accent-fill { fill: var(--accent); }
+    .soft-fill { fill: var(--soft); }
+    .paper-fill { fill: var(--paper); }
+    .comparison {
+      display: grid;
+      align-self: center;
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 4cqw;
+      row-gap: 1.9cqw;
+    }
+    .comparison article:nth-child(2) {
+      padding-left: 3.3cqw;
+      border-left: 1px solid var(--rule);
+    }
+    .comparison p { margin-top: 0.52cqw; color: var(--muted); }
+    .comparison svg { grid-column: 1 / -1; width: 100%; }
+    @page { size: 16in 9in; margin: 0; }
+    @media print {
+      body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .frame { width: 16in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide" aria-labelledby="headline">
+      <header class="mast">
+        <span>White Circle Halo Competition</span>
+        <span>Key pivot</span>
+      </header>
+      <div>
+        <h1 id="headline">Why we changed the training mix</h1>
+        <p class="lede">Four development wins came from removing extra newlines. Recovery and exhaustion errors still needed work.</p>
+      </div>
+      <section class="comparison" aria-label="Training mix before and after">
+        <article>
+          <span class="section-label">Before / v0.1</span>
+          <h2>Original pilot mix</h2>
+          <p>The adapter still missed the final yield after recovery and reused a spent generator.</p>
+        </article>
+        <article>
+          <span class="section-label">After / v0.3</span>
+          <h2>Replace four of 12 examples</h2>
+          <p>Add targeted recovery and exhaustion cases. Keep the model, prompt and training recipe fixed.</p>
+        </article>
+        <svg viewBox="0 0 1200 90" role="img" aria-labelledby="mix-title mix-description" stroke-width="2.5">
+          <title id="mix-title">Four replacements in a size-matched training set</title>
+          <desc id="mix-description">The first eight blocks are retained. The last four outlined blocks on the left are replaced by four blue blocks on the right.</desc>
+          <defs>
+            <rect id="example" width="32" height="50" rx="4"/>
+            <g id="retained" class="retained">
+              <use href="#example" x="0"/><use href="#example" x="42"/><use href="#example" x="84"/><use href="#example" x="126"/>
+              <use href="#example" x="168"/><use href="#example" x="210"/><use href="#example" x="252"/><use href="#example" x="294"/>
+            </g>
+            <g id="changed">
+              <use href="#example" x="336"/><use href="#example" x="378"/><use href="#example" x="420"/><use href="#example" x="462"/>
+            </g>
+          </defs>
+          <use href="#retained" y="20"/>
+          <use href="#changed" y="20" class="accent-stroke" stroke-dasharray="5 5"/>
+          <path class="accent-stroke" d="M557 45h90m-13-12 13 12-13 12"/>
+          <use href="#retained" x="656" y="20"/>
+          <use href="#changed" x="656" y="20" class="accent-fill"/>
+        </svg>
+      </section>
+      <footer class="foot">
+        <span>Error review · <a href="https://github.com/neomatrix369/halo-private/commit/84ec012cb2b553d23be07695a32980ccf1a8f785">84ec01</a> &nbsp; Dataset revision · <a href="https://github.com/neomatrix369/halo-private/commit/2ac502f71b515b5bcb6a964b8c2eec763fd1eb57">2ac502</a></span>
+        <span>Dec 9, 2026</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
