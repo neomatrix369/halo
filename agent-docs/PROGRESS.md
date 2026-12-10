@@ -387,3 +387,22 @@ after saving the checkpoint and development and regression reports. [Published v
 Replaced one v0.4.1 asyncio training example in place with a recursive return trace. The staged freeze had 15 rows. Seed 42 completed six updates and two epochs with the v0.4.1 recipe on one H100. The completed checkpoint is `halo-runs:/evaluations/ministral-sft-v043-seed42-20261210/training/checkpoint-6`. Modal metered $0.76989 before credits across training and five new evaluation jobs. [Iteration record](data/output-prediction-iteration.md#v043-one-row-recursion-challenger-on-2026-12-10) · [Run evidence](../competition/output_prediction/evaluation/v0.4.3-comparison.json)
 
 At inference seeds 17, 29, and 43, both adapters scored 0/12 on the fresh panel and retained 22/22 base-correct cases. v0.4.3 kept the same development, regression, and confirmation passes. It lost the original lexical-order control `v04-diag-4-01`. Replay reproduced all 360 verdicts. **v0.4.1 remains selected.** The first seed failed promotion, so the second training seed and new sealed-final evaluation remain gated.
+
+## v0.4.1 reproduction and public Hub release on 2026-12-10
+
+Two clean, network-disabled CPU builds reproduced all 29 labels and the staged 15-row SFT payload. PyArrow 26.0.1 reproduced the published release manifest and Parquet bytes. The locked PyArrow 24.0.0 produced identical typed rows and schema metadata with different Parquet hashes. Three re-executed examples needed their archived Python build strings to reproduce the canonical JSONL bytes. The audit reused the retired final split's recorded overlap aggregate. [Dataset audit](https://app.devin.ai/sessions/00c00527f2fd4c8895c4b319ad2ca70f)
+
+On a fresh H100, the pinned base and saved v0.4.1 adapter reproduced the following exact-match counts at each of seeds 17, 29, and 43. Two offline scoring implementations agreed on all 288 completions and all 21 available historical prediction-file hashes matched. The worker took 168.565 seconds. The historical sealed final scored 0/6 in one run at seed 17 and was excluded from these checks. [H100 run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-jhT4m2vJEIJV0Q62JBlbwv) · [Sealed result metadata](../competition/output_prediction/evaluation/v0.4.1-final-result.json)
+
+| Split | Pinned base | v0.4.1 adapter |
+|---|---:|---:|
+| Development | 0/6 | 6/6 |
+| Regression | 0/8 | 5/8 |
+| Original diagnostics | 0/12 | 4/12 |
+| Base-correct retention | 22/22 | 22/22 |
+
+The release uses dedicated Hub repositories. The dataset contains only train, development, and regression. The adapter preserves the checkpoint, provenance, and resolved six-update recipe. A download from an empty cache without a Hub token matched the expected SHA-256 for all 16 published files. The private staging histories contain older evaluation splits and retain their original visibility. [Public dataset at `090bd911b30d14b34aa3e80b91fdad362e42044b`](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) · [Public adapter at `f47edd8bd539aaf7bf191f5fe879368168f85d8d`](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d)
+
+A second fresh H100 downloaded the pinned base, dataset and adapter from the public Hub without a Hub token or mounted cache. Development and regression matched the table at all three seeds. Two offline scorers agreed on all 84 completions, and all 12 prediction-file hashes matched the historical record. The app took 2m 52s end to end, including a 60.5-second cold base download. [Public-input H100 run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-0IIPJr9b2krRfmBG4e134W)
+
+The draft still needs a `run.command` executable on both the official base and the submission checkout. Its formal result and evaluation fields still describe the v0.1 pilot. [Judge audit](https://app.devin.ai/sessions/eb4a09feafea480097220ebc22a3db89)
