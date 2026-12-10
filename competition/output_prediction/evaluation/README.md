@@ -1,5 +1,7 @@
 # Python output evaluation
 
+For the selected v0.4.1 commands and pinned artifacts, start with the [private reproduction runbook](../README.md).
+
 The [iteration record](../../../agent-docs/data/output-prediction-iteration.md) tracks the selected candidate and prior comparisons. The original baseline used the frozen v0.1 pilot. The [dataset record](../../../agent-docs/data/output-prediction-dataset.md#frozen-splits) holds the raw-byte SHA-256 digests, counts, provenance, and overlap evidence. The evaluator pins that manifest's digest in `inference.json` and verifies all four split files. The v0.1 development split covers 6 generator cases (6 full stdout). Its final split covers 6 asyncio cases (3 full stdout, 3 first line). Its general-Python regression smoke set covers 8 source cases (8 full stdout) across core Python, generators, and asyncio. The v0.1 final set measures two asyncio families, so scores cannot establish broad Python or generator gains.
 
 The [v0.4.4 run record](../../../agent-docs/data/output-prediction-v0.4.4.md) and [case-level comparison](v0.4.4-comparison.json) document the 30-row challenger. The fresh development, regression, and blind diagnostic panels contain 6, 8, and 12 cases respectively. The challenger failed promotion, so v0.4.1 remains the fallback. The separate 12-case final panel is sealed and unscored.
@@ -193,7 +195,7 @@ uv run --no-project --python 3.12 --with modal==1.6.4 --with huggingface-hub==1.
 
 Modal writes the raw decoded completions under `baseline-predictions/` or `adapter-predictions/` in the run directory. Each `<split>-seed-<seed>.jsonl` file contains `id`, `completion`, and `finish_reason` (`stop` or `length`) for every row in one split. For direct evaluation, pass `--predictions-dir` with a new directory to write the same files.
 
-With `BASE_RUN_ID` set to the saved baseline run ID, download a file from the Volume and rescore it against the frozen references without model inference.
+For a saved v0.1 baseline, set `BASE_RUN_ID` and rescore a prediction file against the scorer CLI's default v0.1 manifest. For a later freeze, use the explicit manifest and digest in the Python scorer API, as in the [v0.4.1 final replay](#replay-the-selected-v041-final).
 
 ```bash
 modal volume get --env "$MODAL_ENVIRONMENT" halo-runs \
@@ -232,8 +234,8 @@ modal run --env "$MODAL_ENVIRONMENT" -m competition.output_prediction.evaluation
 A successful retry reuses the same W&B ID and checks the current metrics before reporting success.
 Custom experiment launchers can include `modal_tracking.app` and call `sync_saved_run` after their
 Volume commit, then pass the returned receipt to `require_sync` to surface a failed upload.
-Standalone `evaluate` still requires `--wandb` for non-sealed reports. The standalone SFT YAML uses
-`report_to: none` for credential-free judging.
+Standalone `evaluate` syncs only when invoked with `--wandb`. The standalone SFT YAML uses
+`report_to: none`.
 
 **Historical recovery (2026-12-10).** The backfill verified 166 records in the
 [private W&B project](https://wandb.ai/sadhak001/halo-output-prediction). The batch included 46 evaluation,

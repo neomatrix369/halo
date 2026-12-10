@@ -23,7 +23,7 @@ The selected private v0.4.1 adapter scored 6/6 on development and 5/8 on regress
 
 ## How to reproduce
 
-The private workflow stages the frozen data, trains the adapter on one H100, and compares it with the base model using the saved checkpoint. A clean private checkout reproduced the six sealed verdicts from the saved predictions. [Training recipe](output_prediction/halo_sft/sft_lora_four_update_h100.yaml) · [Private Modal commands](output_prediction/evaluation/README.md#private-modal-pilot) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
+The v0.4.1 private runbook covers generation and execution labeling from a clean checkout, six-update training on one H100, and the same evaluation command for the base and adapter. A clean private checkout reproduced the six sealed verdicts from saved predictions. [v0.4.1 runbook](output_prediction/README.md) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
 
 ## What it builds on
 
@@ -31,7 +31,7 @@ The private workflow stages the frozen data, trains the adapter on one H100, and
 
 ## Limits
 
-v0.4.1’s gain on the first independent diagnostic panel did not repeat on the confirmation panel. The tokenless judge command and public artifact links are pending.
+v0.4.1’s gain on the first independent diagnostic panel did not repeat on the confirmation panel. The public Hub data and adapter passed a tokenless H100 evaluation. The official rerun command must also work on the unmodified Halo base, which lacks the participant’s code. The public-fork submission remains pending. [Official judge rerun](output_prediction/README.md#official-judge-rerun)
 
 ## Acknowledgment
 

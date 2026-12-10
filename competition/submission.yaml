@@ -54,7 +54,7 @@ base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: ""       # See output_prediction/README.md for the official rerun blocker.
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -166,8 +166,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents:
   - {name: "Devin", model: "Devin (Cognition AI)"}
-notes: "The result block records the original matched v0.1 baseline. The newer private candidate and its saved-prediction replay are documented in agent-docs/data/output-prediction-iteration.md."
-limitations: "The selected private candidate improved on the original diagnostic panel. The gain did not repeat on the confirmation panel. The public artifact links and tokenless judge rerun remain pending."
+notes: "The result and finetune commands record the original matched v0.1 pilot. See competition/output_prediction/README.md for the selected v0.4.1 private reproduction commands and public artifact revisions."
+limitations: "The selected candidate's gain on the original diagnostic panel did not repeat on the confirmation panel. Public inputs passed tokenless H100 evaluation. The unmodified official base lacks the participant entry points, so the official judge command and public-fork submission remain pending."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
