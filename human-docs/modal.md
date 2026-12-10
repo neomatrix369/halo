@@ -49,7 +49,7 @@ Run these from the repository root after setting `MODAL_ENVIRONMENT` and
 
    ```bash
    modal run --env "$MODAL_ENVIRONMENT" scripts/profiling/modal_sft_smoke.py \
-     --recipe ministral3 --wandb-mode disabled
+     --recipe ministral3
    ```
 
    Look for `checkpoint-2` under `/mnt/halo/checkpoints/` followed by the `generated` event.
@@ -62,12 +62,13 @@ Run these from the repository root after setting `MODAL_ENVIRONMENT` and
    RUN_ID="modal-adapter-smoke-$(date -u +%Y%m%d-%H%M%S)-$$"
    env -u HALO_HF_DATASET_READ_TOKEN modal run --env "$MODAL_ENVIRONMENT" \
      competition/output_prediction/evaluation/modal_pilot.py \
-     --run-id "$RUN_ID" --adapter-path "$ADAPTER_PATH" --wandb-mode disabled
+     --run-id "$RUN_ID" --adapter-path "$ADAPTER_PATH"
    ```
 
    Look for successful scorer and prompt parity checks. The saved `adapter.json` should reproduce
    4/6 development and 3/8 regression for seeds 17, 29, and 43. See the [run ledger](../agent-docs/PROGRESS.md#four-update-candidate-on-2026-12-09)
-   for the original adapter hashes and run link.
+   for the original adapter hashes and run link. Both candidate and SFT smoke launches write
+   `wandb-receipt.json` after syncing the saved results. See [W&B maintenance and retry commands](../competition/output_prediction/evaluation/README.md#weights--biases).
 
 For regular candidate training, the [pilot launcher](../competition/output_prediction/evaluation/README.md#publish-trained-versions)
 uses `--train` to save the run on Modal and publish the paired dataset and adapter to the private Hub.

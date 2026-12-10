@@ -40,7 +40,7 @@ modal volume put --env "$HALO_ENVIRONMENT" halo-runs \
   "$HALO_SPLITS/$HALO_RELEASE/manifest.json" "/datasets/$HALO_MANIFEST_SHA/"
 env -u HALO_HF_DATASET_READ_TOKEN HALO_MODAL_MOUNT=/mnt/halo-runs MODAL_IMAGE_BUILDER_VERSION=2025.06 \
   modal run --env "$HALO_ENVIRONMENT" competition/output_prediction/evaluation/modal_pilot.py \
-  --run-id "$HALO_RUN_ID" --train --wandb-mode disabled --training-manifest-sha256 "$HALO_MANIFEST_SHA"
+  --run-id "$HALO_RUN_ID" --train --training-manifest-sha256 "$HALO_MANIFEST_SHA"
 ```
 
 The two uploads are needed only for a fresh mount. Use a new run ID for a reproduced run. The run directory stores the resolved config, training-data receipt, logs, report, raw predictions and checkpoint.
@@ -169,9 +169,12 @@ Replaying all 360 completions reproduced the saved verdicts at inference seeds 1
 | [v0.4](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/0be5d0fe0374640e9fe50ff8da75c3867df9a795) | `ministral-sft-v04-seed42-20261210` | [`eade3c2`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/eade3c2cac7ddccbfd207608fd0b32b3b3144444) |
 | [v0.4.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/c0948811ac4c3e5fc0aa132a73ff2c37d0156046) | `ministral-sft-v041-seed42-20261210` | [`3c88553`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/3c8855353bb4bab636067d833872cd87437f5cc1) |
 | [v0.4.4](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/d9588911a66992ac74529c45cf40b5fb0ee669ed) | `ministral-sft-v044-seed42-20261210` | [`f34247c`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/f34247c6ef217f48be31efb81c37767cd89a845b) |
+| [v0.4.5](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/d436d8b74f831275d61fb94d99c54283be25b816) | `ministral-sft-v045-matched-f6923339` | [`12b9e95`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/12b9e9574dfb39cc9ba0e3f08c3d2281760e61a0) |
+| [v0.4.6](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/bde620d3a4f698dfb7d56463d3eccf1bdbfbace8) | `ministral-sft-v046-matched-f6923339` | [`aae8079`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/aae807955fafa7789a4c9d7969ed574daab697e0) |
+| [v0.4.7](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/ecd078bb2d728b6934d557fc9327e1635285283e) | `ministral-sft-v047-matched-f6923339` | [`a4fd7d6`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/a4fd7d66ce943d2e3d18ebde3e4a8d3a301d8d21) |
 
 The [v0.4.4 run record](output-prediction-v0.4.4.md) records the 30-row experiment and the failed promotion decision. Its private dataset release includes the four non-final splits. The 12-case final panel remains sealed and unscored.
 
 The original pilot ran in `neomatrix369/main`. Its published checkpoint came from the verified copy on the competition Volume. The pilot's Hub provenance records the frozen v0.1 JSONL digest. The dataset commit link for that pilot is in its Modal receipt.
 
-Each `halo-runs:/evaluations/<run-id>/hub-model.json` records both immutable Hub revisions and their tags. The v0.2 and v0.3 data releases include the exact canonical files along with the Parquet splits. The uploaded adapter bytes match the hashes recorded by development and regression evaluation. See [Publish trained versions](../../competition/output_prediction/evaluation/README.md#publish-trained-versions) for the automatic upload and recovery commands.
+v0.4.2 and v0.4.3 were Modal-only challengers. For published adapters, `halo-runs:/evaluations/<run-id>/hub-model.json` records both immutable Hub revisions and their tags. The v0.2 and v0.3 data releases include the exact canonical files along with the Parquet splits. The uploaded adapter bytes match the hashes recorded by development and regression evaluation. See [Publish trained versions](../../competition/output_prediction/evaluation/README.md#publish-trained-versions) for the automatic upload and recovery commands.

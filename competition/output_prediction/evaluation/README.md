@@ -169,6 +169,8 @@ flowchart LR
     run[Modal training and dev/regression] --> saved[Saved checkpoint and reports]
     saved --> dataset[Verify and tag the private Hub dataset]
     saved --> selection[Frozen diagnostics and retention]
+    saved --> wandb[Verify aggregate metrics in private W&B]
+    wandb --> tracking[Commit W&B receipt on Modal]
     dataset --> model[Verify and tag the private Hub adapter]
     model --> receipt[Record both commits on Modal]
 ```
@@ -196,21 +198,44 @@ python -m competition.output_prediction.evaluation.score --split dev --predictio
 
 ### Weights & Biases
 
-Both the Modal pilot and [SFT smoke launcher](../../../scripts/profiling/modal_sft_smoke.py) track
-online by default. Online mode requires the `halo-env` Modal Secret with `WANDB_API_KEY`. Set
-`WANDB_PROJECT` in that Secret to choose a project for both launchers. `--wandb-project` overrides it for one invocation. The fallback is `halo-output-prediction`.
-Set `WANDB_ENTITY` in the same Secret or pass `--wandb-entity` to select the W&B account or team.
+The Modal pilot, frozen diagnostics and retention evaluator, and
+[SFT smoke launcher](../../../scripts/profiling/modal_sft_smoke.py) sync to W&B online by default.
+They commit the run evidence to `halo-runs` first. A separate CPU worker reads the saved Trainer
+history, aggregate exact-match scores and verdict counts, and elapsed times. It verifies them against
+W&B and commits `wandb-receipt.json` alongside the run. Use the Modal run ID in the W&B **Group**
+column. The receipt has a status and timestamp, a stable W&B run ID for attempted uploads, and a
+URL and payload checksum after verification. Prompts, completions, and checkpoints stay on the Volume.
+Sealed evaluations are excluded from W&B.
 
-Filter by the Modal run ID in the W&B **Group** column to see related training and evaluation runs.
-Halo's trainer logs loss, learning rate and other Trainer metrics. Evaluation logs per-seed scores,
-verdict counts, mean exact-match accuracy by split, and elapsed time. The Modal pilot commits
-scores and predictions before attempting evaluation tracking. Check `baseline-tracking.log` and
-`adapter-tracking.log` for tracking errors. Prompts, completions, and checkpoints stay on the Volume. Use `--wandb-mode offline` to retain W&B records in the run directory
-without syncing, or `--wandb-mode disabled` to skip tracking. Offline and disabled modes work
-without the W&B secret. The Ministral SFT smoke launcher still uses `huggingface-secret` with
-`HF_TOKEN` to stage the private dataset.
+The online worker uses the `halo-env` Modal Secret with `WANDB_API_KEY`. It checks that the target
+project is non-public. Set `WANDB_ENTITY` and `WANDB_PROJECT` in the Secret, or pass `--wandb-entity`
+and `--wandb-project` on the launcher. The default project name is `halo-output-prediction`.
+`--wandb-mode offline` saves under `wandb-offline/` and `--wandb-mode disabled` skips W&B. Use these
+options only if online tracking interferes with a run. The training and scoring processes retain their
+own logs and checkpoints independently from the CPU worker.
 
-Standalone `evaluate` uses W&B only when given `--wandb`. It accepts the usual W&B environment
-variables, including `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`, and `WANDB_MODE`. The
-standalone SFT YAML keeps `report_to: none` for credential-free judging. The private launchers
-configure tracking when they resolve the recipe.
+**Maintenance.** If synchronization fails, the launcher reports the failure and the worker records
+it in the receipt when the Volume is available. Retry from the original run directory without a GPU
+or another Hub publication. For an SFT smoke run, add `--root checkpoints`. For a non-default W&B
+destination, pass `--entity` and `--project` again.
+
+```bash
+modal run --env "$MODAL_ENVIRONMENT" -m competition.output_prediction.evaluation.modal_tracking \
+  --run-id "$RUN_ID"
+```
+
+A successful retry reuses the same W&B ID and checks the current metrics before reporting success.
+Custom experiment launchers can include `modal_tracking.app` and call `sync_saved_run` after their
+Volume commit, then pass the returned receipt to `require_sync` to surface a failed upload.
+Standalone `evaluate` still requires `--wandb` for non-sealed reports. The standalone SFT YAML uses
+`report_to: none` for credential-free judging.
+
+**Historical recovery (2026-12-10).** The backfill verified 166 records in the
+[private W&B project](https://wandb.ai/sadhak001/halo-output-prediction). The batch included 46 evaluation,
+15 training and evaluation, eight training, 94 Modal billing, and three Volume inventory records. The
+166 rows count records across these categories, with multiple records possible per experiment. W&B
+also verified 104 historical loss points across 22 records. One unreadable partial report could not be
+recovered. Search W&B by the original run ID in the **Group** column and use the backfill config for
+the originating Modal environment and path. The trainer state, evaluation reports, and checkpoints
+on Modal remain the source of truth. Stage timings and receipt statuses describe the run. They do
+not provide distributed tracing.
