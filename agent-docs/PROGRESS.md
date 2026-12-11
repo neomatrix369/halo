@@ -419,7 +419,13 @@ Open before the hand-in, each one the participant's decision:
 - Public fork: push the final branch to `public` and write its name in SUBMISSION.md ("Branch of the public fork"). The `halo-competition` App must be installed on the fork.
 - Writeup: publish on a HuggingFace Space or Lovable with a "Platforms used" section (Modal) and "Team lead: @neomatrix369"; put the address in `writeup`.
 - X post linking the writeup; put the address in `finetune.post`.
-- HuggingFace: the manifest's `finetune.checkpoint` and `finetune.dataset` point at private staging revisions. Switch them to the public releases (adapter `f47edd8b`, dataset `090bd911`) or make the staging repositories public, and check both cards say they are for the White Circle Halo Competition.
-- `generated_with`: left empty because no model ID is recorded for the agent-authored rows. State the position in the writeup.
+- Trajectories: optional; scan with trufflehog and compress before attaching.
+- `final_review: true` only on the last commit, after reading section 7 of the manifest aloud; then re-run the manifest key and type check.
+
+## Writeup draft on 2026-12-11
+
+The private draft is [competition/WRITEUP.md](../competition/WRITEUP.md). It holds the task and why, the method, data provenance with the label review and exclusions, the before-and-after table at seeds 17, 29 and 43, what each error review changed, runtime and cost, limits, the reproduce commands, third-party materials and a "Platforms used" section. Every number is copied from this ledger, the iteration record or the manifest. `generated_with` stays empty and the draft says why. The voice scanner reported no strong tells and no pattern over its limit. Lines the participant fills before publishing carry `<HUMAN INTERVENTION ONLY>`: the writeup address, the X post, the public fork branch, `run.command` and the `modal` best-use decision.
+
+Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories: optional; scan with trufflehog and compress before attaching.
 - `final_review: true` only on the last commit, after reading section 7 of the manifest aloud; then re-run the manifest key and type check.
