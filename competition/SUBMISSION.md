@@ -50,7 +50,7 @@ Nothing beyond Halo itself and the pinned Ministral base model. `builds_on` is e
 
 ## Limits
 
-The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The previously released public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` remains blank because the unmodified Halo base lacks both project entry points. The public fork hand-in, public writeup and X post remain pending. <!-- <HUMAN INTERVENTION ONLY> --> [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json) · [Official judge rerun](output_prediction/README.md#official-judge-rerun)
+The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The previously released public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` remains blank because the unmodified Halo base lacks both project entry points. The public fork hand-in, X post and publication of the [writeup draft](WRITEUP.md) remain pending. <!-- <HUMAN INTERVENTION ONLY> --> [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json) · [Official judge rerun](output_prediction/README.md#official-judge-rerun)
 
 ## Acknowledgment
 
