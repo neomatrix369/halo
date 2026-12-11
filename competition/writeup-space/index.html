@@ -1,0 +1,158 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>Teaching Ministral 3 8B to predict Python output with Halo SFT</title><style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:16px/1.5 system-ui,sans-serif;color:#1a1a1a}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .6rem}pre{background:#f4f4f4;padding:.8rem;overflow-x:auto}code{font-size:.92em}</style></head><body><h1>Teaching Ministral 3 8B to predict Python output with Halo SFT</h1>
+<p><strong>Private draft. Not published.</strong> This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md">the run ledger</a> or <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">the iteration record</a>, and the manifest <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml"><code>submission.yaml</code></a> holds the same numbers. Lines marked <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> are mine to fill before publishing.</p>
+<p>Team lead: @neomatrix369</p>
+<p>Track: <code>ft-mistral</code>. Model: <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> at revision <code>fb3313d27dd71163eb24636a1845883489b542f2</code>.</p>
+<h2>What I did and why</h2>
+<p>I fine-tuned Ministral 3 8B with a LoRA adapter so that, given a short Python program, it prints the program's exact stdout inside <code>&lt;answer&gt;</code> tags. The task is execution prediction with exact-match scoring: a model that misses one newline or one character scores zero on that row.</p>
+<p>I picked this task because I already owned a small set of Python trace puzzles from an earlier project (<code>py_bug_trace_dataset.zip</code>), and because the unadapted base scored 0 of 14 on my development and regression rows. A task where the base fails every row, where every label is produced by running the program, and where the scorer is a string comparison leaves no room for a judgment call in the score. The method is ordinary Halo SFT on one H100, so the whole loop of train, score and decide fits inside three minutes of GPU time per candidate.</p>
+<h2>Method</h2>
+<p>Training is <code>halo launch sft</code> with the recipe in <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml"><code>output_prediction/halo_sft/sft_lora_four_update_h100.yaml</code></a>: LoRA rank 16 and alpha 32, per-device batch 3 with gradient accumulation 2, two epochs, cosine schedule from <code>1e-4</code>, no warmup, 2,048-token cap, training seed 42, BF16. On the 15 selected training rows that resolves to six optimizer updates. Training and checkpoint save took 56.4 seconds on one H100 80 GB in the Halo 1.3.0 Hopper image.</p>
+<p>Every row is a system message, a user message with the program and the question, and an assistant answer of <code>&lt;answer&gt;…&lt;/answer&gt;</code>. The same chat template renders the training rows and the evaluation prompts; a parity check in the pinned image confirmed the token sequences match. Evaluation loads the pinned base with and without the adapter in one job, decodes greedily with up to 256 new tokens at seeds 17, 29 and 43, and compares the extracted payload with the stored stdout byte for byte. A missing tag, a repeated tag or a cut-off answer counts as wrong.</p>
+<p>The one command that scores either model is <code>finetune.eval_command</code> in the manifest; adding <code>--adapter</code> and <code>--adapter-revision</code> scores the adapter. The <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/README.md">private runbook</a> has the full training and evaluation commands.</p>
+<h2>Data</h2>
+<p>The public dataset is <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b"><code>neomatrix369/white-circle-halo-output-prediction-v041</code></a> at revision <code>090bd911</code>, with 15 training, 6 development and 8 regression rows. Every label is the stdout of the program run five times in isolated CPython 3.12.16 interpreters with a timeout and a memory limit; a row is kept only when all five runs agree. Full-stdout answers drop exactly one trailing newline.</p>
+<p>Where the rows came from:</p>
+<ul>
+<li>The 8 regression rows are from my earlier <code>py_bug_trace_dataset.zip</code>. I re-executed the ten Level 1 and 2 items three times each. Seven original labels matched. Of the three that did not, I dropped <code>timer-execution-order</code> and <code>thread-race-counter</code> because their output depends on scheduling, and I corrected <code>asyncio-yield-before-finish</code> from <code>True</code> to <code>False</code> under the default CPython event loop with a non-eager task factory. Five code-repair items had prose answers and were left out. I licensed the retained rows under the Halo License on 2026-12-08.</li>
+<li>The 12 retained generator rows and the 6 development rows come from a template generator (<code>pilot/generator.py</code>, version 1, seed 1729). All 24 candidates were kept.</li>
+<li>The authored replacement rows added in v0.2 through v0.4.1, the 12-row diagnostic panel, the 12-row confirmation panel, the 56 retention probes and the six sealed final rows were written in coding-agent sessions (Devin) and labeled by execution. The session IDs are recorded per split. The underlying model IDs of those sessions were not recorded, so <code>generated_with</code> in the manifest is empty rather than a guess.</li>
+</ul>
+<p>Overlap checks between every pair of splits compare IDs, families, a normalized AST and a token-sequence similarity with a 0.85 threshold, after masking literals and comments. Every check returned zero flags. For v0.4.1 the highest train-to-development similarity was 0.7285 and train-to-regression 0.5670. One diagnostic draft was replaced by hand after review because it resembled a regression template. The check does not rule out semantic duplicates.</p>
+<h2>Results</h2>
+<p>Each count is identical at seeds 17, 29 and 43, so the spread is zero. Both models ran in the same H100 job with the same rows and settings.</p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th style="text-align: right;">Rows</th>
+<th style="text-align: right;">Pinned base</th>
+<th style="text-align: right;">v0.4.1 adapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development (used for candidate selection)</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>Original diagnostics (fresh, frozen before inference)</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Independent confirmation panel</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">not scored</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Base-correct retention</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td>Sealed final, one pass at seed 17</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">not scored</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>The headline number in the manifest is regression: 0 of 8 to 5 of 8, a fraction of 0.625. The three remaining regression misses are <code>late-binding-closure</code>, <code>string-lexicographic-max</code> and <code>wrong-base-case</code>. The retention set holds the 22 of 56 hand-labeled probes that the base got right at all three seeds, frozen before the adapter was scored; the adapter kept all 22.</p>
+<p>A fresh H100 run on 2026-12-10 downloaded the base, dataset and adapter from the public Hub without a token and reproduced the development and regression counts at all three seeds. The sealed final was scored once and is reported as measured: 0 of 6.</p>
+<p>The public adapter is <a href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d"><code>neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041</code></a> at revision <code>f47edd8b</code>.</p>
+<h2>What the error analysis changed</h2>
+<p>The first candidate (v0.1, 12 rows, four updates) scored 4 of 6 on development and 3 of 8 on regression. Reading the 14 completions showed that four of the six development gains were formatting: the base printed the right lines with extra newlines inside the tags, and the adapter removed them. The two misses were real: one completion stopped before the final yield, and one printed the offset instead of the input plus the offset. So the next change was to the data only. I replaced four redundant training rows with examples of generator exception recovery and iterator exhaustion, kept the base, recipe, seed, prompt and scorer fixed, and reran. v0.2 used shorter question wording in the new rows and gained nothing on development; v0.3 used the exact v0.1 wording and reached 6 of 6 development and 4 of 8 regression. That comparison is why the question wording is now held constant across every row.</p>
+<p>The four regression misses left by v0.3 named the next rows: iterator exhaustion, closure binding, lexicographic ordering and recursion. v0.4 added four such rows and removed one asyncio row; it gained two regression cases and lost one regression case and one development case, so I rejected it. v0.4.1 restored the asyncio row and dropped the recursion example. It kept every v0.3 pass, gained <code>generator-exhaustion</code>, and passed one lexical-ordering diagnostic. That is the selected adapter.</p>
+<p>Seven later challengers (v0.4.2 through v0.4.11) tried more rows, a recursion row, paired execution-state drills, and an auxiliary trace target. Each had a gate written down before the run: improve on the fresh panel at every seed, keep every historical pass and keep 22 of 22 retention. None passed. The trace variant lost three protected passes, and two 30-row arms printed <code>12, 0</code> for a tuple whose correct output is <code>(12, 0)</code>. v0.4.1 stayed selected because no challenger beat it under a gate set in advance.</p>
+<p>The trade-off I accepted is scale. Fifteen rows and six updates make the comparison between base and adapter clean and cheap to repeat, and they are also why the adapter does not transfer to six new programs in the sealed final.</p>
+<h2>Runtime and cost</h2>
+<p>All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image <code>public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5</code> (Halo 1.3.0, torch 2.11.0+cu130, Transformers 5.24.1, PEFT 0.22.0). Costs are Modal-metered before credits.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th style="text-align: right;">Wall time</th>
+<th style="text-align: right;">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.4.1 training, save and development/regression scoring</td>
+<td style="text-align: right;">128.8 s, of which 56.4 s training and save</td>
+<td style="text-align: right;">$0.1770</td>
+</tr>
+<tr>
+<td>v0.4.1 diagnostics</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">$0.1301</td>
+</tr>
+<tr>
+<td>v0.4.1 retention</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">$0.1322</td>
+</tr>
+<tr>
+<td>v0.4.1 sealed final, one pass</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">$0.0965</td>
+</tr>
+<tr>
+<td>Fresh-H100 reproduction with saved adapter</td>
+<td style="text-align: right;">168.6 s</td>
+<td style="text-align: right;">not recorded</td>
+</tr>
+<tr>
+<td>Tokenless public-input rerun with cold downloads</td>
+<td style="text-align: right;">2 min 52 s, of which 60.5 s base download</td>
+<td style="text-align: right;">not recorded</td>
+</tr>
+</tbody>
+</table>
+<p>The ledger records no grand total for the project. Adding every itemized Modal cost in the ledger gives about $5 across smoke runs, baselines, eleven candidates and their evaluations; several evaluation and reproduction apps have no recorded cost, so the true total is higher.</p>
+<h2>Limitations</h2>
+<ul>
+<li>The sealed final scored 0 of 6 in one adapter pass at seed 17, with no matched base measurement on those rows. The gain is on the selection sets and a 12-row diagnostic panel, and it did not transfer to six new programs.</li>
+<li>On the independent confirmation panel v0.4.1 tied v0.3 at 3 of 12, so the lexical-ordering gain seen on the original diagnostics did not recur.</li>
+<li>Fifteen training rows is a pilot. Development holds only two generator families, and 21 of the 22 retention probes are first-line answers, so full-stdout retention rests on one row.</li>
+<li>The overlap check is syntactic and cannot find semantic duplicates.</li>
+<li>The judge's <code>run.command</code> is blank in the manifest. The unmodified Halo base at <code>base_commit</code> has no <code>competition/output_prediction</code> package, so the project's module invocations fail there. <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> resolve with the organizers or a shared entry point before <code>final_review: true</code>.</li>
+</ul>
+<h2>How to reproduce</h2>
+<p>From the public fork branch <code>ft-mistral</code> inside the pinned Hopper image on one H100, this scores the base:</p>
+<pre><code class="language-bash">env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+  python -m competition.output_prediction.evaluation.evaluate \
+  --split dev --split regression \
+  --dataset-manifest competition/output_prediction/splits/v0.4.1/manifest.json \
+  --dataset-manifest-sha256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0
+</code></pre>
+<p>Add these two arguments to score the adapter:</p>
+<pre><code class="language-bash">--adapter neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041 \
+--adapter-revision f47edd8bd539aaf7bf191f5fe879368168f85d8d
+</code></pre>
+<p>The training command, the CPU rebuild of all 29 labels and the saved-prediction replay are in <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/README.md"><code>output_prediction/README.md</code></a>. A clean checkout rebuilt the manifest, the three split files and the 15-row SFT conversion byte for byte, apart from the interpreter build string on three re-executed rows.</p>
+<h2>Third-party materials</h2>
+<ul>
+<li><code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code>, revision <code>fb3313d27dd71163eb24636a1845883489b542f2</code>, Apache-2.0.</li>
+<li>Halo 1.3.0 in image <code>hopper-1.3.0</code>, digest <code>sha256:aaeab65b…</code>, and the <code>competition</code> branch at <code>base_commit</code> <code>2e91de0e3aab1387d608845ecc3ec119c7924775</code>.</li>
+<li>The regression rows come from my own earlier <code>py_bug_trace_dataset.zip</code>. <code>builds_on</code> is empty.</li>
+<li>Coding agents: Devin, for authoring rows, scripts and this evidence trail, as listed under <code>agents</code> in the manifest.</li>
+</ul>
+<h2>Platforms used</h2>
+<p>Modal ran every GPU job: workspace <code>neomatrix369</code>, environments <code>main</code> until 2026-12-09 and <code>white-circle-halo-hackathon</code> after, one H100 per job, image builder 2025.06, Volume <code>halo-runs</code> for checkpoints and reports. Hugging Face Hub holds the public dataset and adapter and the private staging history. Weights &amp; Biases was disabled on the recorded GPU runs. This submission enters the <code>modal</code> best-use track.</p>
+<h2>Links</h2>
+<ul>
+<li>Writeup address: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> (goes in <code>writeup</code>)</li>
+<li>Post on X: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> (goes in <code>finetune.post</code>)</li>
+<li>Public fork branch: <code>ft-mistral</code> of https://github.com/neomatrix369/halo</li>
+</ul></body></html>

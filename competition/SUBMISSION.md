@@ -12,9 +12,9 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- <HUMAN INTERVENTION ONLY> modal or none -->
+- Best-use tracks: modal
 - Team lead: @neomatrix369
-- Branch of the public fork that holds the final code: <!-- <HUMAN INTERVENTION ONLY> -->
+- Branch of the public fork that holds the final code: `ft-mistral` <!-- <HUMAN INTERVENTION ONLY> confirm after the push to public -->
 
 ## What changed and why
 

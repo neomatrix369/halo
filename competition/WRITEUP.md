@@ -86,7 +86,7 @@ The ledger records no grand total for the project. Adding every itemized Modal c
 
 ## How to reproduce
 
-From the public fork branch `<HUMAN INTERVENTION ONLY>` inside the pinned Hopper image on one H100, this scores the base:
+From the public fork branch `ft-mistral` inside the pinned Hopper image on one H100, this scores the base:
 
 ```bash
 env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
@@ -114,10 +114,10 @@ The training command, the CPU rebuild of all 29 labels and the saved-prediction 
 
 ## Platforms used
 
-Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 2026-12-09 and `white-circle-halo-hackathon` after, one H100 per job, image builder 2025.06, Volume `halo-runs` for checkpoints and reports. Hugging Face Hub holds the public dataset and adapter and the private staging history. Weights & Biases was disabled on the recorded GPU runs. `<HUMAN INTERVENTION ONLY>` decide whether to enter the `modal` best-use track; if yes, add it to `partner_tracks` and fill section 6 of the manifest.
+Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 2026-12-09 and `white-circle-halo-hackathon` after, one H100 per job, image builder 2025.06, Volume `halo-runs` for checkpoints and reports. Hugging Face Hub holds the public dataset and adapter and the private staging history. Weights & Biases was disabled on the recorded GPU runs. This submission enters the `modal` best-use track.
 
 ## Links
 
 - Writeup address: `<HUMAN INTERVENTION ONLY>` (goes in `writeup`)
 - Post on X: `<HUMAN INTERVENTION ONLY>` (goes in `finetune.post`)
-- Public fork branch: `<HUMAN INTERVENTION ONLY>`
+- Public fork branch: `ft-mistral` of https://github.com/neomatrix369/halo
