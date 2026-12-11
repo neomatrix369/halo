@@ -1,4 +1,4 @@
-# Private draft. Public submission blocked.
+# Private draft. Public submission blocked by the repository boundary.
 # Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
 # with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
 # of your submission.
@@ -126,7 +126,7 @@ finetune:
   dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b"
   dataset_code: "competition/output_prediction/"  # path of the code that generated it
   # List any models/services that generated rows. Human/execution review and label corrections should be evidenced in the write-up and data records; this is not a human-effort score.
-  # Exact model IDs for agent-authored training examples remain unverified.
+  # <HUMAN INTERVENTION ONLY> Confirm exact model IDs for agent-authored training examples.
   generated_with: []    # models that generated the data, each as "<service>: <model>"
   # With no model arguments this scores the pinned base. Adapter arguments are in SUBMISSION.md.
   eval_command: >-
@@ -175,7 +175,7 @@ final_review: false  # <HUMAN INTERVENTION ONLY> set true only on the final comm
 #      for example trajectories.tar.gz.
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
 trajectories: []    # <HUMAN INTERVENTION ONLY> optional; scan with trufflehog before attaching
-builds_on: []       # cite others' published work reused; judges credit your additions, not the reused work itself
+builds_on: []       # <HUMAN INTERVENTION ONLY> Confirm whether any published work was reused; do not guess.
 writeup: ""         # <HUMAN INTERVENTION ONLY> address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -188,7 +188,7 @@ artifacts:
   - "competition/output_prediction/evaluation/v0.4.1-final-lock.json"
   - "competition/output_prediction/evaluation/v0.4.1-final-result.json"
 agents:
-  - {name: "Devin", model: "Devin (Cognition AI)"}
+  - {name: "Devin", model: "Devin (Cognition AI)"} # <HUMAN INTERVENTION ONLY> Verify all agents and model names used.
 notes: >-
   Private draft. Public submission blocked. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
@@ -200,7 +200,7 @@ limitations: >-
   measurement. The confirmation panel tied v0.3 at 3/12 and did not reproduce the original
   diagnostic gain. Public inputs passed tokenless H100 evaluation. The official judge command,
   config and duration are unverified because the clean official base lacks the project entry points.
-  The public fork hand-in, public writeup and X post remain pending.
+  <HUMAN INTERVENTION ONLY> The public-fork hand-in, public writeup and X post remain pending.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

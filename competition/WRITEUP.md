@@ -1,6 +1,6 @@
 # Teaching Ministral 3 8B to predict Python output with Halo SFT
 
-**Private draft. Not published.** This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in [the run ledger](../agent-docs/PROGRESS.md) or [the iteration record](../agent-docs/data/output-prediction-iteration.md), and the manifest [`submission.yaml`](submission.yaml) holds the same numbers. Lines marked `<HUMAN INTERVENTION ONLY>` are mine to fill before publishing.
+**Private draft. Not published.** This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in [the run ledger](../agent-docs/PROGRESS.md) or [the iteration record](../agent-docs/data/output-prediction-iteration.md), and the manifest [`submission.yaml`](submission.yaml) holds the same numbers. Fill the marked fields and approve publication as `<HUMAN INTERVENTION ONLY>`.
 
 Team lead: @neomatrix369
 
@@ -118,6 +118,6 @@ Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 202
 
 ## Links
 
-- Writeup address: `<HUMAN INTERVENTION ONLY>` (goes in `writeup`)
+- Writeup address: `<HUMAN INTERVENTION ONLY>` (goes in `writeup` after publication)
 - Post on X: `<HUMAN INTERVENTION ONLY>` (goes in `finetune.post`)
-- Public fork branch: `ft-mistral` of https://github.com/neomatrix369/halo
+- Public-fork branch: `<HUMAN INTERVENTION ONLY>` (intended: `ft-mistral`; confirm after an approved push)
