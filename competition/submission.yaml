@@ -29,7 +29,7 @@ track: "ft-mistral"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: []  # <HUMAN INTERVENTION ONLY> decide whether to enter the modal best-use track
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
 title: "Python output prediction with Ministral and Halo SFT"
@@ -55,11 +55,11 @@ base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # See output_prediction/README.md for the official rerun blocker.
-  config: ""        # path of the configuration it uses, if any
+  command: ""       # <HUMAN INTERVENTION ONLY> blocked on organizer clarification; see output_prediction/README.md
+  config: ""        # <HUMAN INTERVENTION ONLY> follows run.command
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  minutes: null     # <HUMAN INTERVENTION ONLY> measured once run.command exists
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -112,8 +112,8 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  # Private v0.4.1 artifact pins. The command records the historical Modal launch.
-  checkpoint: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/b72aabf78995f356ae7e01dd456396adf44edd81"
+  # Public v0.4.1 release, verified without a token on H100. The private staging pins stay under extra.
+  checkpoint: "https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d"
   recipe: "competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml"
   # Use the private runbook for a fresh training run.
   command: >-
@@ -123,7 +123,7 @@ finetune:
     -m competition.output_prediction.evaluation.modal_pilot
     --run-id ministral-sft-v041-seed42-20261210 --train --skip-publish --wandb-mode disabled
     --training-manifest-sha256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0
-  dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/1c11394394724d23beb23c14afe5a2ab22cdf029"
+  dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b"
   dataset_code: "competition/output_prediction/"  # path of the code that generated it
   # List any models/services that generated rows. Human/execution review and label corrections should be evidenced in the write-up and data records; this is not a human-effort score.
   # Exact model IDs for agent-authored training examples remain unverified.
@@ -136,7 +136,7 @@ finetune:
     --dataset-manifest competition/output_prediction/splits/v0.4.1/manifest.json
     --dataset-manifest-sha256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0
   eval_data: "competition/output_prediction/splits/v0.4.1/"
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: ""              # <HUMAN INTERVENTION ONLY> FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -163,7 +163,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: false  # <HUMAN INTERVENTION ONLY> set true only on the final commit
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -174,9 +174,9 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
-trajectories: []
+trajectories: []    # <HUMAN INTERVENTION ONLY> optional; scan with trufflehog before attaching
 builds_on: []       # cite others' published work reused; judges credit your additions, not the reused work itself
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: ""         # <HUMAN INTERVENTION ONLY> address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
@@ -193,7 +193,7 @@ notes: >-
   Private draft. Public submission blocked. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
   and gradient accumulation 2. The resolved recipe overrides the source recipe's four-step default.
-  The Hub links in finetune point to private staging revisions. See competition/output_prediction/README.md
+  The Hub links in finetune point to the public v0.4.1 release; extra keeps the private staging pins. See competition/output_prediction/README.md
   for the private reproduction commands and the previously released public evaluation inputs.
 limitations: >-
   The separate sealed final scored 0/6 in one adapter pass at seed 17. It has no matched base
@@ -208,6 +208,8 @@ extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
   private_candidate: "v0.4.1, original adapter revision 3c8855353bb4bab636067d833872cd87437f5cc1"
   base_model_revision: "fb3313d27dd71163eb24636a1845883489b542f2"
+  private_staging_dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/1c11394394724d23beb23c14afe5a2ab22cdf029"
+  private_staging_checkpoint: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/b72aabf78995f356ae7e01dd456396adf44edd81"
   private_dataset_release_manifest: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/blob/1c11394394724d23beb23c14afe5a2ab22cdf029/release-manifest.json"
   private_adapter_provenance: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/b72aabf78995f356ae7e01dd456396adf44edd81/provenance.json"
   private_adapter_resolved_recipe: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/b72aabf78995f356ae7e01dd456396adf44edd81/training-recipe.yaml"

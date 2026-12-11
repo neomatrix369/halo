@@ -12,9 +12,9 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: <!-- <HUMAN INTERVENTION ONLY> modal or none -->
 - Team lead: @neomatrix369
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: <!-- <HUMAN INTERVENTION ONLY> -->
 
 ## What changed and why
 
@@ -35,7 +35,7 @@ On one H100, the frozen regression score rose from **0/8 to 5/8**. Each split ga
 
 ## How to reproduce
 
-The private workflow trains on 15 frozen rows for six optimizer updates over two epochs. The manifest records the original Modal command and links the private dataset, checkpoint and resolved recipe. A clean private checkout reproduced the sealed verdicts from saved predictions. [Private reproduction runbook](output_prediction/README.md) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
+The private workflow trains on 15 frozen rows for six optimizer updates over two epochs. The manifest records the original Modal command and links the public v0.4.1 dataset and adapter; the private staging pins and resolved recipe stay under `extra`. A clean private checkout reproduced the sealed verdicts from saved predictions. [Private reproduction runbook](output_prediction/README.md) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
 
 Inside the pinned Hopper image, run `finetune.eval_command` from the private checkout root for the base. To score the adapter, use the same command with these arguments.
 
@@ -50,7 +50,7 @@ Nothing beyond Halo itself and the pinned Ministral base model. `builds_on` is e
 
 ## Limits
 
-The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The previously released public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` remains blank because the unmodified Halo base lacks both project entry points. The public fork hand-in, public writeup and X post remain pending. [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json) · [Official judge rerun](output_prediction/README.md#official-judge-rerun)
+The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The previously released public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` remains blank because the unmodified Halo base lacks both project entry points. The public fork hand-in, public writeup and X post remain pending. <!-- <HUMAN INTERVENTION ONLY> --> [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json) · [Official judge rerun](output_prediction/README.md#official-judge-rerun)
 
 ## Acknowledgment
 
