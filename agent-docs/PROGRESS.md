@@ -424,7 +424,9 @@ Open before the hand-in, each one the participant's decision:
 
 ## Writeup draft on 2026-12-11
 
-The private draft is [competition/WRITEUP.md](../competition/WRITEUP.md). It holds the task and why, the method, data provenance with the label review and exclusions, the before-and-after table at seeds 17, 29 and 43, what each error review changed, runtime and cost, limits, the reproduce commands, third-party materials and a "Platforms used" section. Every number is copied from this ledger, the iteration record or the manifest. `generated_with` stays empty and the draft says why. The voice scanner reported no strong tells and no pattern over its limit. Lines the participant fills before publishing carry `<HUMAN INTERVENTION ONLY>`: the writeup address, the X post, the public fork branch, `run.command` and the `modal` best-use decision.
+The private draft is [competition/WRITEUP.md](../competition/WRITEUP.md). It covers the task, method, data provenance, measured results, error analysis, runtime and cost, limits, reproduction, third-party materials and a "Platforms used" section. Every number comes from this ledger, the iteration record or the manifest. `generated_with` stays empty because the authoring model IDs are unrecorded. The voice scanner found no strong tells or over-limit patterns in the draft.
+
+The static Space package under `competition/writeup-space/` renders the draft and points local documentation links at the public fork. It is prepared locally and has not been published. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. The participant must still provide the writeup address, X post and public fork branch, and resolve `run.command`.
 
 Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories: optional; scan with trufflehog and compress before attaching.

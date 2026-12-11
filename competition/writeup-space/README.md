@@ -9,4 +9,11 @@ pinned: false
 
 Writeup for the White Circle Halo Competition, track `ft-mistral`. Team lead: @neomatrix369.
 
-Rebuild `index.html` from `competition/WRITEUP.md` with `python competition/writeup-space/build.py`, then upload this folder to a public static Space.
+One-off, from the repository root, rebuild `index.html` from `competition/WRITEUP.md`:
+
+```bash
+uv run --no-project --python 3.12 --with markdown \
+  python competition/writeup-space/build.py
+```
+
+Upload this folder to a public static Space after the write-up's human-only fields are complete.
