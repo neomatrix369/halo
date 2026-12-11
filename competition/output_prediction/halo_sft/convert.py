@@ -32,7 +32,13 @@ def validate_answer(record: dict) -> None:
         raise ValueError(f"{record['id']}: first-line reference is multiline")
 
 
+def require_canonical(record: dict) -> None:
+    if "status" not in record:
+        raise ValueError(f"record {record.get('id')!r}: expected a canonical row with a status field")
+
+
 def to_sft_row(record: dict) -> dict:
+    require_canonical(record)
     if record["status"] != "kept":
         raise ValueError(f"record {record['id']} has status {record['status']!r}; only kept records convert")
     validate_answer(record)
@@ -50,6 +56,7 @@ def to_sft_row(record: dict) -> dict:
 def convert_records(records):
     rows, ids = [], set()
     for record in records:
+        require_canonical(record)
         if record["status"] != "kept":
             continue
         if record["id"] in ids:

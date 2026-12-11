@@ -128,6 +128,13 @@ base, and runtime. The worker verifies the two adapter files on the Volume befor
 same bytes are available under the lock's private Hub model revision. The holdout is independent of
 the training release and has its own manifest. Reproduce the score from the saved predictions.
 
+The lock's `source_sha256` pins the evaluator sources at the time of the sealed run. Later commits change
+`evaluate.py`, `modal_frozen_eval.py`, `processes.py`, and `convert.py` — Hub-adapter staging through the
+local cache, deadline rollback of unused run reservations, a canonical-row guard — so their hashes no
+longer match that lock. These changes do not touch `score.py`, answer extraction, seeds, or split
+hashing, so the recorded scores are unaffected: a replay of the sealed verdicts uses the saved
+predictions, and a fresh frozen run writes a new lock.
+
 ```bash
 modal volume get --env "$MODAL_ENVIRONMENT" halo-runs \
   /evaluations/ministral-v041-sealed-final-once/predictions/final_eval-seed-17.jsonl \

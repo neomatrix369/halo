@@ -8,10 +8,13 @@ import re
 import sys
 import time
 from pathlib import Path
+from shutil import copyfile
 
 from ..halo_sft.convert import to_sft_row
 from .score import ROOT, SPLITS, load_splits, score
 from .tracking import log_evaluation
+
+CHECKPOINT_FILES = ("adapter_config.json", "adapter_model.safetensors")
 
 
 def load_tokenizer(settings):
@@ -99,7 +102,7 @@ def verify_local_adapter(checkpoint: Path, settings: dict) -> dict[str, str]:
     from safetensors import safe_open  # noqa: PLC0415 — only local adapters require file validation
 
     hashes = {}
-    for name in ("adapter_config.json", "adapter_model.safetensors"):
+    for name in CHECKPOINT_FILES:
         path = checkpoint / name
         if not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"Missing or empty checkpoint file: {path}")
@@ -113,13 +116,29 @@ def verify_local_adapter(checkpoint: Path, settings: dict) -> dict[str, str]:
     return hashes
 
 
-def load_adapter(model, adapter, adapter_revision, settings):
+def stage_hub_adapter(repo: str, revision: str) -> Path:
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415
+    from huggingface_hub.errors import LocalEntryNotFoundError  # noqa: PLC0415
+
+    paths = []
+    for filename in CHECKPOINT_FILES:
+        try:
+            path = hf_hub_download(repo, filename, revision=revision, local_files_only=True)
+        except LocalEntryNotFoundError:
+            path = hf_hub_download(repo, filename, revision=revision)
+        paths.append(Path(path).parent)
+    if len(set(paths)) != 1:
+        raise ValueError("Adapter files must share one pinned Hub snapshot")
+    return paths[0]
+
+
+def load_adapter(model, checkpoint: Path, settings):
     from peft import PeftConfig, PeftModel  # noqa: PLC0415 — needed only when evaluating an adapter
 
-    config = PeftConfig.from_pretrained(adapter, revision=adapter_revision)
+    config = PeftConfig.from_pretrained(str(checkpoint), local_files_only=True)
     verify_adapter_base(config.base_model_name_or_path, config.revision, settings)
     return PeftModel.from_pretrained(
-        model, adapter, revision=adapter_revision, config=config, is_trainable=False, strict_adapter_check="error"
+        model, str(checkpoint), config=config, local_files_only=True, is_trainable=False, strict_adapter_check="error"
     )
 
 
@@ -140,6 +159,7 @@ def main():
     parser.add_argument("--adapter", help="Hugging Face repo containing a PEFT adapter")
     parser.add_argument("--adapter-revision", help="Immutable Hub commit of the adapter")
     parser.add_argument("--adapter-path", type=Path, help="Local PEFT checkpoint directory")
+    parser.add_argument("--stage-adapter-to", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--predictions-dir", type=Path, help="New directory for per-split, per-seed prediction JSONL")
     parser.add_argument("--wandb", action="store_true", help="Log aggregate scores using the W&B environment")
     args = parser.parse_args()
@@ -153,6 +173,14 @@ def main():
         parser.error("Pass both --adapter and --adapter-revision with a 40-character Hub commit")
     if args.adapter and args.adapter_path:
         parser.error("Choose a Hub adapter or a local adapter")
+    if args.stage_adapter_to is not None:
+        if not args.adapter:
+            parser.error("Adapter staging requires a pinned Hub adapter")
+        snapshot = stage_hub_adapter(args.adapter, args.adapter_revision)
+        args.stage_adapter_to.mkdir()
+        for name in CHECKPOINT_FILES:
+            copyfile(snapshot / name, args.stage_adapter_to / name)
+        return
     if args.hub_cache_dir is not None and not args.hub_dataset:
         parser.error("--hub-cache-dir requires --hub-dataset")
     if args.hub_cache_only and args.hub_cache_dir is None:
@@ -167,6 +195,9 @@ def main():
     if {"retention", "diagnostic"}.intersection(args.split or ()) and not args.dataset_manifest:
         parser.error("A pinned dataset manifest is required for retention and diagnostics")
 
+    if args.predictions_dir is not None and args.predictions_dir.exists():
+        raise FileExistsError(f"Predictions directory already exists: {args.predictions_dir}")
+
     started = time.monotonic()
     settings = json.loads((ROOT / "inference.json").read_text(encoding="utf-8"))
     if args.seed is not None and args.seed not in settings["seeds"]:
@@ -174,9 +205,12 @@ def main():
     seeds = [args.seed] if args.seed is not None else settings["seeds"]
     adapter = args.adapter
     adapter_hashes = None
+    checkpoint = args.adapter_path
     if args.adapter_path:
-        adapter = str(args.adapter_path.resolve())
-        adapter_hashes = verify_local_adapter(Path(adapter), settings)
+        checkpoint = args.adapter_path.resolve()
+        adapter = str(checkpoint)
+    if checkpoint is not None:
+        adapter_hashes = verify_local_adapter(checkpoint, settings)
     selected = tuple(dict.fromkeys(args.split or ("dev", "regression")))
     splits = load_splits(selected, manifest=args.dataset_manifest, manifest_sha256=args.dataset_manifest_sha256)
     dataset_evidence = {}
@@ -202,14 +236,17 @@ def main():
         sys.stdout.write(json.dumps(budget, indent=2) + "\n")
         return
 
-    if args.predictions_dir is not None:
-        args.predictions_dir.mkdir(parents=True, exist_ok=False)
-
     packages = ["torch", "transformers", "tokenizers"] + (["peft"] if adapter else [])
     versions = {name: importlib.metadata.version(name) for name in packages}
     for name, installed in versions.items():
         if installed != settings[name]:
             raise ValueError(f"{name} {installed} does not match the frozen runtime version {settings[name]}")
+
+    if args.adapter:
+        checkpoint = stage_hub_adapter(args.adapter, args.adapter_revision)
+        adapter_hashes = verify_local_adapter(checkpoint, settings)
+    if args.predictions_dir is not None:
+        args.predictions_dir.mkdir(parents=True, exist_ok=False)
 
     import torch  # noqa: PLC0415 — optional for tokenizer-only preflight
     from transformers import AutoModelForImageTextToText, GenerationConfig, set_seed  # noqa: PLC0415 — requires torch
@@ -222,8 +259,8 @@ def main():
         device_map={"": "cuda:0"},
         trust_remote_code=False,
     )
-    if adapter:
-        model = load_adapter(model, adapter, args.adapter_revision, settings)
+    if checkpoint is not None:
+        model = load_adapter(model, checkpoint, settings)
     model.eval()
     config = GenerationConfig(
         **{

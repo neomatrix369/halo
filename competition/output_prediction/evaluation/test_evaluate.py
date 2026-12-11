@@ -9,9 +9,11 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from ..halo_sft.convert import to_sft_row
-from . import evaluate, score
-from .evaluate import load_adapter
+from huggingface_hub.errors import LocalEntryNotFoundError
+
+from competition.output_prediction.evaluation import evaluate, score
+from competition.output_prediction.evaluation.evaluate import load_adapter
+from competition.output_prediction.halo_sft.convert import to_sft_row
 
 SETTINGS = {"model": "example/base", "model_revision": "a" * 40}
 ADAPTER_REVISION = "b" * 40
@@ -121,24 +123,120 @@ class TestAdapterLoading(unittest.TestCase):
         peft_module.start()
         self.addCleanup(peft_module.stop)
 
-    def test_loads_pinned_hub_adapter_with_strict_tensor_validation(self):
-        result = load_adapter(self.model, "example/adapter", ADAPTER_REVISION, SETTINGS)
+    def test_loads_staged_adapter_with_strict_tensor_validation(self):
+        """CONTRACT_SHAPE: bounded-change."""
+        result = load_adapter(self.model, Path("/checkpoints/pilot"), SETTINGS)
 
-        self.read_config.assert_called_once_with("example/adapter", revision=ADAPTER_REVISION)
+        self.read_config.assert_called_once_with("/checkpoints/pilot", local_files_only=True)
         self.load_weights.assert_called_once_with(
             self.model,
-            "example/adapter",
+            "/checkpoints/pilot",
             config=self.config,
-            revision=ADAPTER_REVISION,
+            local_files_only=True,
             is_trainable=False,
             strict_adapter_check="error",
         )
         self.assertIs(result, self.load_weights.return_value)
 
+    def test_hub_adapter_downloads_only_cache_misses_at_pinned_revision(self):
+        """CONTRACT_SHAPE: bounded-change."""
+        repo = "example/adapter"
+        snapshot = f"/hub/snapshots/{ADAPTER_REVISION}"
+        with patch(
+            "huggingface_hub.hf_hub_download",
+            side_effect=[
+                f"{snapshot}/adapter_config.json",
+                LocalEntryNotFoundError("not cached"),
+                f"{snapshot}/adapter_model.safetensors",
+            ],
+        ) as download:
+            self.assertEqual(evaluate.stage_hub_adapter(repo, ADAPTER_REVISION), Path(snapshot))
+        self.assertEqual(
+            [(entry.args, entry.kwargs) for entry in download.call_args_list],
+            [
+                ((repo, "adapter_config.json"), {"revision": ADAPTER_REVISION, "local_files_only": True}),
+                ((repo, "adapter_model.safetensors"), {"revision": ADAPTER_REVISION, "local_files_only": True}),
+                ((repo, "adapter_model.safetensors"), {"revision": ADAPTER_REVISION}),
+            ],
+        )
+
+    def test_staging_copies_the_pinned_checkpoint_out_of_the_hub_cache(self):
+        """CONTRACT_SHAPE: bounded-change."""
+        with TemporaryDirectory() as directory:
+            snapshot = Path(directory) / "snapshot"
+            snapshot.mkdir()
+            for name in evaluate.CHECKPOINT_FILES:
+                (snapshot / name).write_bytes(name.encode())
+            staged = snapshot.with_name("staged")
+            args = [
+                "evaluate",
+                "--adapter",
+                "example/adapter",
+                "--adapter-revision",
+                ADAPTER_REVISION,
+                "--stage-adapter-to",
+                str(staged),
+            ]
+            with (
+                patch.object(sys, "argv", args),
+                patch.object(evaluate, "stage_hub_adapter", return_value=snapshot) as download,
+            ):
+                evaluate.main()
+            download.assert_called_once_with("example/adapter", ADAPTER_REVISION)
+            shutil.rmtree(snapshot)
+            for name in evaluate.CHECKPOINT_FILES:
+                self.assertEqual((staged / name).read_bytes(), name.encode())
+
+    def test_existing_predictions_dir_is_rejected_before_staging(self):
+        """CONTRACT_SHAPE: bounded-change."""
+        with TemporaryDirectory() as directory:
+            args = [
+                "evaluate",
+                "--adapter",
+                "example/adapter",
+                "--adapter-revision",
+                ADAPTER_REVISION,
+                "--predictions-dir",
+                directory,
+            ]
+            with (
+                patch.object(sys, "argv", args),
+                patch.object(evaluate, "stage_hub_adapter") as download,
+                self.assertRaises(FileExistsError),
+            ):
+                evaluate.main()
+            download.assert_not_called()
+
+    def test_invalid_manifest_is_rejected_before_staging(self):
+        """CONTRACT_SHAPE: bounded-change."""
+        with TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text("{}")
+            args = [
+                "evaluate",
+                "--adapter",
+                "example/adapter",
+                "--adapter-revision",
+                ADAPTER_REVISION,
+                "--split",
+                "diagnostic",
+                "--dataset-manifest",
+                str(manifest),
+                "--dataset-manifest-sha256",
+                "0" * 64,
+            ]
+            with (
+                patch.object(sys, "argv", args),
+                patch.object(evaluate, "stage_hub_adapter") as download,
+                self.assertRaisesRegex(ValueError, "manifest SHA-256 mismatch"),
+            ):
+                evaluate.main()
+            download.assert_not_called()
+
     def test_rejects_local_adapter_without_a_declared_base_revision(self):
         self.config.revision = None
         with self.assertRaisesRegex(ValueError, "Adapter base revision"):
-            load_adapter(self.model, "/checkpoints/pilot", None, SETTINGS)
+            load_adapter(self.model, Path("/checkpoints/pilot"), SETTINGS)
         self.load_weights.assert_not_called()
 
     def test_rejects_an_adapter_with_conflicting_base_metadata_before_loading_weights(self):
@@ -153,7 +251,7 @@ class TestAdapterLoading(unittest.TestCase):
             with self.subTest(message=message):
                 self.read_config.return_value = config
                 with self.assertRaisesRegex(ValueError, message):
-                    load_adapter(self.model, "example/adapter", ADAPTER_REVISION, SETTINGS)
+                    load_adapter(self.model, Path("/checkpoints/pilot"), SETTINGS)
                 self.load_weights.assert_not_called()
 
     def test_incomplete_adapter_checkpoint_fails_loading(self):
@@ -164,4 +262,4 @@ class TestAdapterLoading(unittest.TestCase):
 
         self.load_weights.side_effect = load_incomplete_adapter
         with self.assertRaisesRegex(RuntimeError, "missing adapter keys"):
-            load_adapter(self.model, "example/adapter", ADAPTER_REVISION, SETTINGS)
+            load_adapter(self.model, Path("/checkpoints/pilot"), SETTINGS)

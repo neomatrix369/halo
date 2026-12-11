@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from ..halo_sft.convert import read_jsonl
-from .score import score, verdict
+from competition.output_prediction.evaluation.score import score, verdict
+from competition.output_prediction.halo_sft.convert import read_jsonl
 
 
 class TestExactAnswer(unittest.TestCase):

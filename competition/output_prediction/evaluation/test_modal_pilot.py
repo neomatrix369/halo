@@ -17,7 +17,7 @@ import numpy as np
 from safetensors import SafetensorError
 from safetensors.numpy import save_file
 
-from . import evaluate, processes
+from competition.output_prediction.evaluation import evaluate, processes
 
 
 def load_pilot():
@@ -188,9 +188,10 @@ class TestModalPilot(unittest.TestCase):
             patch.object(processes.os, "killpg") as kill_group,
         ):
             child.__exit__.side_effect = lambda *_: kill_group.assert_called_once_with(42, signal.SIGKILL)
-            with self.assertRaises(subprocess.TimeoutExpired):
+            with self.assertRaises(subprocess.TimeoutExpired) as running_timeout:
                 processes.run_command(command, 10, 270, cwd=self.pilot.REMOTE)
-            with self.assertRaises(subprocess.TimeoutExpired):
+            self.assertNotIsInstance(running_timeout.exception, processes.DeadlineExceededBeforeStart)
+            with self.assertRaises(processes.DeadlineExceededBeforeStart):
                 processes.run_command(command, 8, 270, cwd=self.pilot.REMOTE)
 
         popen.assert_called_once_with(command, cwd=self.pilot.REMOTE, start_new_session=True)

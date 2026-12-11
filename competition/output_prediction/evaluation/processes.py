@@ -7,11 +7,15 @@ import time
 from contextlib import suppress
 
 
+class DeadlineExceededBeforeStart(subprocess.TimeoutExpired):
+    """The deadline expired before spawning the child."""
+
+
 def run_command(command: list[str], deadline: float, timeout: float, **kwargs) -> None:
     started = time.monotonic()
     stage_deadline = min(deadline, started + timeout)
     if stage_deadline <= started:
-        raise subprocess.TimeoutExpired(command, 0)
+        raise DeadlineExceededBeforeStart(command, 0)
     with subprocess.Popen(command, start_new_session=True, **kwargs) as child:
         try:
             returncode = child.wait(timeout=max(0.0, stage_deadline - time.monotonic()))
