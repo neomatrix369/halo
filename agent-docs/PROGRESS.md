@@ -408,3 +408,18 @@ A second fresh H100 downloaded the pinned base, dataset and adapter from the pub
 At 10:56 UTC, the private reproducibility pass on `ft-mistral` added the [v0.4.1 runbook](../competition/output_prediction/README.md). A clean checkout of `dc11cb89` regenerated 24 pilot candidates and reproduced the v0.4.1 manifest, all three split files, all 29 execution labels, the 15-row SFT conversion, and the release manifest hash. The training launcher staged 15 rows and resolved six updates on CPU with the Halo subprocess mocked. Twenty-six evaluation and publication tests passed. Saved predictions reproduced 6/6 development at seed 17 and matched all six verdicts in the sealed receipt. No new GPU job ran. Anonymous requests to both pinned public artifact revisions returned HTTP 200.
 
 The draft still needs a `run.command` executable on both the official base and the submission checkout. The unmodified base lacks `competition/output_prediction`, so both private module invocations fail there. Verify a shared entry point on both checkouts or obtain organizer clarification for the post-training track. The formal result and `finetune` fields describe the original v0.1 pilot. The public-fork hand-in remains pending. [Judge audit](https://app.devin.ai/sessions/eb4a09feafea480097220ebc22a3db89)
+
+## Submission readiness on 2026-12-11
+
+The private draft of `competition/submission.yaml` and `competition/SUBMISSION.md` is committed and pushed (`a15e9307`). The evaluation code review landed in `2acc0bb4`: Hub adapters stage through the local cache with hash checks, unused run reservations are released, and 38 CPU tests pass. The organizers moved the cutoff on Dec 6 to Dec 13, 11:59 PM PT (Dec 14, 07:59 UTC); this copy's AGENTS.md still names Dec 10.
+
+Open before the hand-in, each one the participant's decision:
+
+- `run.command`: still blank. The unmodified base lacks `competition/output_prediction`, so both module invocations fail there. Ask the organizers how a post-training rerun should handle participant code, or find a shared entry point.
+- Public fork: push the final branch to `public` and write its name in SUBMISSION.md ("Branch of the public fork"). The `halo-competition` App must be installed on the fork.
+- Writeup: publish on a HuggingFace Space or Lovable with a "Platforms used" section (Modal) and "Team lead: @neomatrix369"; put the address in `writeup`.
+- X post linking the writeup; put the address in `finetune.post`.
+- HuggingFace: the manifest's `finetune.checkpoint` and `finetune.dataset` point at private staging revisions. Switch them to the public releases (adapter `f47edd8b`, dataset `090bd911`) or make the staging repositories public, and check both cards say they are for the White Circle Halo Competition.
+- `generated_with`: left empty because no model ID is recorded for the agent-authored rows. State the position in the writeup.
+- Trajectories: optional; scan with trufflehog and compress before attaching.
+- `final_review: true` only on the last commit, after reading section 7 of the manifest aloud; then re-run the manifest key and type check.
