@@ -183,7 +183,7 @@ flowchart LR
     run[Modal training and dev/regression] --> saved[Saved checkpoint and reports]
     saved --> dataset[Verify and tag the private Hub dataset]
     saved --> selection[Frozen diagnostics and retention]
-    saved --> wandb[Verify aggregate metrics in private W&B]
+    saved --> wandb["Verify aggregate metrics in private W&B (non-final runs only)"]
     wandb --> tracking[Commit W&B receipt on Modal]
     dataset --> model[Verify and tag the private Hub adapter]
     model --> receipt[Record both commits on Modal]

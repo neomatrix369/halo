@@ -2,6 +2,18 @@
 
 Run from a clean `halo-private` checkout of `ft-mistral`. v0.4.1 is the selected fallback. Its training data, execution labeler, Halo SFT recipe, and scorer are tracked here. The [run ledger](../../agent-docs/PROGRESS.md#v041-reproduction-and-public-hub-release-on-2026-12-10) records the pinned public Hub artifacts and the original and reproduced measurements.
 
+```mermaid
+flowchart LR
+    inputs["1. Authored and reused Python examples"] --> label["2. Isolated CPython labeler"]
+    label --> freeze["3. Frozen v0.4.1 train / dev / regression splits"]
+    freeze --> train["4. Halo SFT on one H100"]
+    freeze --> dataset["5. Pinned public Hub dataset"]
+    train --> adapter["5. Pinned public LoRA adapter"]
+    dataset --> eval["6. Tokenless base/adapter evaluation"]
+    adapter --> eval
+    base["5. Pinned public base model"] --> eval
+```
+
 ## Rebuild data on CPU
 
 Use CPython 3.12.16 on Linux or macOS and a fresh scratch directory. Run the labeler on the trusted, checked-in examples. These commands use `uv` without syncing Halo's CUDA dependencies.

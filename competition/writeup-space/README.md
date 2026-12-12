@@ -9,17 +9,49 @@ pinned: false
 
 Writeup for the White Circle Halo Competition, track `ft-mistral`. Team lead: @neomatrix369.
 
-Regular rebuild, from the repository root, render `index.html` from `competition/WRITEUP.md` and copy the four canonical `flashcards/*.html` slides into `cards/`:
+The canonical write-up and four offline slides live in the repository, not in this generated Space package. The preview manifest records the SHA-256 of each slide and image so a build cannot silently pair a new card with an old thumbnail.
+
+```mermaid
+flowchart LR
+    writeup["1. competition/WRITEUP.md"] --> build["3. build.py validates and renders"]
+    slides["1. flashcards/*.html"] --> preview["2. render_previews.py"]
+    slides --> build
+    preview --> images["2. cards/*.webp + previews.json"]
+    images --> build
+    build --> assets["4. index.html + WRITEUP.md + cards/*.html"]
+    assets --> space["5. Public static Hugging Face Space"]
+    images --> space
+```
+
+After a slide changes, refresh its previews (maintenance; local Chromium required). Install the pinned browser once, then render the previews from the repository root:
 
 ```bash
-uv run --no-project --python 3.12 --with markdown \
+uv run --no-project --python 3.12 --with playwright==1.65.3 --with pillow==13.0.0 \
+  python -m playwright install chromium
+uv run --no-project --python 3.12 --with playwright==1.65.3 --with pillow==13.0.0 \
+  python competition/writeup-space/render_previews.py
+```
+
+Regular rebuild, from the repository root, renders the write-up and copies the four canonical slides. It refuses missing or stale previews:
+
+```bash
+uv run --no-project --python 3.12 --with markdown==3.11.4 \
   python competition/writeup-space/build.py
 ```
 
-After changing a slide, refresh its image preview (maintenance; requires local Playwright, Chromium and Pillow):
+Before publication, run the same command with `--check` (maintenance) to detect stale generated HTML, Markdown, card copies, or thumbnails. It does not write files. The focused builder tests exercise stale-asset detection and validation before output writes:
 
 ```bash
-python3 competition/writeup-space/render_previews.py
+uv run --no-project --python 3.12 --with markdown==3.11.4 \
+  python competition/writeup-space/build.py --check
+uv run --no-project --python 3.12 --with markdown==3.11.4 --with pytest \
+  python -m pytest -q competition/writeup-space/test_build.py
 ```
+
+## Publish and verify
+
+After reviewing the generated diff, upload this directory's `README.md`, `index.html`, `style.css`, `WRITEUP.md`, and all files under `cards/` to the existing `neomatrix369/python-output-precisely` Space repository. Do not upload the generator scripts; they read canonical sources outside the Space. Commit and push the Space repository only with the owner's authorization.
+
+Open the [Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely) without signing in. Confirm its new revision is running; inspect the page and all four cards at desktop and phone widths. Check that `style.css`, all four HTML cards and WebP thumbnails load, the cards return to the write-up, and public evidence links open outside the Space iframe. The live HTML may include Hugging Face-injected metadata; compare the rendered page, not its raw bytes, with the local file.
 
 The Space serves `index.html`, styled by `style.css`, and a four-card visual gallery. The generated [Markdown source](WRITEUP.md) is included for readers who prefer text. The project manifest's `writeup` field points to this Space. Repository evidence links target the public fork's `ft-mistral` branch and open outside the Space iframe.

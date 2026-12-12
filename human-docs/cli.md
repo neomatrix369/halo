@@ -74,28 +74,29 @@ tool's help, not the launcher's.
 
 `halo run --list` prints the catalog:
 
-| Tool | Purpose |
-| --- | --- |
-| `merge-ep-shards` / `merge-pp-stages` | merge a per-rank EP save or the per-node directories of a pipeline-parallel save into one loadable checkpoint; see [Checkpoints](checkpoints.md) |
-| `merge-peft-adapters` / `merge-models` | fold an adapter into its base, or merge several checkpoints in weight space |
-| `convert-to-bf16` / `quantize-to-lowp` / `unfuse-moe-experts` / `reset-sinks` / `reattach-vision-tower` | checkpoint post-processing: bf16 export, low-precision export, per-expert layout, GPT-OSS sink reset, the vision tower back on a text-only export |
-| `patch-vocab` | add tokens to a model's vocabulary before training |
-| `export-block-fp8` | write the block-FP8 checkpoint a rollout server boots from under `rollout_weight_precision: fp8_block`; see [Rollout Servers](rollout-servers.md) |
-| `export-engine-adapter` | write a saved LoRA adapter as the directory a rollout server loads by path; see [Checkpoints](checkpoints.md) |
-| `convert-glm5-bf16` / `convert-mistral4-bf16` / `convert-deepseek-v4-bf16` | convert that family's low-precision Hub release to bf16, required before training it |
-| `prepare-dataset` / `s3` | tokenize SFT or pretraining data offline, optionally packed and sharded; move datasets to and from S3 |
-| `compact-code-tests` / `prepare-code-dataset` | build a code-contests pool: cap the test corpus, then build prompts, pack tests and checker, and publish rating bands |
-| `deduplicate-dataset` | deduplicate generated or collected data |
-| `score-offline-grpo` / `create-whitecircle-policies` / `prepare-baxbench-prompts` | write an offline-GRPO dataset's `rewards` with a training YAML's reward terms; create a policy file's sets in a White Circle environment and print the matching `rewards:` block; write BaxBench's backend tasks as GRPO prompts; see the [White Circle cookbook](cookbooks/halo-whitecircle-cookbook.md) |
-| `openai-batched-generation` | batched generation against a vLLM or OpenAI-compatible endpoint |
-| `inference/reward-model/score` | generate one response per prompt against an endpoint and score it with a reward model |
-| `inference/reward-model/rejection-sample` | generate N responses per prompt, score them, and keep the best and worst as preference pairs or offline GRPO data |
-| `eval-env` / `eval-code-contests` / `regrade-trajectories` | evaluate a model on an RL environment through an OpenAI-compatible endpoint; re-grade recorded code-contest trajectories |
-| `gradio-openai-chatbot` / `gradio-environment-playground` | chat with a served model, or play an environment against it, in the browser |
-| `nvlink-health` / `py-spy-diag` / `trace-report` | preflight and debugging; see [Troubleshooting](troubleshooting.md) |
-| `benchmark-dsa-attention` | time GLM-5 Next's DSA attention kernel against SDPA on one GPU |
-| `weight-sync-transport` | check which transport the trainer-to-rollout-server weight sync uses |
-| `check-links` | check every link, anchor and code reference in the docs |
+| Tool (`halo run <tool>`) | Category | Purpose |
+| --- | --- | --- |
+| `merge-ep-shards` / `merge-pp-stages` | Maintenance | merge a per-rank EP save or the per-node directories of a pipeline-parallel save into one loadable checkpoint; see [Checkpoints](checkpoints.md) |
+| `merge-peft-adapters` / `merge-models` | Maintenance | fold an adapter into its base, or merge several checkpoints in weight space |
+| `convert-to-bf16` / `quantize-to-lowp` / `unfuse-moe-experts` / `reset-sinks` / `reattach-vision-tower` | Maintenance | checkpoint post-processing: bf16 export, low-precision export, per-expert layout, GPT-OSS sink reset, the vision tower back on a text-only export |
+| `patch-vocab` | Regular | add tokens to a model's vocabulary before training |
+| `export-block-fp8` | Maintenance | write the block-FP8 checkpoint a rollout server boots from under `rollout_weight_precision: fp8_block`; see [Rollout Servers](rollout-servers.md) |
+| `export-engine-adapter` | Maintenance | write a saved LoRA adapter as the directory a rollout server loads by path; see [Checkpoints](checkpoints.md) |
+| `convert-glm5-bf16` / `convert-mistral4-bf16` / `convert-deepseek-v4-bf16` | Maintenance | convert that family's low-precision Hub release to bf16, required before training it |
+| `prepare-dataset` / `s3` | Regular | tokenize SFT or pretraining data offline, optionally packed and sharded; move datasets to and from S3 |
+| `compact-code-tests` / `prepare-code-dataset` | Regular | build a code-contests pool: cap the test corpus, then build prompts, pack tests and checker, and publish rating bands |
+| `deduplicate-dataset` | Regular | deduplicate generated or collected data |
+| `score-offline-grpo` / `create-whitecircle-policies` / `prepare-baxbench-prompts` | Regular | write an offline-GRPO dataset's `rewards` with a training YAML's reward terms; create a policy file's sets in a White Circle environment and print the matching `rewards:` block; write BaxBench's backend tasks as GRPO prompts; see the [White Circle cookbook](cookbooks/halo-whitecircle-cookbook.md) |
+| `openai-batched-generation` | Regular | batched generation against a vLLM or OpenAI-compatible endpoint |
+| `inference/reward-model/score` | Regular | generate one response per prompt against an endpoint and score it with a reward model |
+| `inference/reward-model/rejection-sample` | Regular | generate N responses per prompt, score them, and keep the best and worst as preference pairs or offline GRPO data |
+| `eval-env` / `eval-code-contests` | Regular | evaluate a model on an RL environment or code contests through an OpenAI-compatible endpoint |
+| `regrade-trajectories` | Maintenance | re-grade recorded code-contest trajectories without repeating generation |
+| `gradio-openai-chatbot` / `gradio-environment-playground` | Regular | chat with a served model, or play an environment against it, in the browser |
+| `nvlink-health` / `py-spy-diag` / `trace-report` | Maintenance | preflight and debugging; see [Troubleshooting](troubleshooting.md) |
+| `benchmark-dsa-attention` | Regular | time GLM-5 Next's DSA attention kernel against SDPA on one GPU |
+| `weight-sync-transport` | Maintenance | check which transport the trainer-to-rollout-server weight sync uses |
+| `check-links` | Regular | check every link, anchor and code reference in the docs |
 
 ```bash
 halo run merge-ep-shards --input_dir <ep-checkpoint-dir> --output_dir <merged-dir>

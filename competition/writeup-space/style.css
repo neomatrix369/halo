@@ -16,7 +16,7 @@ a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 3px solid #eead3b; outline-offset: 4px; border-radius: 2px; }
 ::selection { background: #ffcf72; color: var(--blue-deep); }
 nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem max(5vw, calc((100vw - 74rem)/2)); background: var(--blue-deep); color: white; }
-nav a { color: white; text-decoration: none; font-size: .84rem; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem; color: white; text-decoration: none; font-size: .84rem; }
 nav .brand { font: bold .88rem/1.2 "Avenir Next", sans-serif; letter-spacing: .09em; white-space: nowrap; }
 nav div { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
 .hero { position: relative; overflow: hidden; isolation: isolate; background: var(--blue); color: white; }
@@ -54,6 +54,7 @@ main td, main th { padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
 #results + p + table tbody tr:nth-child(2) { background: #dfe7ff; font-weight: 650; }
 #results + p + table tbody tr:last-child { background: #fff2e1; }
 main table a { overflow-wrap: anywhere; }
+.mobile-table-hint { display: none; }
 main code { font: .88em/1.5 "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; }
 main :not(pre) > code { background: #e6eafb; padding: .12em .3em; }
 main pre { max-width: 100%; padding: 1.3rem; overflow-x: auto; background: #101c43; color: #ecf1ff; border-radius: 6px; }
@@ -69,6 +70,7 @@ footer a { color: white; }
   .story-grid { grid-template-columns: minmax(0, 1fr); }
   .story-caption { padding: 1rem 1.2rem 1.25rem; }
   main { padding-top: 1.5rem; }
+  .mobile-table-hint { display: block; margin-bottom: .25rem; font-size: .9rem; color: var(--muted); }
   main table { display: block; overflow-x: auto; white-space: nowrap; }
   main td, main th { padding: .65rem .8rem; }
 }

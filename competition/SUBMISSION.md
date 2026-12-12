@@ -30,7 +30,7 @@ On one H100, the frozen regression score rose from **0/8 to 5/8**. Each split ga
 | Original diagnostics | 0/12 | 4/12 |
 | Base-correct retention | 22/22 | 22/22 |
 
-[Private manifest](submission.yaml) · [Run evidence](../agent-docs/data/output-prediction-iteration.md) · [Matched H100 run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-jhT4m2vJEIJV0Q62JBlbwv)
+[Submission manifest](submission.yaml) · [Run evidence](../agent-docs/data/output-prediction-iteration.md) · [Matched H100 reproduction record](../agent-docs/PROGRESS.md#v041-reproduction-and-public-hub-release-on-2026-12-10)
 
 ## How to reproduce
 

@@ -57,24 +57,38 @@ and `push-*` targets name their own tags. What each image carries and how it bui
 
 ## Dev loop
 
-| Step | Command | Where it runs |
-|------|---------|---------------|
-| Format | `make format` | host (`ruff format`) |
-| Lint | `make lint` | host (`ruff check`) |
-| Lint + format-check | `make precommit` | host |
-| Same gates on every commit (optional) | `pipx install pre-commit && pre-commit install` | host (`.pre-commit-config.yaml`) |
-| CPU tests | `make test-cpu` | image (no GPUs) |
-| Core GPU tests (pre-merge, GPU changes) | `make test-gpu-core` | image (`-m "gpu and core"`) |
-| Full GPU tests (heavy tier) | `make test-gpu-full` | image (`-m gpu`) |
-| vLLM-server GPU tests | `make test-gpu-vllm` | image (`-m "gpu and vllm_server and ($SERVER_TIER)"`) |
-| SGLang-server GPU tests | `make test-gpu-sglang` | image (`-m "gpu and sglang_server and ($SERVER_TIER)"`) |
-| Throughput and peak memory hold to the committed baselines | `make bench BAND=1` | image (8 GPUs) |
-| A structural change only moves code | `make verify-move BASE=<sha>` | image (no GPUs) |
-| Every CPU saver writes what it wrote at `BASE` | `make verify-artifacts BASE=<sha>` | image (no GPUs) |
-| EP forward, backward and gradients match `BASE` bit for bit | `make verify-ep BASE=<sha> [TIER=gpu]` | image (`TIER=gpu`: 4 GPUs) |
-| Ulysses CP attention and model match `BASE` | `make verify-cp BASE=<sha> [TIER=gpu]` | image (`TIER=gpu`: 2 GPUs) |
-| The efficiency callback reports what it reported at `BASE` | `make verify-efficiency BASE=<sha>` | image (no GPUs) |
-| Docs links, anchors and code references | `make docs` | host (`scripts/docs/check_links.sh`) |
+| Purpose | Command | Category | Where it runs |
+|---------|---------|----------|---------------|
+| Show available targets and their purpose | `make help` | Regular | host |
+| Format code | `make format` | Regular | host (`ruff format`) |
+| Lint code | `make lint` | Regular | host (`ruff check`) |
+| Check lint and formatting | `make precommit` | Regular | host |
+| Install the optional local commit gates | `pipx install pre-commit && pre-commit install` | One-off | host (`.pre-commit-config.yaml`) |
+| Build Hopper or Blackwell training images | `make build-hopper`, `make build-blackwell` | Regular | host (Docker) |
+| Build vLLM, Inkling 2 vLLM, or SGLang serving images | `make build-vllm`, `make build-vllm-inkling2`, `make build-sglang` | Regular | host (Docker) |
+| Build all five images | `make build-all` | Regular | host (Docker) |
+| Verify the image installs the locked dependencies | `make check-lock` | Regular | image (no GPUs; Docker launched on host) |
+| Cache configs and tokenizers for CPU tests | `make seed-hf-cache` | One-off | image (no GPUs; Docker launched on host) |
+| CPU tests | `make test-cpu` | Regular | image (no GPUs) |
+| Core GPU tests (pre-merge, GPU changes) | `make test-gpu-core` | Regular | image (`-m "gpu and core"`) |
+| Full GPU tests (heavy tier) | `make test-gpu-full` | Regular | image (`-m gpu`) |
+| vLLM-server GPU tests | `make test-gpu-vllm` | Regular | image (`-m "gpu and vllm_server and ($SERVER_TIER)"`) |
+| SGLang-server GPU tests | `make test-gpu-sglang` | Regular | image (`-m "gpu and sglang_server and ($SERVER_TIER)"`) |
+| Start the Inkling 2 vLLM server for training | `make up-vllm-inkling2` | Regular | host (Docker, server GPUs) |
+| Train Inkling 2 against that server | `make train-inkling2` | Regular | image (trainer GPUs) |
+| Run another training recipe | `make train CONFIG=<path> [METHOD=sft] NPROC=<n>` | Regular | image |
+| Measure throughput and peak memory against the committed baselines | `make bench BAND=1` | Regular | image (8 GPUs) |
+| Check existing benchmark logs against the committed baselines | `make bench-band BAND=1` | Regular | image (no GPUs; reads logs from `make bench`) |
+| Verify a structural change only moves code | `make verify-move BASE=<sha>` | Regular | image (no GPUs) |
+| Verify every CPU saver writes what it wrote at `BASE` | `make verify-artifacts BASE=<sha>` | Regular | image (no GPUs) |
+| Verify EP forward, backward and gradients match `BASE` bit for bit | `make verify-ep BASE=<sha> [TIER=gpu]` | Regular | image (`TIER=gpu`: 4 GPUs) |
+| Verify Ulysses CP attention and model match `BASE` | `make verify-cp BASE=<sha> [TIER=gpu]` | Regular | image (`TIER=gpu`: 2 GPUs) |
+| Verify the efficiency callback reports what it reported at `BASE` | `make verify-efficiency BASE=<sha>` | Regular | image (no GPUs) |
+| Check docs links, anchors and code references | `make docs` | Regular | host (`scripts/docs/check_links.sh`) |
+| Rebuild versioned reference diagrams | `make diagrams` | Maintenance | host (browser renderer) |
+| Reclaim caches and local W&B logs; keep checkpoints | `make clean` | Maintenance | host (deletes local files) |
+| Authenticate Docker to public ECR (maintainers only) | `make ecr-public-login` | Maintenance | host (release credentials) |
+| Publish approved images to public ECR (maintainers only) | `make push-public-blackwell`, `make push-public-hopper`, `make push-public-vllm`, `make push-public-vllm-inkling2`, `make push-public-sglang`, `make push-public-all` | Maintenance | host (external publication; requires approval) |
 
 The server tiers need their compose server already serving on a GPU outside `TRAINER_CUDA_DEVICES`
 (default `0,1,2,3,4,5,6`), which the target pins as the trainer's `CUDA_VISIBLE_DEVICES`. Weight sync is

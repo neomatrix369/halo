@@ -16,7 +16,7 @@ I fine-tuned Ministral 3 8B with a LoRA adapter so that, given a short Python pr
 
 I already owned Python trace puzzles from an earlier project. On the six development and eight regression rows, the unadapted base scored zero. Each label is produced by executing the program; the scorer compares strings rather than asking a judge.
 
-Mani Sarkar committed this work between December 8 and 12. The earlier puzzles are identified as reused data, not new work. [Dataset provenance](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md) · [Iteration history](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
+The track opened December 4; Mani Sarkar committed the dataset, training and evaluation work described here between December 8 and 12. The earlier puzzles are identified as reused data, not new work. [Track opening](https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208) · [Dataset provenance](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md) · [Iteration history](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
 
 ## Method
 
@@ -41,6 +41,8 @@ Overlap checks between every pair of splits compare IDs, families, a normalized 
 ## Results
 
 Each count is identical at seeds 17, 29 and 43, so the spread is zero. Both models ran in the same H100 job with the same rows and settings.
+
+<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
 
 | Split | Rows | Pinned base | v0.4.1 adapter |
 | --- | ---: | ---: | ---: |
@@ -80,7 +82,7 @@ The version number identifies a frozen training dataset and, where trained, a se
 | [v0.4.10](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Answer-only control for the paired-data test; 30 rows | Fresh targeted 1/12, protected historical 19/20; no promotion |
 | [v0.4.11](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Replace six drills with three paired exercises; 30 rows | Fresh targeted 2/12, protected historical 19/20; no promotion |
 
-The v0.4.2 and v0.4.3 adapters remain on the private Modal Volume. Versions v0.4.4 through v0.4.11 have pinned dataset and model commits in the [version record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions); those Hub repositories require collaborator access. The v0.4.8 and v0.4.9 fresh panel differs from the v0.4.10 and v0.4.11 panel. The final paired-data arm gained one targeted pass on its own panel but lost a protected historical pass. The trace arm lost three protected passes. Neither displaced v0.4.1 under the recorded gates.
+The v0.4.2 and v0.4.3 adapters remain on the private Modal Volume. Versions v0.4.4 through v0.4.11 have pinned dataset and model commits in the [version record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions); those Hub repositories require collaborator access. The v0.4.8 and v0.4.9 fresh panel differs from the v0.4.10 and v0.4.11 panel. On that final panel, v0.4.1 scored 1/12 fresh and 20/20 protected; v0.4.11 gained one fresh pass but lost one protected pass. The trace arm lost three protected passes on its own panel. Neither displaced v0.4.1 under the recorded gates.
 
 I accepted a small training set. Fifteen rows and six updates make the comparison cheap to repeat, but the zero on the sealed final shows this run has not established transfer to six new programs. [Candidate comparisons](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
 
@@ -96,8 +98,9 @@ All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image `pub
 | v0.4.1 sealed final, one pass | | $0.0965 |
 | Fresh-H100 reproduction with saved adapter | 168.6 s | $0.23268237 |
 | Tokenless public-input rerun with cold downloads | 2 min 52 s, of which 60.5 s base download | $0.23105078 |
+| Judge `run.command` H100 check (one app object) | 140.270 s cold; 71.200 s warm | $0.30297903 |
 
-The Dec 12 Modal billing snapshot covers every resource row in `main` and `white-circle-halo-hackathon` from Dec 1 through the snapshot (end exclusive Dec 13): **$19.86694513** across 151 app objects and 508 resource rows. `main` totals $2.94367955 and `white-circle-halo-hackathon` $16.92326558. By resource, H100 totals $17.87849153, CPU $0.84463806, memory $1.05593298, and network egress $0.08788256. The scope includes the five `modal shell` apps and the `agentvetter-scan` app because they ran in the project environments during this period; task-level mapping is not available for every app. These are Modal-metered charges before credits, not a final invoice. The [itemized app IDs, W&B cross-check, resource totals, query window, and limitations](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md) document the evidence. The two reproduction costs above are already included in this total.
+The Dec 12 Modal billing snapshot covers every resource row in `main` and `white-circle-halo-hackathon` from Dec 1 through the snapshot (end exclusive Dec 13): **$19.86694513** across 151 app objects and 508 resource rows. `main` totals $2.94367955 and `white-circle-halo-hackathon` $16.92326558. By resource, H100 totals $17.87849153, CPU $0.84463806, memory $1.05593298, and network egress $0.08788256. The scope includes the five `modal shell` apps and the `agentvetter-scan` app because they ran in the project environments during this period; task-level mapping is not available for every app. These are Modal-metered charges before credits, not a final invoice. The [itemized app IDs, W&B cross-check, resource totals, query window, and limitations](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md) document the evidence. The two reproduction costs and judge-command check above are already included in this total.
 
 ## Limitations
 

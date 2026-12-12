@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  Dec 1–10 · $400k in prizes ($250k in cash) · $5M in compute and API credits
+  Dec 1–13 · $400k in prizes ($250k in cash) · $5M in compute and API credits
 </p>
 
 <p align="center">
@@ -25,11 +25,11 @@ The [Competition Terms](https://whitecircle.com/halo/competition/terms.md) are t
 | When | What |
 |---|---|
 | Dec 1 | The competition opens |
-| Dec 10, 11:59 PM CET (10:59 PM UTC) | Cutoff. Your final code must be in your public fork before this time |
-| Dec 11–17 | We rerun and judge every submission |
-| Dec 18 | Winners are announced |
+| Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC) | Cutoff. Your final code must be in your public fork before this time |
+| Dec 14–20 | We rerun and judge every submission |
+| Dec 21 | Winners are announced |
 
-You do not have to be around for all ten days. What counts is that your final code is in your public fork, and runs, before the cutoff.
+You do not have to be around for all thirteen days. What counts is that your final code is in your public fork, and runs, before the cutoff.
 
 ## Changes since Dec 1
 
@@ -48,6 +48,7 @@ The branch can gain commits while the competition runs. Each line names a change
 - Dec 2, 13:55: the reference benchmarks check more. Each side runs its own copy of the kit, and a head gets no credit for work moved out of the measured clock into its imports or its config parse, or for files written into the interpreter's directories. On the CPU rows a launch may leave no process running, and a process it double-forks away still counts toward its CPU seconds. A training row's result block also prints what each optimizer step ran over and the step-1 gradient norm, which no check judges. To measure with them, merge the branch's tip and move `base_commit` to it.
 - Dec 2, 14:01: Muse Spark Open also trains from its 4-bit NVFP4 release, which fits four B300s at EP4. With `frozen_quantized_experts: true` the run keeps the packed experts frozen and trains LoRA on the text attention; the recipe is `examples/sft/muse_spark/muse-spark-open-nvfp4-ep4-lora.yaml`, and [Muse Spark](agent-docs/models/muse-spark.md#nvfp4-release) has the measured numbers. A lazy load whose plan is larger than a GPU's memory now stops before it loads any weight. To build on these, merge the branch's tip and move `base_commit` to it.
 - Dec 3, 05:02: a few rows with long launches, named under [Measuring an optimization](#measuring-an-optimization), may be measured at 2 repeats per side instead of 3, with `competition/relaxed_repeats.py`. It runs your checkout's own kit with its minimum set to 2, and no kit file changed, so you need neither a merge nor a new `base_commit` for it, and a result you measured at 3 stays valid. That section shows how to save the script outside your checkout. If you merge the branch's tip anyway, move `base_commit` to it and measure again, as after any merge.
+- Dec 6, 20:14: the organizers moved the cutoff to Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Judging runs Dec 14–20; winners are announced Dec 21. The active deadline above, the agent instructions, and the setup script now agree.
 
 ## Set up
 
@@ -230,7 +231,7 @@ Before the cutoff:
 2. For a post-training track, make your HuggingFace model and datasets public, with cards that say they are for the White Circle Halo Competition. Post about the project on X with a link to your writeup, and put the post's address in `finetune.post`.
 3. If you skipped the fork at setup, run the setup script again. Then push the branch with your final code and the filled manifest to your public fork (`git push public <branch>`).
 
-Push well before 11:59 PM CET on Dec 10, and push nothing after it, to GitHub or to HuggingFace. The date written in a commit does not count.
+Push well before 11:59 PM PT on Dec 13 (7:59 AM UTC on Dec 14), and push nothing after it, to GitHub or to HuggingFace. The date written in a commit does not count.
 
 Nothing checks the manifest for you while the competition runs. Read it once more before the cutoff: a misspelled track ID or a field of the wrong type is found only when we judge.
 

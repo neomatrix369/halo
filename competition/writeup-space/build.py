@@ -1,12 +1,12 @@
-"""Render competition/WRITEUP.md into a static HuggingFace Space (index.html).
+"""Render competition/WRITEUP.md into a static Hugging Face Space.
 
 Run from the repository root:
-uv run --no-project --python 3.12 --with markdown python competition/writeup-space/build.py
-Relative links point at the public fork branch so they resolve from the Space.
+uv run --no-project --python 3.12 --with markdown==3.11.4 python competition/writeup-space/build.py
 """
 
+import hashlib
 import html
-import posixpath
+import json
 import re
 import sys
 from pathlib import Path
@@ -17,23 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "competition" / "WRITEUP.md"
 OUT = Path(__file__).resolve().parent / "index.html"
 SPACE_SOURCE = OUT.parent / "WRITEUP.md"
-EVIDENCE = "https://github.com/neomatrix369/halo/blob/ft-mistral/"
 CARDS = (
     ("01-start.html", "The starting point", "A Python program, a model prediction, and an exact-match check."),
     ("02-pivot.html", "The data pivot", "Four training examples changed after the first error review."),
     ("03-milestones.html", "The path to release", "A visual timeline from the pilot to the selected adapter."),
     ("04-current-state.html", "The honest result", "Historical gains, the sealed test, and what remains open."),
 )
-
-
-def rewrite_links(text: str) -> str:
-    def repl(match: re.Match) -> str:
-        label, target = match.groups()
-        if target.startswith(("http://", "https://", "#")):
-            return match.group(0)
-        return f"[{label}]({EVIDENCE}{posixpath.normpath('competition/' + target)})"
-
-    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl, text)
 
 
 def render_story_cards() -> str:
@@ -61,7 +50,27 @@ def copy_story_cards() -> None:
         (destination / filename).write_bytes((ROOT / "flashcards" / filename).read_bytes())
 
 
+def verify_previews() -> None:
+    destination = OUT.parent / "cards"
+    manifest = destination / "previews.json"
+    if not manifest.is_file():
+        raise ValueError("Render card previews before building the Space")
+    previews = json.loads(manifest.read_text())
+    for filename, _, _ in CARDS:
+        slide = ROOT / "flashcards" / filename
+        image = destination / f"{slide.stem}.webp"
+        if not slide.is_file() or not image.is_file():
+            raise ValueError(f"Missing card or preview for {filename}")
+        digests = previews.get(filename, {})
+        if digests.get("source") != hashlib.sha256(slide.read_bytes()).hexdigest():
+            raise ValueError(f"Stale preview for {filename}: rerun render_previews.py")
+        if digests.get("image") != hashlib.sha256(image.read_bytes()).hexdigest():
+            raise ValueError(f"Changed preview for {filename}: rerun render_previews.py")
+
+
 def render_page(text: str, body: str) -> str:
+    if "<h2 " not in body:
+        raise ValueError("The write-up needs a level-two heading after its introduction")
     intro, chapters = body.split("<h2 ", 1)
     title = html.escape(text.splitlines()[0].lstrip("# "))
     return (
@@ -79,22 +88,35 @@ def render_page(text: str, body: str) -> str:
     )
 
 
-def main() -> int:
-    text = rewrite_links(SOURCE.read_text())
+def main(check: bool = False) -> int:
+    text = SOURCE.read_text()
     if "HUMAN INTERVENTION" in text:
         raise ValueError("Remove publication placeholders before building the public Space")
-    SPACE_SOURCE.write_text(text)
+    verify_previews()
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc"])
     body = re.sub(
         r'<a href="(https?://)',
         r'<a target="_blank" rel="noopener noreferrer" href="\1',
         body,
     )
-    OUT.write_text(render_page(text, body))
+    page = render_page(text, body)
+    if check:
+        copies_match = all(
+            (OUT.parent / "cards" / filename).is_file()
+            and (OUT.parent / "cards" / filename).read_bytes() == (ROOT / "flashcards" / filename).read_bytes()
+            for filename, _, _ in CARDS
+        )
+        if not copies_match or SPACE_SOURCE.read_text() != text or OUT.read_text() != page:
+            raise ValueError("Space assets are stale: rerun build.py")
+        return 0
+    SPACE_SOURCE.write_text(text)
+    OUT.write_text(page)
     copy_story_cards()
     sys.stderr.write(f"wrote {OUT.relative_to(ROOT)}\n")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:] not in ([], ["--check"]):
+        raise SystemExit("usage: build.py [--check]")
+    sys.exit(main(check="--check" in sys.argv))

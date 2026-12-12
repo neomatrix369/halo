@@ -26,8 +26,22 @@
       color: var(--ink);
       font-family: var(--sans);
     }
+    .card-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: min(100vw, (100vh - 3rem) * 16 / 9);
+      min-height: 3rem;
+      padding: 0.35rem 1rem;
+      color: white;
+      font-size: .85rem;
+    }
+    .card-nav a { color: white; }
+    .card-nav a:focus-visible { outline: 3px solid #eead3b; outline-offset: 3px; }
     .frame {
-      width: min(100vw, 177.7778vh);
+      width: min(100vw, (100vh - 3rem) * 16 / 9);
       container-type: inline-size;
     }
     .slide {
@@ -102,6 +116,8 @@
     .timeline p { margin-top: 0.52cqw; color: var(--muted); font-size: 1.65cqw; }
     @media screen and (max-width: 700px) {
       body { display: block; min-height: 0; background: var(--paper); }
+      .card-nav { width: 100%; gap: .45rem; color: var(--ink); }
+      .card-nav a { color: var(--accent); }
       .frame { width: 100%; }
       .slide { aspect-ratio: auto; min-height: 100dvh; padding: 1.3rem 1rem; gap: 1.4rem; }
       .mast, .foot { flex-wrap: wrap; align-items: flex-start; font-size: .8rem; }
@@ -116,11 +132,18 @@
     @page { size: 16in 9in; margin: 0; }
     @media print {
       body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .card-nav { display: none; }
       .frame { width: 16in; }
     }
   </style>
 </head>
 <body>
+  <nav class="card-nav" aria-label="Story card navigation">
+    <a href="https://neomatrix369-python-output-precisely.static.hf.space/#story-cards" target="_self">Back to write-up</a>
+    <a href="02-pivot.html" target="_self">Previous card</a>
+    <span>3 of 4</span>
+    <a href="04-current-state.html" target="_self">Next card</a>
+  </nav>
   <div class="frame">
     <main class="slide" aria-labelledby="headline">
       <header class="mast">
@@ -150,7 +173,7 @@
         </ol>
       </figure>
       <footer class="foot">
-        <span>Recovery · <a href="https://github.com/neomatrix369/halo/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a> &nbsp; Selection and final · <a href="https://github.com/neomatrix369/halo/commit/931e0cc2249b7ffa18643dae3becb933b4ed03b3">931e0c</a> &nbsp; Public release · <a href="https://github.com/neomatrix369/halo/commit/71694135b58ed22e7b789df8b2128263115a92e6">716941</a> &nbsp; Final comparison · <a href="https://github.com/neomatrix369/halo/commit/8525c7e3043da78ebf16fe9e2d30300d360cf31a">8525c7</a></span>
+        <span>Recovery · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a> &nbsp; Selection and final · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/commit/931e0cc2249b7ffa18643dae3becb933b4ed03b3">931e0c</a> &nbsp; Public release · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/commit/71694135b58ed22e7b789df8b2128263115a92e6">716941</a> &nbsp; Final comparison · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/commit/8525c7e3043da78ebf16fe9e2d30300d360cf31a">8525c7</a></span>
         <span>Dates in UTC, 2026</span>
       </footer>
     </main>

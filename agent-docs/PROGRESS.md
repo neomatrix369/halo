@@ -438,7 +438,7 @@ The manifest's standalone `run.command` verifies the pinned v0.4.1 data and toke
 
 ## Submission readiness on 2026-12-11
 
-The private draft of `competition/submission.yaml` and `competition/SUBMISSION.md` is committed and pushed (`a15e9307`). The evaluation code review landed in `2acc0bb4`: Hub adapters stage through the local cache with hash checks, unused run reservations are released, and 38 CPU tests pass. The organizers moved the cutoff on Dec 6 to Dec 13, 11:59 PM PT (Dec 14, 07:59 UTC); this copy's AGENTS.md still names Dec 10.
+The private draft of `competition/submission.yaml` and `competition/SUBMISSION.md` is committed and pushed (`a15e9307`). The evaluation code review landed in `2acc0bb4`: Hub adapters stage through the local cache with hash checks, unused run reservations are released, and 38 CPU tests pass. The organizers moved the cutoff on Dec 6 to Dec 13, 11:59 PM PT (Dec 14, 07:59 UTC); this copy's README.md, AGENTS.md, and setup script now name that deadline.
 
 Open participant actions before the hand-in:
 
