@@ -50,7 +50,7 @@ uv run --no-project --python 3.12 --with markdown==3.11.4 --with pytest==9.0.3 \
 
 ## Publish and verify
 
-After reviewing the generated diff, upload this directory's `README.md`, `index.html`, `style.css`, `WRITEUP.md`, and all files under `cards/` to the existing `neomatrix369/python-output-precisely` Space repository. Do not upload the generator scripts; they read canonical sources outside the Space. Commit and push the Space repository only with the owner's authorization.
+After reviewing the generated diff, upload this directory's `README.md`, `index.html`, `style.css`, `WRITEUP.md`, all files under `cards/`, and the `.review-shots/*.png` images to the existing `neomatrix369/python-output-precisely` Space repository. The README links to those captures. Do not upload the generator scripts; they read canonical sources outside the Space. Commit and push the Space repository only with the owner's authorization.
 
 Open the [Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely) without signing in. Confirm its new revision is running; inspect the page and all four cards at desktop and phone widths. Check that `style.css`, all four HTML cards and WebP thumbnails load, the cards return to the write-up, and public evidence links open outside the Space iframe. The live HTML may include Hugging Face-injected metadata; compare the rendered page, not its raw bytes, with the local file.
 

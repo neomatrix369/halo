@@ -456,6 +456,8 @@ The static Space package under `competition/writeup-space/` renders the Markdown
 
 2026-12-12 browser-ui-qa public Space: 1280 OK · 390 OK · console 0 · overflow 0 · keyboard first link focus OK · compared with Exa's blue grid and White Circle's dot field; one mobile overflow fixed.
 
+2026-12-12 browser-ui-qa published Space revision `4c56574d5bad9f51237195aaf99fbdbc54ee9ba7`: desktop/mobile checks passed, console 0, overflow 0, keyboard navigation passed; immutable Hugging Face URLs return 200 for the index, write-up, card, preview, and linked screenshot.
+
 Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories: optional; scan with trufflehog and compress before attaching.
 - `final_review: true` only on the last commit, after reading section 7 of the manifest aloud; then re-run the manifest key and type check.
