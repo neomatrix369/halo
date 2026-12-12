@@ -24,7 +24,7 @@ The four added v0.2 training rows used shorter question wording than the v0.1 co
 
 ## Reproduce training and development evaluation
 
-Both attempts started from private `ft-mistral` at `84ec012cb2b553d23be07695a32980ccf1a8f785` with working-tree additions later recorded in `2ac502f71b515b5bcb6a964b8c2eec763fd1eb57`. The launcher SHA-256 was `9dfe3ecca742195de4b264a37e96455d7b5f9cb2a4bd049d3bb7e25357fd94d3`, and the loader SHA-256 was `ed46cd7adefc6eec2ffb7b31b24e1fdc7ad3aec0cfd1cb9b11696c8478602345`. Both ran the same four-update recipe (SHA-256 `1d2dd56218794619e65fa26d3cdc3a9f8ea429a3855985e5214b896b3578f018`), model and tokenizer pin `fb3313d27dd71163eb24636a1845883489b542f2`, and training seed 42. Both used the Halo 1.3.0 Hopper image `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5`. The inference settings SHA-256 was `1c04cc20a96f576ca2906c43b3b12ea4898c9fc40958f4cc83b90bfe84af9230`. The development and regression evaluator read the existing private Hub pin `4f17a719e8bc51fb6c12cbae84ec1610e834f594` using the same settings as the matched baseline and v0.1 candidate. [Training recipe](../../competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml)
+Both attempts started from private `ft-mistral` at `84ec012cb2b553d23be07695a32980ccf1a8f785` with working-tree additions later recorded in `2ac502f71b515b5bcb6a964b8c2eec763fd1eb57`. The launcher SHA-256 was `9dfe3ecca742195de4b264a37e96455d7b5f9cb2a4bd049d3bb7e25357fd94d3`, and the loader SHA-256 was `ed46cd7adefc6eec2ffb7b31b24e1fdc7ad3aec0cfd1cb9b11696c8478602345`. Both ran the same four-update recipe (SHA-256 `1d2dd56218794619e65fa26d3cdc3a9f8ea429a3855985e5214b896b3578f018`), model and tokenizer pin `fb3313d27dd71163eb24636a1845883489b542f2`, and training seed 42. Both used the Halo 1.3.0 Hopper image `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5`. The inference settings SHA-256 was `1c04cc20a96f576ca2906c43b3b12ea4898c9fc40958f4cc83b90bfe84af9230`. The development and regression evaluator read the then-private Hub pin `4f17a719e8bc51fb6c12cbae84ec1610e834f594` using the same settings as the matched baseline and v0.1 candidate. [Training recipe](../../competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml)
 
 Only `manifest.json` and `train.jsonl` were staged under `halo-runs:/datasets/<manifest-sha256>/`. The mounted training loader verifies both hashes and loads only the train records. The local loader check staged all 12 rows with the two-file layout and rejected tampering with each input. In the pinned image, Halo used its train-derived test placeholder with trainer evaluation disabled. The separate evaluator scores development and regression after checkpoint save.
 
@@ -100,7 +100,7 @@ Both runs trained a fresh rank-16, alpha-32 LoRA on the pinned Ministral base at
 
 Each score is identical at seeds 17, 29, and 43. Replaying the 510 saved predictions reproduced every verdict. Candidate misses were all wrong answers. The matched base had one invalid response per seed on regression, and no run truncated an answer. The [machine-readable comparison](../../competition/output_prediction/evaluation/v0.4-comparison.json) records per-seed counts, family results, row-level flips against the base and v0.3, and the report, raw prediction, recipe, and checkpoint hashes.
 
-- **v0.4 failed promotion.** It gained `generator-exhaustion` and `late-binding-closure`, lost `asyncio-yield-before-finish` and one generator exception-recovery development pass, and matched v0.3 on every diagnostic. The launcher published the first run to the private Hub by default during selection. [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-competition/ap-O49QSVm1smqYxoj0qkKfSM) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-competition/ap-WDuLZrZ2orcOJkyySaHF6f)
+- **v0.4 failed promotion.** It gained `generator-exhaustion` and `late-binding-closure`, lost `asyncio-yield-before-finish` and one generator exception-recovery development pass, and matched v0.3 on every diagnostic. During selection, the launcher published the first run to the then-private Hub staging repository by default. [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-competition/ap-O49QSVm1smqYxoj0qkKfSM) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-competition/ap-WDuLZrZ2orcOJkyySaHF6f)
 - **v0.4.1 passed promotion.** It preserved all ten historical v0.3 passes and all 22 retention passes. Its two gains over v0.3 were `generator-exhaustion` on regression and `v04-diag-4-01` on lexical ordering. The diagnostic pass was the lexical control. The two other lexical cases and all three recursive cases remained wrong. [Diagnostics](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-w2htISHS0glBVlcuv8V3yn) · [Retention](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-LPMf5TSMq9EvvO9XUqtjGO)
 
 | Candidate | Training and save | Full worker run | Metered training app | Metered diagnostics | Metered retention |
@@ -108,7 +108,7 @@ Each score is identical at seeds 17, 29, and 43. Replaying the 510 saved predict
 | v0.4 | 61.0 s | 136.0 s | $0.2008 | $0.1318 | $0.0856 |
 | v0.4.1 | 56.4 s | 128.8 s | $0.1770 | $0.1301 | $0.1322 |
 
-Costs come from the Modal billing report and include the metered resources for each listed app. The checkpoint for v0.4.1 stayed on the Volume during selection and was published privately afterward. The selected [final lock](../../competition/output_prediction/evaluation/v0.4.1-final-lock.json) records the private adapter and training dataset revisions, their verified hashes, and the one-shot runtime configuration.
+Costs come from the Modal billing report and include the metered resources for each listed app. The checkpoint for v0.4.1 stayed on the Volume during selection and was published to the then-private staging repository afterward. The selected [final lock](../../competition/output_prediction/evaluation/v0.4.1-final-lock.json) records the adapter and training dataset revisions, their verified hashes, and the one-shot runtime configuration.
 
 ### Independent confirmation
 
@@ -120,7 +120,7 @@ Two independent authors wrote six new full-stdout cases in six distinct families
 
 The locked v0.4.1 adapter scored **0/6** in its single pass at seed 17. Modal metered $0.09647. All six completions stopped normally and scored `wrong_answer`. Replaying the saved predictions reproduced every verdict. All six still differed after ignoring boundary whitespace in the payload. v0.4.1 remains the leading candidate on the matched selection sets, and this result provides no evidence of transfer to the six new programs. [Final receipt](../../competition/output_prediction/evaluation/v0.4.1-final-result.json) · [Modal run](https://modal.com/apps/neomatrix369/white-circle-halo-hackathon/ap-nM2rEDvswwkjeW3S4E3sOX)
 
-The [replay instructions](../../competition/output_prediction/evaluation/README.md#replay-the-selected-v041-final) regenerate the score from the saved predictions. This is a private evidence package. The public judge's three-seed, base-and-adapter rerun and public artifact packaging remain pending.
+The [replay instructions](../../competition/output_prediction/evaluation/README.md#replay-the-selected-v041-final) regenerate the score from the saved predictions. The private evidence package records the sealed result. The public v0.4.1 artifacts and the three-seed base-and-adapter rerun are recorded in [the reproduction entry](../PROGRESS.md#v041-reproduction-and-public-hub-release-on-2026-12-10).
 
 ## v0.4.2 expansion on 2026-12-10
 
@@ -209,6 +209,8 @@ and missed the snapshot variant of the closure pair. The treatment missed both i
 
 ## Private Hugging Face versions
 
+These revisions were published while the staging repositories were private. Both repositories became public on 2026-12-12; anonymous API checks confirmed `private: false` and `gated: false` at the revisions recorded in [PROGRESS.md](../PROGRESS.md).
+
 | Dataset tag and commit | Modal run and model tag | Model commit |
 | --- | --- | --- |
 | [v0.1](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/4f17a719e8bc51fb6c12cbae84ec1610e834f594) | `ministral-pilot-v01-20261209` | [`2cea3e4`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/2cea3e4c31305c3f91c9d0a604673feaf15e084c) |
@@ -226,7 +228,7 @@ and missed the snapshot variant of the closure pair. The treatment missed both i
 | [v0.4.10](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/80eb0a663346d4b810f0d57c49530bbf07b30009) | `ministral-sft-v0410-data-seed42-0f8e9b77` | [`7346578`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/7346578c89f6f5b2e4f99f95421e9ccad89430f6) |
 | [v0.4.11](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/be619db81c73c384453a2787e1877656e2dc34a6) | `ministral-sft-v0411-data-seed42-0f8e9b77` | [`0bb5bab`](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/0bb5babc7936a6d7293d5c914d17e15fb7784a7f) |
 
-The [v0.4.4 run record](output-prediction-v0.4.4.md) records the 30-row experiment and the failed promotion decision. Its private dataset release includes the four non-final splits. The 12-case final panel remains sealed and unscored.
+The [v0.4.4 run record](output-prediction-v0.4.4.md) records the 30-row experiment and the failed promotion decision. Its then-private staging dataset release includes the four non-final splits. The 12-case final panel remains sealed and unscored.
 
 The original pilot ran in `neomatrix369/main`. Its published checkpoint came from the verified copy on the competition Volume. The pilot's Hub provenance records the frozen v0.1 JSONL digest. The dataset commit link for that pilot is in its Modal receipt.
 

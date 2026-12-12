@@ -159,12 +159,13 @@ python -m competition.output_prediction.halo_sft.loader_dry_run "$base/splits/v0
 The builder writes one `data/<split>.parquet` per split, the card, license copies, and a release manifest
 with the Parquet hashes and ordered IDs. Keep versioned Hub releases in
 [neomatrix369/white-circle-halo-hackathon](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon)
-and pin consumers to exact commits. The repository is private while preparing the submission;
-make the competition release public only at the participant's direction. `upload_release` still checks
-for the configured private repository and frozen manifest and reads `HF_TOKEN` from the environment.
-It verifies the pinned manifest, Parquet hashes and rows, card, and licenses before uploading. Record
-the returned commit SHA and release manifest SHA-256 in the [run ledger](../PROGRESS.md).
-The private v0.1 upload is pinned at `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. The Hub release manifest
+and pin consumers to exact commits. The staging repository was private during preparation. It became
+public on 2026-12-12, and its history contains older evaluation splits. The dataset publisher still requires
+a private destination, so it rejects this now-public repository until its destination changes. It reads
+`HF_TOKEN` from the environment and verifies the pinned manifest, Parquet hashes and rows, card, and
+licenses before uploading. Record the returned commit SHA and release manifest SHA-256 in the
+[run ledger](../PROGRESS.md).
+The v0.1 upload was private when published and is pinned at `4f17a719e8bc51fb6c12cbae84ec1610e834f594`. The Hub release manifest
 SHA-256 is `cf900ce277ba7ab86a80c84a942d775cb50b70128c830dd8d71a0820dbfcc047`.
 The license-corrected card is at `446ff1997cdd6ac60ce9b96b32eb86c71586d49e`; the manifest and Parquets are byte-identical.
 

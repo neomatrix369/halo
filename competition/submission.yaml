@@ -393,7 +393,8 @@ notes: >-
   The recorded training used 15 rows, six optimizer updates over two epochs on one H100, LoRA rank 16
   and alpha 32, per-device batch size 3
   and gradient accumulation 2. The resolved recipe overrides the source recipe's four-step default.
-  The Hub links in finetune point to the public v0.4.1 release; extra records the staging revisions. See competition/output_prediction/README.md
+  The Hub links in finetune point to the public v0.4.1 release; extra records the original revisions from
+  the staging repositories, which became public on 2026-12-12. See competition/output_prediction/README.md
   for the private reproduction commands and the previously released public evaluation inputs.
 limitations: >-
   The separate sealed final scored 0/6 in one adapter pass at seed 17. It has no matched base
@@ -406,13 +407,13 @@ limitations: >-
 # Every value under `extra` is a quoted string.
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
-  private_candidate: "v0.4.1, original adapter revision 3c8855353bb4bab636067d833872cd87437f5cc1"
+  candidate_revision: "v0.4.1, original adapter revision 3c8855353bb4bab636067d833872cd87437f5cc1"
   base_model_revision: "fb3313d27dd71163eb24636a1845883489b542f2"
-  private_staging_dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/1c11394394724d23beb23c14afe5a2ab22cdf029"
-  private_staging_checkpoint: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/b72aabf78995f356ae7e01dd456396adf44edd81"
-  private_dataset_release_manifest: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/blob/1c11394394724d23beb23c14afe5a2ab22cdf029/release-manifest.json"
-  private_adapter_provenance: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/b72aabf78995f356ae7e01dd456396adf44edd81/provenance.json"
-  private_adapter_resolved_recipe: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/b72aabf78995f356ae7e01dd456396adf44edd81/training-recipe.yaml"
+  staging_dataset_revision: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/tree/1c11394394724d23beb23c14afe5a2ab22cdf029"
+  staging_adapter_revision: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/tree/b72aabf78995f356ae7e01dd456396adf44edd81"
+  staging_dataset_release_manifest: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon/blob/1c11394394724d23beb23c14afe5a2ab22cdf029/release-manifest.json"
+  staging_adapter_provenance: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/b72aabf78995f356ae7e01dd456396adf44edd81/provenance.json"
+  staging_adapter_resolved_recipe: "https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/b72aabf78995f356ae7e01dd456396adf44edd81/training-recipe.yaml"
   runtime: "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5"
   training_manifest_sha256: "fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0"
   training_jsonl_sha256: "372cf106d5948f68c146072bac3cfc1ec4efce4710347b3a34d4f2b7ae3e0828"

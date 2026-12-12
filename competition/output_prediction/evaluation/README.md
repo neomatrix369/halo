@@ -125,7 +125,7 @@ contains the comparison and promotion decision.
 
 The [one-shot lock](v0.4.1-final-lock.json) pins the final split, adapter and dataset revisions, scorer,
 base, and runtime. The worker verifies the two adapter files on the Volume before generation. The
-same bytes are available under the lock's private Hub model revision. The holdout is independent of
+same bytes are available under the lock's Hub model revision, which was private during the sealed run. The holdout is independent of
 the training release and has its own manifest. Reproduce the score from the saved predictions.
 
 The lock's `source_sha256` pins the evaluator sources at the time of the sealed run. Later commits change
@@ -162,18 +162,20 @@ PY
 
 ### Publish trained versions
 
-Publication uses the launcher's local Hugging Face login or `HF_TOKEN`. The credential needs write access to the
-[private dataset repo](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon) and the
-[private model repo](https://huggingface.co/neomatrix369/white-circle-halo-hackathon). After the checkpoint and
+Publication uses the launcher's local Hugging Face login or `HF_TOKEN`. The staging
+[dataset repository](https://huggingface.co/datasets/neomatrix369/white-circle-halo-hackathon) and
+[model repository](https://huggingface.co/neomatrix369/white-circle-halo-hackathon) became public on 2026-12-12.
+Both publishers require private destinations, so they reject these repositories until configured with private
+destinations and a credential that can write to them. After the checkpoint and
 its development and regression scores are saved, the launcher verifies the adapter against the scoring report
 and syncs the frozen dataset before uploading the adapter. For v0.4.4, the dataset tag includes `train`,
 `dev`, `regression`, and `diagnostic`. The matched releases from v0.4.5 through v0.4.7 declare and sync
 only `train`. Those revisions can inherit evaluation files from earlier releases. The v0.4.8 through
-v0.4.11 comparisons use dedicated private revisions with canonical training rows, a baked training
+v0.4.11 comparisons use dedicated staging revisions with canonical training rows, a baked training
 archive, and a training manifest. Their verified file inventories contain no evaluation data.
-These comparisons keep evaluation panels and Hub receipts in the private run evidence.
+Evaluation panels stay in private run evidence. Hub receipts are in the public staging repositories.
 The separately sealed final payload stays outside both Hub repos.
-This private sync records each run independently of promotion. The dataset tag is its frozen split version.
+This staging sync records each run independently of promotion. The dataset tag is its frozen split version.
 The model tag is its run ID, including for repeat training runs on the same dataset. Both commit SHAs are printed
 and saved to `hub-model.json` in the Modal run directory. Use
 `--adapter neomatrix369/white-circle-halo-hackathon --adapter-revision <commit-sha>` with the evaluator.
@@ -181,11 +183,11 @@ and saved to `hub-model.json` in the Modal run directory. Use
 ```mermaid
 flowchart LR
     run[Modal training and dev/regression] --> saved[Saved checkpoint and reports]
-    saved --> dataset[Verify and tag the private Hub dataset]
+    saved --> dataset[Verify and tag the staging Hub dataset]
     saved --> selection[Frozen diagnostics and retention]
     saved --> wandb["Verify aggregate metrics in private W&B (non-final runs only)"]
     wandb --> tracking[Commit W&B receipt on Modal]
-    dataset --> model[Verify and tag the private Hub adapter]
+    dataset --> model[Verify and tag the staging Hub adapter]
     model --> receipt[Record both commits on Modal]
 ```
 
