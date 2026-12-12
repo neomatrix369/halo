@@ -55,11 +55,209 @@ base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # <HUMAN INTERVENTION ONLY> blocked on organizer clarification; see output_prediction/README.md
-  config: ""        # <HUMAN INTERVENTION ONLY> follows run.command
+  command: |
+    set -euo pipefail
+    scratch=$(mktemp -d "${TMPDIR:-/tmp}/halo-v041-judge.XXXXXX")
+    export HF_HOME="${HF_HOME:-$scratch/hf}" HF_HUB_CACHE="${HF_HUB_CACHE:-$HF_HOME/hub}" HF_HUB_DISABLE_IMPLICIT_TOKEN=1 WANDB_MODE=disabled
+    env -u HF_TOKEN python - <<'PY'
+    import hashlib
+    import importlib.metadata
+    import json
+    import re
+    from collections import Counter
+    from pathlib import Path
+
+    import torch
+    from huggingface_hub import hf_hub_download
+    from peft import PeftConfig, PeftModel
+    from transformers import AutoModelForImageTextToText, AutoTokenizer, GenerationConfig, set_seed
+
+    MODEL = "mistralai/Ministral-3-8B-Instruct-2512-BF16"
+    MODEL_REV = "fb3313d27dd71163eb24636a1845883489b542f2"
+    DATASET = "neomatrix369/white-circle-halo-output-prediction-v041"
+    DATASET_REV = "090bd911b30d14b34aa3e80b91fdad362e42044b"
+    MANIFEST_SHA = "fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0"
+    ADAPTER = "neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041"
+    ADAPTER_REV = "f47edd8bd539aaf7bf191f5fe879368168f85d8d"
+    TOKENIZER_FILES = {
+        "tokenizer.json": "d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135",  # gitleaks:allow -- public tokenizer SHA-256
+        "chat_template.jinja": "338c134a61cf54e1d250a8f6c2e974c788c14ae97dd6e7b2491d5446ec472490",
+    }
+    SYSTEM = (
+        "You are a precise Python execution engine. Given a Python program, predict exactly what it prints "
+        "when run with CPython 3.12. Reply with only the output inside <answer></answer> tags."
+    )
+    INSTRUCTIONS = {
+        "full_stdout": "Give the complete standard output, omitting one final LF if present.",
+        "first_line": "Give only the first line of standard output.",
+    }
+    SEEDS = (17, 29, 43)
+    ANSWER = re.compile(r"[ \t\r\n]*<answer>(.*?)</answer>[ \t\r\n]*", re.DOTALL)
+
+    def sha256(path):
+        with open(path, "rb") as source:
+            return hashlib.file_digest(source, "sha256").hexdigest()
+
+    manifest_path = hf_hub_download(
+        DATASET, "canonical/manifest.json", repo_type="dataset", revision=DATASET_REV
+    )
+    if sha256(manifest_path) != MANIFEST_SHA:
+        raise ValueError("Pinned dataset manifest SHA-256 mismatch")
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    splits = {}
+    for name in ("dev", "regression"):
+        entry = manifest["splits"][name]
+        path = hf_hub_download(
+            DATASET, f"canonical/{entry['file']}", repo_type="dataset", revision=DATASET_REV
+        )
+        if sha256(path) != entry["sha256"]:
+            raise ValueError(f"{name}: pinned split SHA-256 mismatch")
+        rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line]
+        if len(rows) != entry["count"] or any(row["status"] != "kept" for row in rows):
+            raise ValueError(f"{name}: pinned split count/status mismatch")
+        splits[name] = rows
+
+    for filename, expected in TOKENIZER_FILES.items():
+        path = hf_hub_download(MODEL, filename, revision=MODEL_REV)
+        if sha256(path) != expected:
+            raise ValueError(f"{filename}: tokenizer SHA-256 mismatch")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=MODEL_REV, trust_remote_code=False)
+    if (tokenizer.eos_token_id, tokenizer.pad_token_id) != (2, 11):
+        raise ValueError("Tokenizer EOS/pad IDs differ from the frozen settings")
+
+    def messages(row):
+        return [
+            {"role": "system", "content": SYSTEM},
+            {
+                "role": "user",
+                "content": (
+                    f"{row['question']}\n{INSTRUCTIONS[row['target_mode']]}\n\n"
+                    f"```python\n{row['code']}\n```"
+                ),
+            },
+            {"role": "assistant", "content": f"<answer>{row['answer']}</answer>"},
+        ]
+
+    tokens = {}
+    for rows in splits.values():
+        for row in rows:
+            convo = messages(row)
+            prompt = tokenizer.apply_chat_template(
+                convo[:-1], tokenize=True, add_generation_prompt=True, return_dict=True
+            )["input_ids"]
+            full = tokenizer.apply_chat_template(convo, tokenize=True, return_dict=True)["input_ids"]
+            if (
+                prompt[0] != tokenizer.bos_token_id
+                or prompt[-1] != tokenizer.convert_tokens_to_ids("[/INST]")
+                or full[: len(prompt)] != prompt
+                or full[-1] != 2
+                or tokenizer.decode(
+                    full[len(prompt) : -1], skip_special_tokens=False, clean_up_tokenization_spaces=False
+                )
+                != convo[-1]["content"]
+            ):
+                raise ValueError(f"{row['id']}: frozen prompt/answer tokenization mismatch")
+            if len(prompt) + 256 > 2048 or len(full) - len(prompt) > 256:
+                raise ValueError(f"{row['id']}: frozen context or answer budget exceeded")
+            tokens[row["id"]] = prompt
+
+    expected_versions = {
+        "torch": "2.11.0+cu130",
+        "transformers": "5.24.1",
+        "tokenizers": "0.23.1",
+        "peft": "0.22.0",
+    }
+    installed_versions = {name: importlib.metadata.version(name) for name in expected_versions}
+    if installed_versions != expected_versions:
+        raise ValueError(f"Runtime version mismatch: {installed_versions}")
+    if not torch.cuda.is_available():
+        raise RuntimeError("The official evaluation requires a CUDA GPU")
+
+    generation = GenerationConfig(
+        do_sample=False,
+        num_beams=1,
+        num_return_sequences=1,
+        eos_token_id=2,
+        pad_token_id=11,
+        max_new_tokens=256,
+        use_cache=True,
+    )
+
+    def run_model(with_adapter):
+        model = AutoModelForImageTextToText.from_pretrained(
+            MODEL,
+            revision=MODEL_REV,
+            dtype="bfloat16",
+            attn_implementation="sdpa",
+            device_map={"": "cuda:0"},
+            trust_remote_code=False,
+        )
+        if with_adapter:
+            config_path = hf_hub_download(ADAPTER, "adapter_config.json", revision=ADAPTER_REV)
+            weights_path = hf_hub_download(ADAPTER, "adapter_model.safetensors", revision=ADAPTER_REV)
+            adapter_dir = Path(config_path).parent
+            if Path(weights_path).parent != adapter_dir:
+                raise ValueError("Pinned adapter files are not from one Hub snapshot")
+            config = PeftConfig.from_pretrained(str(adapter_dir), local_files_only=True)
+            if (config.base_model_name_or_path, config.revision) != (MODEL, MODEL_REV):
+                raise ValueError("Pinned adapter does not match the base model revision")
+            model = PeftModel.from_pretrained(
+                model,
+                str(adapter_dir),
+                config=config,
+                local_files_only=True,
+                is_trainable=False,
+                strict_adapter_check="error",
+            )
+        model.eval()
+        result = {}
+        for seed in SEEDS:
+            set_seed(seed)
+            result[str(seed)] = {}
+            for name, rows in splits.items():
+                correct = 0
+                for row in rows:
+                    input_ids = torch.tensor([tokens[row["id"]]], device=model.device)
+                    with torch.inference_mode():
+                        output = model.generate(
+                            input_ids=input_ids,
+                            attention_mask=torch.ones_like(input_ids),
+                            generation_config=generation,
+                        )[0, input_ids.shape[1] :].tolist()
+                    stopped = bool(output) and output[-1] == generation.eos_token_id
+                    completion = tokenizer.decode(
+                        output[:-1] if stopped else output,
+                        skip_special_tokens=False,
+                        clean_up_tokenization_spaces=False,
+                    )
+                    match = ANSWER.fullmatch(completion) if stopped else None
+                    correct += int(
+                        match is not None
+                        and match[1] == row["answer"]
+                        and "<answer>" not in match[1]
+                        and "</answer>" not in match[1]
+                    )
+                result[str(seed)][name] = {"correct": correct, "total": len(rows)}
+        del model
+        torch.cuda.empty_cache()
+        return result
+
+    reports = {
+        "base": run_model(False),
+        "adapter": run_model(True),
+        "model": f"{MODEL}@{MODEL_REV}",
+        "dataset": f"{DATASET}@{DATASET_REV}",
+        "adapter_revision": f"{ADAPTER}@{ADAPTER_REV}",
+        "gpu": torch.cuda.get_device_name(0),
+        "cuda": torch.version.cuda,
+        "versions": installed_versions,
+    }
+    print(json.dumps(reports, indent=2))
+    PY
+  config: "Halo 1.3.0 H100 image @ aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5; Ministral 3 8B BF16 @ fb3313d27dd71163eb24636a1845883489b542f2; tokenizer @ same revision; v0.4.1 dev+regression @ dataset commit 090bd911b30d14b34aa3e80b91fdad362e42044b, manifest SHA-256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0; adapter @ f47edd8bd539aaf7bf191f5fe879368168f85d8d; BF16, SDPA, greedy, batch=1, context=2048, max_new_tokens=256, seeds=17/29/43."
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # <HUMAN INTERVENTION ONLY> measured once run.command exists
+  minutes: 2.338    # Cold H100 execution: 140.270 seconds in the pinned Halo 1.3.0 image.
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -126,8 +324,8 @@ finetune:
   dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b"
   dataset_code: "competition/output_prediction/"  # path of the code that generated it
   # List any models/services that generated rows. Human/execution review and label corrections should be evidenced in the write-up and data records; this is not a human-effort score.
-  # <HUMAN INTERVENTION ONLY> Confirm exact model IDs for agent-authored training examples.
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
+  # <HUMAN INTERVENTION ONLY> [List each generator as "<service>: <model-id>"; use [] only after confirming none were used.]
+  generated_with: []    # models that generated the data
   # With no model arguments this scores the pinned base. Adapter arguments are in SUBMISSION.md.
   eval_command: >-
     env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1
@@ -136,8 +334,7 @@ finetune:
     --dataset-manifest competition/output_prediction/splits/v0.4.1/manifest.json
     --dataset-manifest-sha256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0
   eval_data: "competition/output_prediction/splits/v0.4.1/"
-  post: ""              # <HUMAN INTERVENTION ONLY> FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  post: ""              # <HUMAN INTERVENTION ONLY> [After posting about the Halo fine-tune, paste the public X status URL and include the writeup link.]
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -163,7 +360,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false  # <HUMAN INTERVENTION ONLY> set true only on the final commit
+final_review: false  # <HUMAN INTERVENTION ONLY> [Set true only for the participant-selected final commit after reviewing section 7.]
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -174,9 +371,9 @@ final_review: false  # <HUMAN INTERVENTION ONLY> set true only on the final comm
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
-trajectories: []    # <HUMAN INTERVENTION ONLY> optional; scan with trufflehog before attaching
-builds_on: []       # <HUMAN INTERVENTION ONLY> Confirm whether any published work was reused; do not guess.
-writeup: ""         # <HUMAN INTERVENTION ONLY> address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+trajectories: []    # <HUMAN INTERVENTION ONLY> [Optional unless this track judges agent use; scan, redact, archive, then enter a file path or HF URL.]
+builds_on: []       # <HUMAN INTERVENTION ONLY> [List reused published work; keep [] only after confirming none.]
+writeup: ""         # <HUMAN INTERVENTION ONLY> [After publication, paste a public Space or Lovable URL that opens without sign-in.]
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
@@ -188,7 +385,7 @@ artifacts:
   - "competition/output_prediction/evaluation/v0.4.1-final-lock.json"
   - "competition/output_prediction/evaluation/v0.4.1-final-result.json"
 agents:
-  - {name: "Devin", model: "Devin (Cognition AI)"} # <HUMAN INTERVENTION ONLY> Verify all agents and model names used.
+  - {name: "Devin", model: "Devin (Cognition AI)"} # <HUMAN INTERVENTION ONLY> [List every agent and exact model used, including child agents.]
 notes: >-
   Private draft. Public submission blocked. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
@@ -198,9 +395,10 @@ notes: >-
 limitations: >-
   The separate sealed final scored 0/6 in one adapter pass at seed 17. It has no matched base
   measurement. The confirmation panel tied v0.3 at 3/12 and did not reproduce the original
-  diagnostic gain. Public inputs passed tokenless H100 evaluation. The official judge command,
-  config and duration are unverified because the clean official base lacks the project entry points.
-  <HUMAN INTERVENTION ONLY> The public-fork hand-in, public writeup and X post remain pending.
+  diagnostic gain. Public inputs passed tokenless H100 evaluation. The official command pins the
+  public v0.4.1 artifacts and was checked from isolated working directories on H100; the check
+  did not use full base and submission clones.
+  <HUMAN INTERVENTION ONLY> [After authorized publication, verify the public-fork branch, add the writeup URL and X post URL, and set final_review only on the chosen final commit.]
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

@@ -12,7 +12,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Best-use tracks: modal
 - Team lead: @neomatrix369
-- Public-fork branch for the final code: `<HUMAN INTERVENTION ONLY>` (intended: `ft-mistral`; not pushed or verified)
+- Public-fork branch for the final code: `<HUMAN INTERVENTION ONLY>` [After an approved push, enter and verify the exact branch name.] (intended: `ft-mistral`; not pushed or verified)
 
 ## What changed and why
 
@@ -44,11 +44,11 @@ Inside the pinned Hopper image, run `finetune.eval_command` from the private che
 
 ## What it builds on
 
-The manifest currently lists no reused published work. `<HUMAN INTERVENTION ONLY>` Confirm this before hand-in.
+The manifest currently lists no reused published work. `<HUMAN INTERVENTION ONLY>` [List any published methods, code, or data reused; keep the list empty only after confirming none.] Confirm this before hand-in.
 
 ## Limits
 
-The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The previously released public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` remains blank because the unmodified Halo base lacks both project entry points. `<HUMAN INTERVENTION ONLY>` Resolve that command with the organizers or a shared entry point, confirm the agent and reuse disclosures, publish the writeup and X post, and complete the public-fork hand-in after the repository boundary changes. [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json) · [Official judge rerun](output_prediction/README.md#official-judge-rerun)
+The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` pins those artifacts and does not import `competition/output_prediction`, which is absent from the unmodified Halo base. Its H100 check ran from isolated working directories rather than full source clones; see the [rerun record](output_prediction/README.md#official-judge-rerun). `<HUMAN INTERVENTION ONLY>` [Verify agent and reuse disclosures; publish the writeup and X post; complete the public-fork hand-in only after the repository boundary changes.] [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json)
 
 ## Acknowledgment
 

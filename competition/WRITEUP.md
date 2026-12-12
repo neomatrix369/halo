@@ -1,6 +1,6 @@
 # Teaching Ministral 3 8B to predict Python output with Halo SFT
 
-**Private draft. Not published.** This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in [the run ledger](../agent-docs/PROGRESS.md) or [the iteration record](../agent-docs/data/output-prediction-iteration.md), and the manifest [`submission.yaml`](submission.yaml) holds the same numbers. Fill the marked fields and approve publication as `<HUMAN INTERVENTION ONLY>`.
+**Private draft. Not published.** This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in [the run ledger](../agent-docs/PROGRESS.md) or [the iteration record](../agent-docs/data/output-prediction-iteration.md), and the manifest [`submission.yaml`](submission.yaml) holds the same numbers. `<HUMAN INTERVENTION ONLY>` [Review the claims, complete the marked fields, and approve publication.]
 
 Team lead: @neomatrix369
 
@@ -82,7 +82,7 @@ The ledger records no grand total for the project. Adding every itemized Modal c
 - On the independent confirmation panel v0.4.1 tied v0.3 at 3 of 12, so the lexical-ordering gain seen on the original diagnostics did not recur.
 - Fifteen training rows is a pilot. Development holds only two generator families, and 21 of the 22 retention probes are first-line answers, so full-stdout retention rests on one row.
 - The overlap check is syntactic and cannot find semantic duplicates.
-- The judge's `run.command` is blank in the manifest. The unmodified Halo base at `base_commit` has no `competition/output_prediction` package, so the project's module invocations fail there. `<HUMAN INTERVENTION ONLY>` resolve with the organizers or a shared entry point before `final_review: true`.
+- The official `run.command` is a self-contained evaluator that pins the public dataset, base model, and adapter. It imports no checkout files, so it runs even though the unmodified Halo base at `base_commit` has no `competition/output_prediction` package.
 
 ## How to reproduce
 
@@ -118,6 +118,6 @@ Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 202
 
 ## Links
 
-- Writeup address: `<HUMAN INTERVENTION ONLY>` (goes in `writeup` after publication)
-- Post on X: `<HUMAN INTERVENTION ONLY>` (goes in `finetune.post`)
-- Public-fork branch: `<HUMAN INTERVENTION ONLY>` (intended: `ft-mistral`; confirm after an approved push)
+- Writeup address: `<HUMAN INTERVENTION ONLY>` [Paste the public Space or Lovable URL after publication.] (goes in `writeup`)
+- Post on X: `<HUMAN INTERVENTION ONLY>` [Paste the public status URL; it should link to this writeup.] (goes in `finetune.post`)
+- Public-fork branch: `<HUMAN INTERVENTION ONLY>` [After an approved push, enter and verify the exact branch name.] (intended: `ft-mistral`)

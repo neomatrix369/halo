@@ -407,7 +407,7 @@ A second fresh H100 downloaded the pinned base, dataset and adapter from the pub
 
 At 10:56 UTC, the private reproducibility pass on `ft-mistral` added the [v0.4.1 runbook](../competition/output_prediction/README.md). A clean checkout of `dc11cb89` regenerated 24 pilot candidates and reproduced the v0.4.1 manifest, all three split files, all 29 execution labels, the 15-row SFT conversion, and the release manifest hash. The training launcher staged 15 rows and resolved six updates on CPU with the Halo subprocess mocked. Twenty-six evaluation and publication tests passed. Saved predictions reproduced 6/6 development at seed 17 and matched all six verdicts in the sealed receipt. No new GPU job ran. Anonymous requests to both pinned public artifact revisions returned HTTP 200.
 
-The draft still needs a `run.command` executable on both the official base and the submission checkout. The unmodified base lacks `competition/output_prediction`, so both private module invocations fail there. Verify a shared entry point on both checkouts or obtain organizer clarification for the post-training track. The formal result and `finetune` fields describe the original v0.1 pilot. The public-fork hand-in remains pending. [Judge audit](https://app.devin.ai/sessions/eb4a09feafea480097220ebc22a3db89)
+The manifest's standalone `run.command` verifies the pinned v0.4.1 data and tokenizer files, then scores the public base and adapter without importing checkout files. It reproduced the recorded counts at all three seeds from two isolated working directories. On an H100 in the pinned Halo 1.3.0 image, the cold-cache command took 140.270 seconds (2.338 minutes); an immediate warm-cache run took 71.200 seconds. This check did not clone the full base and submission histories. [H100 command check](https://modal.com/apps/neomatrix369/main/ap-AeMGoRERvf1YXkI5W9CFkA)
 
 ## Submission readiness on 2026-12-11
 
@@ -415,18 +415,17 @@ The private draft of `competition/submission.yaml` and `competition/SUBMISSION.m
 
 Open participant actions before the hand-in:
 
-- `<HUMAN INTERVENTION ONLY>` `run.command` is still blank. The unmodified base lacks `competition/output_prediction`, so both module invocations fail there. Ask the organizers how a post-training rerun should handle participant code, or find a shared entry point.
-- `<HUMAN INTERVENTION ONLY>` Public fork: push the final branch to `public` and write its name in SUBMISSION.md ("Branch of the public fork"). The `halo-competition` App must be installed on the fork. This remains blocked by the repository boundary.
-- `<HUMAN INTERVENTION ONLY>` Writeup: publish on a HuggingFace Space or Lovable with a "Platforms used" section (Modal) and "Team lead: @neomatrix369"; put the address in `writeup`.
-- `<HUMAN INTERVENTION ONLY>` X post: publish a post linking the writeup and put the address in `finetune.post`.
-- `<HUMAN INTERVENTION ONLY>` Trajectories are optional; if attaching them, scan with trufflehog and compress first.
-- `<HUMAN INTERVENTION ONLY>` Set `final_review: true` only on the last commit, after reading section 7 of the manifest aloud; then re-run the manifest key and type check.
+- `<HUMAN INTERVENTION ONLY>` [After the repository boundary changes and the participant authorizes the hand-in, verify the fork and App, push the final branch, and record its exact name.] Public-fork hand-in remains blocked by the repository boundary.
+- `<HUMAN INTERVENTION ONLY>` [Complete the public Space or Lovable page, include "Platforms used" and "Team lead: @neomatrix369", then record its URL in `writeup`.] Writeup publication remains pending.
+- `<HUMAN INTERVENTION ONLY>` [After the writeup is public, publish an X post linking it and enter the post URL in `finetune.post`.] X post remains pending.
+- `<HUMAN INTERVENTION ONLY>` [Include trajectories only if this track judges agent use; scan and redact secrets, compress the sessions, then enter a repository path or HF URL.] Trajectories are optional.
+- `<HUMAN INTERVENTION ONLY>` [Read section 7, select the final commit, then set `final_review: true` and rerun the manifest key/type check.] Keep it false until the participant chooses the final commit.
 
 ## Writeup draft on 2026-12-11
 
-The private draft is [competition/WRITEUP.md](../competition/WRITEUP.md). It covers the task, method, data provenance, measured results, error analysis, runtime and cost, limits, reproduction, third-party materials and a "Platforms used" section. Every number comes from this ledger, the iteration record or the manifest. `<HUMAN INTERVENTION ONLY>` Confirm the `generated_with` model IDs and the complete agent list before hand-in. The voice scanner found no strong tells or over-limit patterns in the draft.
+The private draft is [competition/WRITEUP.md](../competition/WRITEUP.md). It covers the task, method, data provenance, measured results, error analysis, runtime and cost, limits, reproduction, third-party materials and a "Platforms used" section. Every number comes from this ledger, the iteration record or the manifest. `<HUMAN INTERVENTION ONLY>` [Compare the training data records with the manifest and list every generator model ID; check the session record for every coding agent and model.] Confirm the `generated_with` model IDs and the complete agent list before hand-in. The voice scanner found no strong tells or over-limit patterns in the draft.
 
-The static Space package under `competition/writeup-space/` renders the draft and points local documentation links at the public fork. It is prepared locally and has not been published. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. `<HUMAN INTERVENTION ONLY>` The participant must provide the writeup address, X post and public-fork branch, and resolve `run.command`. The public-fork hand-in remains blocked by the repository boundary.
+The static Space package under `competition/writeup-space/` renders the draft and points local documentation links at the public fork. It is prepared locally and has not been published. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. `<HUMAN INTERVENTION ONLY>` [After approval, publish the Space, add its URL and the X post URL, and verify the final branch name.] The public-fork hand-in remains blocked by the repository boundary.
 
 Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories: optional; scan with trufflehog and compress before attaching.

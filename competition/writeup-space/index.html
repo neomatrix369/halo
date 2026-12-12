@@ -1,5 +1,5 @@
 <!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>Teaching Ministral 3 8B to predict Python output with Halo SFT</title><style>body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:16px/1.5 system-ui,sans-serif;color:#1a1a1a}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .6rem}pre{background:#f4f4f4;padding:.8rem;overflow-x:auto}code{font-size:.92em}</style></head><body><h1>Teaching Ministral 3 8B to predict Python output with Halo SFT</h1>
-<p><strong>Private draft. Not published.</strong> This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md">the run ledger</a> or <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">the iteration record</a>, and the manifest <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml"><code>submission.yaml</code></a> holds the same numbers. Lines marked <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> are mine to fill before publishing.</p>
+<p><strong>Private draft. Not published.</strong> This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md">the run ledger</a> or <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">the iteration record</a>, and the manifest <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml"><code>submission.yaml</code></a> holds the same numbers. <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> [Review the claims, complete the marked fields, and approve publication.]</p>
 <p>Team lead: @neomatrix369</p>
 <p>Track: <code>ft-mistral</code>. Model: <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> at revision <code>fb3313d27dd71163eb24636a1845883489b542f2</code>.</p>
 <h2>What I did and why</h2>
@@ -126,7 +126,7 @@
 <li>On the independent confirmation panel v0.4.1 tied v0.3 at 3 of 12, so the lexical-ordering gain seen on the original diagnostics did not recur.</li>
 <li>Fifteen training rows is a pilot. Development holds only two generator families, and 21 of the 22 retention probes are first-line answers, so full-stdout retention rests on one row.</li>
 <li>The overlap check is syntactic and cannot find semantic duplicates.</li>
-<li>The judge's <code>run.command</code> is blank in the manifest. The unmodified Halo base at <code>base_commit</code> has no <code>competition/output_prediction</code> package, so the project's module invocations fail there. <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> resolve with the organizers or a shared entry point before <code>final_review: true</code>.</li>
+<li>The official <code>run.command</code> is a self-contained evaluator that pins the public dataset, base model, and adapter. It imports no checkout files, so it runs even though the unmodified Halo base at <code>base_commit</code> has no <code>competition/output_prediction</code> package.</li>
 </ul>
 <h2>How to reproduce</h2>
 <p>From the public fork branch <code>ft-mistral</code> inside the pinned Hopper image on one H100, this scores the base:</p>
@@ -152,7 +152,7 @@
 <p>Modal ran every GPU job: workspace <code>neomatrix369</code>, environments <code>main</code> until 2026-12-09 and <code>white-circle-halo-hackathon</code> after, one H100 per job, image builder 2025.06, Volume <code>halo-runs</code> for checkpoints and reports. Hugging Face Hub holds the public dataset and adapter and the private staging history. Weights &amp; Biases was disabled on the recorded GPU runs. This submission enters the <code>modal</code> best-use track.</p>
 <h2>Links</h2>
 <ul>
-<li>Writeup address: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> (goes in <code>writeup</code>)</li>
-<li>Post on X: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> (goes in <code>finetune.post</code>)</li>
-<li>Public fork branch: <code>ft-mistral</code> of https://github.com/neomatrix369/halo</li>
+<li>Writeup address: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> [Paste the public Space or Lovable URL after publication.] (goes in <code>writeup</code>)</li>
+<li>Post on X: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> [Paste the public status URL; it should link to this writeup.] (goes in <code>finetune.post</code>)</li>
+<li>Public-fork branch: <code>&lt;HUMAN INTERVENTION ONLY&gt;</code> [After an approved push, enter and verify the exact branch name.] (intended: <code>ft-mistral</code>)</li>
 </ul></body></html>
