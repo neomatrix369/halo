@@ -6,26 +6,30 @@ training run. For a fresh Modal run, use the [current environment commands](../h
 
 ## Modal spend reconciliation on 2026-12-12
 
-The previous project estimate was incomplete because cost was looked up manually per app and there
-was no close-out gate requiring every completed, failed, retry, reproduction, or support app to be
-matched to a Modal billing row. The [itemized reconciliation](data/modal-cost-reconciliation-2026-12-12.md)
-now records all 150 Halo-named or documented Modal app objects found in the billing window.
+The earlier estimate filtered by app description and missed a small non-Halo-named app. The project
+boundary is instead every Modal billing row in `main` and `white-circle-halo-hackathon` from Dec 1
+through the Dec 12 snapshot (end exclusive Dec 13). This captures all usage in the two project
+environments without guessing from app names. The [itemized reconciliation](data/modal-cost-reconciliation-2026-12-12.md)
+lists every app object and resource subtotal.
 
-- Modal-metered usage before credits for 145 Halo-named apps: **$19.71066909**.
-- Five `modal shell` apps have **$0.15624136** of usage but no reliable task attribution. If they
-  belong to this project, the total across all 150 app objects is **$19.86691045**.
-- The Modal report covered Dec 1–13 (end exclusive); no Halo-named app objects appeared before
-  Dec 8. No separate cost row appeared for either `halo-runs` Volume ID.
-- The private W&B project has 171 records, including 94 app-billing records. All 94 app IDs match
-  Modal billing; 56 other billed app objects are absent from W&B. Modal decimal billing rows are
-  authoritative because W&B stores floating-point summaries.
-- The HF sync app has no billing row; this is recorded as “no row,” not assumed to prove zero usage.
-  Sealed final evaluations remain excluded from W&B by design.
+- Modal-metered usage before credits: **$19.86694513** across **151 app objects** and **508 resource
+  rows**. All returned rows were in the two project environments.
+- Environment totals: `main` **$2.94367955**; `white-circle-halo-hackathon` **$16.92326558**.
+- Resource totals: H100 **$17.87849153**; CPU **$0.84463806**; memory **$1.05593298**; network
+  egress **$0.08788256**.
+- The total includes the five `modal shell` objects and `agentvetter-scan` under the environment/date
+  scope. Their per-experiment purposes are not all recoverable, but their costs are included.
+- W&B now has 229 records, including 151 unique app-billing records and one reconciliation summary.
+  The 57 missing app records were added and the 94 existing billing summaries were refreshed; all
+  app IDs and eight-decimal costs match the Modal register. No experiment results or history points
+  were changed. See the [W&B reconciliation run](https://forge.coreweave.com/wandb/sadhak001/halo-output-prediction/runs/e35334d5f5405df9d5d05d3b).
+- No separate Volume/storage resource row appeared. The HF sync app still has no billing row; that
+  is "no row", not proof of zero usage. Sealed final-evaluation metrics remain excluded from W&B.
 
-Treat these figures as the report snapshot, not a final invoice. After every future Modal app stops,
-record its exact app ID, environment, outcome, required run metrics, and provider cost. Keep cost
-pending if Modal has not published a billing row; never substitute W&B metrics or infer zero from a
-missing row. See the [post-run cost check](../human-docs/modal.md#post-run-cost-check).
+This is a billing snapshot, not a final invoice; delayed billing can change it. After every Modal app
+stops, record its exact app ID, environment, outcome, runtime/GPU, seed, config, required run metrics,
+and provider cost. Keep cost pending if Modal has not published a row; never infer zero from a
+missing app row. See the [post-run cost check](../human-docs/modal.md#post-run-cost-check).
 
 ## Dataset v0.1 on 2026-12-08 at 17:28 UTC
 

@@ -259,8 +259,10 @@ the originating Modal environment and path. The trainer state, evaluation report
 on Modal remain the source of truth. Stage timings and receipt statuses describe the run. They do
 not provide distributed tracing.
 
-The 2026-12-12 read-only check found 171 records: the original 166 plus four `halo-experiment` records
-and one untyped record. The 94 W&B billing records match Modal app IDs but cover only 94 of the 150
-app objects in the billing register; the other 56 have no W&B billing record. The
-[itemized Modal register](../../../agent-docs/data/modal-cost-reconciliation-2026-12-12.md) is the
-cost source of truth. The unrecovered partial evaluation report remains a separate metrics gap.
+The 2026-12-12 backfill brought the project from 171 to 229 records: 57 missing app-billing records
+and one dated reconciliation summary were added, while 94 existing billing summaries were updated
+from Modal's exact resource rows. There is now exactly one W&B billing record for each of the 151
+Modal app objects in scope. Only billing summaries were changed; experiment metrics and history
+were left untouched. The [itemized Modal register](../../../agent-docs/data/modal-cost-reconciliation-2026-12-12.md)
+is the cost source of truth. The unrecovered partial evaluation report remains a separate metrics
+gap.

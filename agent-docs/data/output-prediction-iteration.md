@@ -237,7 +237,7 @@ v0.4.2 and v0.4.3 were Modal-only challengers. For published adapters, `halo-run
 The private W&B project retains these run summaries. Accuracy values are recorded as W&B means;
 the full evaluation receipts remain on the Modal Volume.
 
-| Run ID (W&B group) | Updates | Final train loss | Run seconds | Dev mean accuracy | Regression mean accuracy | Diagnostic mean accuracy |
+| Run ID (W&B group) | Updates | W&B `train/loss` | Run seconds | Dev mean accuracy | Regression mean accuracy | Diagnostic mean accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `ministral-sft-v045-matched-f6923339` | 6 | 0.525184 | 745.081 | 1.000000 | 0.500000 | 0.3203125 |
 | `ministral-sft-v046-matched-f6923339` | 10 | 0.539941 | 415.939 | 1.000000 | 0.625000 | 0.3437500 |

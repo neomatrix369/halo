@@ -32,12 +32,17 @@ and early December 9, 2026 runs, use the `main` environment and the app IDs in t
 ## Post-run cost check
 
 Run this after every Modal app stops, including failures, retries, CPU checks, reproductions, and
-support jobs. Use the UTC dates the app ran; `END` is exclusive. Sum every resource row for the exact
-app ID. If no row appears, record the cost as pending and recheck later; do not infer `$0`.
+support jobs. Set the app's exact environment and UTC billing window; `END` is exclusive. Sum every
+resource row matching both the app ID and environment. If no row appears, record the cost as pending
+and recheck later; do not infer `$0`.
+
+**Category:** Maintenance. **Purpose:** reconcile a stopped app's exact resource charges to its
+Modal app ID and environment.
 
 ```bash
+MODAL_ENVIRONMENT=white-circle-halo-hackathon # use main for earlier apps
 APP_ID=ap-...
-START=2026-12-12
+START=2026-12-01
 END=2026-12-13
 
 modal billing report --start "$START" --end "$END" --resolution d --show-resources --json |
@@ -46,20 +51,23 @@ import json
 import sys
 from decimal import Decimal
 
-app_id = sys.argv[1]
-rows = [row for row in json.load(sys.stdin) if row["object_id"] == app_id]
+app_id, environment = sys.argv[1:3]
+rows = [
+    row for row in json.load(sys.stdin)
+    if row["object_id"] == app_id and row["environment"] == environment
+]
 if not rows:
-    print(f"{app_id}: no billing row; keep pending and retry later")
+    print(f"{environment}/{app_id}: no billing row; keep pending and retry later")
     raise SystemExit(2)
 resources = {}
 for row in rows:
     resource = row["resource"]
-    resources[resource] = resources.get(resource, Decimal("0")) + Decimal(row["cost"])
+    resources[resource] = resources.get(resource, Decimal("0")) + Decimal(str(row["cost"]))
 total = sum(resources.values(), Decimal("0"))
-print(f"{app_id}: ${total:.8f}")
+print(f"{environment}/{app_id}: ${total:.8f}")
 for resource, cost in sorted(resources.items()):
     print(f"  {resource}: ${cost:.8f}")
-' "$APP_ID"
+' "$APP_ID" "$MODAL_ENVIRONMENT"
 ```
 
 Record the exact amount beside the app ID and environment in the [run ledger](../agent-docs/PROGRESS.md).

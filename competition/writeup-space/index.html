@@ -107,17 +107,17 @@
 <tr>
 <td>v0.4.5</td>
 <td>Private matched training release; dataset <code>d436d8b</code>, adapter <code>12b9e95</code></td>
-<td>No comparable selection result in the checked-in version record</td>
+<td>W&amp;B means: dev 1.000, regression 0.500, diagnostic 0.3203125; no checked-in selection verdict</td>
 </tr>
 <tr>
 <td>v0.4.6</td>
 <td>Private matched training release; dataset <code>bde620d</code>, adapter <code>aae8079</code></td>
-<td>No comparable selection result in the checked-in version record</td>
+<td>W&amp;B means: dev 1.000, regression 0.625, diagnostic 0.3437500; no checked-in selection verdict</td>
 </tr>
 <tr>
 <td>v0.4.7</td>
 <td>Private matched training release; dataset <code>ecd078b</code>, adapter <code>a4fd7d6</code></td>
-<td>No comparable selection result in the checked-in version record</td>
+<td>W&amp;B means: dev 1.000, regression 0.625, diagnostic 0.3671875; no checked-in selection verdict</td>
 </tr>
 <tr>
 <td><a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10">v0.4.8</a></td>
@@ -186,7 +186,7 @@
 </tr>
 </tbody>
 </table>
-<p>The Dec 12 Modal billing snapshot records <strong>$19.71066909</strong> across 145 Halo-named apps, including smoke, training, evaluation, reproduction, and tracking/support jobs. Five <code>modal shell</code> apps add <strong>$0.15624136</strong>, but the available history does not reliably attribute them to this project. If all five belong to the project, the total across the 150 app objects is <strong>$19.86691045</strong>. These are Modal-metered charges before credits, not a final invoice; the <a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md">itemized app IDs, W&amp;B cross-check, query window, and exclusions</a> document the evidence. The two reproduction costs above are included in the Halo-named subtotal and should not be added to it again.</p>
+<p>The Dec 12 Modal billing snapshot covers every resource row in <code>main</code> and <code>white-circle-halo-hackathon</code> from Dec 1 through the snapshot (end exclusive Dec 13): <strong>$19.86694513</strong> across 151 app objects and 508 resource rows. <code>main</code> totals $2.94367955 and <code>white-circle-halo-hackathon</code> $16.92326558. By resource, H100 totals $17.87849153, CPU $0.84463806, memory $1.05593298, and network egress $0.08788256. The scope includes the five <code>modal shell</code> apps and the <code>agentvetter-scan</code> app because they ran in the project environments during this period; task-level mapping is not available for every app. These are Modal-metered charges before credits, not a final invoice. The <a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md">itemized app IDs, W&amp;B cross-check, resource totals, query window, and limitations</a> document the evidence. The two reproduction costs above are already included in this total.</p>
 <h2 id="limitations">Limitations</h2>
 <ul>
 <li>The sealed final scored 0 of 6 in one adapter pass at seed 17, with no matched base measurement on those rows. The gain is on the selection sets and a 12-row diagnostic panel, and it did not transfer to six new programs.</li>
@@ -217,7 +217,7 @@
 <li>Coding agents: Devin Fusion for earlier row authorship. The recorded disclosure audit used Devin with GPT-6 Luna Medium Thinking and four child research agents whose exact routed model IDs are unavailable. Devin with GPT-6 Sol Medium Thinking prepared this Space and checked the public page. No trajectory files are included. <a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/competition/submission.yaml">Recorded disclosure</a></li>
 </ul>
 <h2 id="platforms-used">Platforms used</h2>
-<p>Modal ran every GPU job: workspace <code>neomatrix369</code>, environments <code>main</code> until 2026-12-09 and <code>white-circle-halo-hackathon</code> after, one H100 per job, image builder 2025.06, Volume <code>halo-runs</code> for checkpoints and reports. Hugging Face Hub hosts the pinned public <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b">dataset</a> and <a href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d">adapter</a>. Weights &amp; Biases was disabled on the recorded GPU runs; a later private audit recovered aggregate records and 94 app-billing entries, but those cover only part of Modal's 150 billed app objects. Modal's exact billing report is the cost source of truth. This submission enters the <code>modal</code> best-use track. <a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/competition/submission.yaml">Modal usage record</a></p>
+<p>Modal ran every GPU job: workspace <code>neomatrix369</code>, environments <code>main</code> until 2026-12-09 and <code>white-circle-halo-hackathon</code> after, one H100 per job, image builder 2025.06, Volume <code>halo-runs</code> for checkpoints and reports. Hugging Face Hub hosts the pinned public <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b">dataset</a> and <a href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d">adapter</a>. Weights &amp; Biases was disabled on the recorded GPU runs; a later private reconciliation now has 229 records, including 151 app-billing records covering all 151 Modal app objects in scope. The <a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md">itemized cost register</a> links those records; Modal billing remains the cost source of truth. This submission enters the <code>modal</code> best-use track. <a href="https://github.com/neomatrix369/halo-private/blob/ft-mistral/competition/submission.yaml">Modal usage record</a></p>
 <h2 id="links">Links</h2>
 <ul>
 <li>Writeup address: https://huggingface.co/spaces/neomatrix369/python-output-precisely</li>
