@@ -16,4 +16,4 @@ uv run --no-project --python 3.12 --with markdown \
   python competition/writeup-space/build.py
 ```
 
-`<HUMAN INTERVENTION ONLY>` Publish this folder to a public static Space after the participant completes the write-up fields and approves publication. It remains unpublished.
+`<HUMAN INTERVENTION ONLY>` [After the participant approves publication and completes the write-up fields, publish this folder to a public static Space and put its URL in `submission.yaml` under `writeup`.] It remains unpublished.

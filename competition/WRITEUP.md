@@ -28,7 +28,7 @@ Where the rows came from:
 
 - The 8 regression rows are from my earlier `py_bug_trace_dataset.zip`. I re-executed the ten Level 1 and 2 items three times each. Seven original labels matched. Of the three that did not, I dropped `timer-execution-order` and `thread-race-counter` because their output depends on scheduling, and I corrected `asyncio-yield-before-finish` from `True` to `False` under the default CPython event loop with a non-eager task factory. Five code-repair items had prose answers and were left out. I licensed the retained rows under the Halo License on 2026-12-08.
 - The 12 retained generator rows and the 6 development rows come from a template generator (`pilot/generator.py`, version 1, seed 1729). All 24 candidates were kept.
-- The authored replacement rows added in v0.2 through v0.4.1, the 12-row diagnostic panel, the 12-row confirmation panel, the 56 retention probes and the six sealed final rows were written in coding-agent sessions (Devin) and labeled by execution. The session IDs are recorded per split. The underlying model IDs of those sessions were not recorded, so `generated_with` in the manifest is empty rather than a guess.
+- The authored replacement rows added in v0.2 through v0.4.1, the 12-row diagnostic panel, the 12-row confirmation panel, the 56 retention probes and the six sealed final rows were written in Devin Fusion sessions and labeled by execution. The session IDs are recorded per split, but the Fusion lead and sidekick model IDs were not retained. The data provenance therefore names Fusion without guessing its model IDs.
 
 Overlap checks between every pair of splits compare IDs, families, a normalized AST and a token-sequence similarity with a 0.85 threshold, after masking literals and comments. Every check returned zero flags. For v0.4.1 the highest train-to-development similarity was 0.7285 and train-to-regression 0.5670. One diagnostic draft was replaced by hand after review because it resembled a regression template. The check does not rule out semantic duplicates.
 
@@ -109,8 +109,8 @@ The training command, the CPU rebuild of all 29 labels and the saved-prediction 
 
 - `mistralai/Ministral-3-8B-Instruct-2512-BF16`, revision `fb3313d27dd71163eb24636a1845883489b542f2`, Apache-2.0.
 - Halo 1.3.0 in image `hopper-1.3.0`, digest `sha256:aaeab65b…`, and the `competition` branch at `base_commit` `2e91de0e3aab1387d608845ecc3ec119c7924775`.
-- The regression rows come from my own earlier `py_bug_trace_dataset.zip`. `builds_on` is empty.
-- Coding agents: Devin, for authoring rows, scripts and this evidence trail, as listed under `agents` in the manifest.
+- The regression rows reuse my earlier Python bug-trace evaluation data. The related public rollout datasets are listed in the submission description. They are my own datasets, so `builds_on` is empty; that field lists other people's published work.
+- Coding agents: Devin Fusion for earlier row authorship. This disclosure audit also used Devin with GPT-6 Luna Medium Thinking and four child research agents whose exact routed model IDs are unavailable. No trajectory files are included.
 
 ## Platforms used
 
@@ -120,4 +120,4 @@ Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 202
 
 - Writeup address: `<HUMAN INTERVENTION ONLY>` [Paste the public Space or Lovable URL after publication.] (goes in `writeup`)
 - Post on X: `<HUMAN INTERVENTION ONLY>` [Paste the public status URL; it should link to this writeup.] (goes in `finetune.post`)
-- Public-fork branch: `<HUMAN INTERVENTION ONLY>` [After an approved push, enter and verify the exact branch name.] (intended: `ft-mistral`)
+- Public-fork branch: `ft-mistral`

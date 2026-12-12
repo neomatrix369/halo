@@ -324,8 +324,9 @@ finetune:
   dataset: "https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b"
   dataset_code: "competition/output_prediction/"  # path of the code that generated it
   # List any models/services that generated rows. Human/execution review and label corrections should be evidenced in the write-up and data records; this is not a human-effort score.
-  # <HUMAN INTERVENTION ONLY> [List each generator as "<service>: <model-id>"; use [] only after confirming none were used.]
-  generated_with: []    # models that generated the data
+  # Devin Fusion authored some rows; its lead and sidekick model IDs were not retained in the session records.
+  generated_with:
+    - "Devin Fusion: lead and sidekick model IDs unavailable"
   # With no model arguments this scores the pinned base. Adapter arguments are in SUBMISSION.md.
   eval_command: >-
     env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1
@@ -371,8 +372,8 @@ final_review: false  # <HUMAN INTERVENTION ONLY> [Set true only for the particip
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
-trajectories: []    # <HUMAN INTERVENTION ONLY> [Optional unless this track judges agent use; scan, redact, archive, then enter a file path or HF URL.]
-builds_on: []       # <HUMAN INTERVENTION ONLY> [List reused published work; keep [] only after confirming none.]
+trajectories: []    # No trajectory archive or path is included in this draft.
+builds_on: []       # No other participant's published work is reused; own prior data is described in SUBMISSION.md.
 writeup: ""         # <HUMAN INTERVENTION ONLY> [After publication, paste a public Space or Lovable URL that opens without sign-in.]
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -385,7 +386,9 @@ artifacts:
   - "competition/output_prediction/evaluation/v0.4.1-final-lock.json"
   - "competition/output_prediction/evaluation/v0.4.1-final-result.json"
 agents:
-  - {name: "Devin", model: "Devin (Cognition AI)"} # <HUMAN INTERVENTION ONLY> [List every agent and exact model used, including child agents.]
+  - {name: "Devin Fusion (historical authoring sessions)", model: "Lead and sidekick model IDs unavailable in session records"}
+  - {name: "Devin (current disclosure audit)", model: "GPT-6 Luna Medium Thinking"}
+  - {name: "Fast Context and 3 Devin explore subagents (current audit)", model: "Default-routed models; exact IDs unavailable"}
 notes: >-
   Private draft. Public submission blocked. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3

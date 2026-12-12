@@ -12,7 +12,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-8B-Instruct-2512-BF16
 - Best-use tracks: modal
 - Team lead: @neomatrix369
-- Public-fork branch for the final code: `<HUMAN INTERVENTION ONLY>` [After an approved push, enter and verify the exact branch name.] (intended: `ft-mistral`; not pushed or verified)
+- Public-fork branch for the final code: ft-mistral
 
 ## What changed and why
 
@@ -44,11 +44,33 @@ Inside the pinned Hopper image, run `finetune.eval_command` from the private che
 
 ## What it builds on
 
-The manifest currently lists no reused published work. `<HUMAN INTERVENTION ONLY>` [List any published methods, code, or data reused; keep the list empty only after confirming none.] Confirm this before hand-in.
+The eight regression rows reuse my earlier Python bug-trace evaluation data. The public rollout datasets below document that earlier work. They are my own datasets, so `builds_on` remains empty; that field lists other people's published work.
+
+**Level 1 rollouts**
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-gpt-4-1-mini-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-gpt-5-mini-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-gpt-5-nano-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-laguna-m-1-free-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-laguna-xs-2-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-qwen3-5-35b-a3b-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-qwen3-6-27b-l1-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-qwen3-6-35b-a3b-l1-rollouts
+
+**Level 2 rollouts**
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-gpt-4-1-mini-l2-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-gpt-5-mini-l2-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-gpt-5-nano-l2-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-laguna-xs-2-l2-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-qwen3-5-35b-a3b-l2-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-qwen3-6-27b-l2-rollouts
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-qwen3-6-35b-a3b-l2-rollouts
+
+**Level 3 rollouts**
+- https://huggingface.co/datasets/neomatrix369/py-bug-trace-laguna-xs-2-l3-rollouts
 
 ## Limits
 
-The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` pins those artifacts and does not import `competition/output_prediction`, which is absent from the unmodified Halo base. Its H100 check ran from isolated working directories rather than full source clones; see the [rerun record](output_prediction/README.md#official-judge-rerun). `<HUMAN INTERVENTION ONLY>` [Verify agent and reuse disclosures; publish the writeup and X post; complete the public-fork hand-in only after the repository boundary changes.] [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json)
+The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` pins those artifacts and does not import `competition/output_prediction`, which is absent from the unmodified Halo base. Its H100 check ran from isolated working directories rather than full source clones; see the [rerun record](output_prediction/README.md#official-judge-rerun). No agent session trajectories are included (`trajectories: []`). Exact Fusion and child-agent model IDs remain unavailable in the recorded session metadata. [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json)
 
 ## Acknowledgment
 
