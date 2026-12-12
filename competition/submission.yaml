@@ -57,7 +57,8 @@ run:
   command: |
     set -euo pipefail
     scratch=$(mktemp -d "${TMPDIR:-/tmp}/halo-v041-judge.XXXXXX")
-    export HF_HOME="${HF_HOME:-$scratch/hf}" HF_HUB_CACHE="${HF_HUB_CACHE:-$HF_HOME/hub}" HF_HUB_DISABLE_IMPLICIT_TOKEN=1 WANDB_MODE=disabled
+    export HF_HOME="${HF_HOME:-$scratch/hf}"
+    export HF_HUB_CACHE="${HF_HUB_CACHE:-$HF_HOME/hub}" HF_HUB_DISABLE_IMPLICIT_TOKEN=1 WANDB_MODE=disabled
     env -u HF_TOKEN python - <<'PY'
     import hashlib
     import importlib.metadata
