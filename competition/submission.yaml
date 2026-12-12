@@ -1,4 +1,4 @@
-# Draft. The public fork has ft-mistral; final review and the X post remain pending.
+# Draft. The X post is published; final review remains pending.
 # Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
 # with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
 # of your submission.
@@ -335,7 +335,7 @@ finetune:
     --dataset-manifest competition/output_prediction/splits/v0.4.1/manifest.json
     --dataset-manifest-sha256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0
   eval_data: "competition/output_prediction/splits/v0.4.1/"
-  post: ""              # <HUMAN INTERVENTION ONLY> [After posting about the Halo fine-tune, paste the public X status URL and include the writeup link.]
+  post: "https://x.com/theNeomatrix369/status/2131877465014305215"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -391,7 +391,7 @@ agents:
   - {name: "Fast Context and 3 Devin explore subagents (current audit)", model: "Default-routed models; exact IDs unavailable"}
   - {name: "Devin (write-up and Space publication)", model: "GPT-6 Sol Medium Thinking"}
 notes: >-
-  Draft; final review and the X post remain pending. The recorded training used 15 rows, six optimizer
+  The X post is published; final review remains pending. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
   and gradient accumulation 2. The resolved recipe overrides the source recipe's four-step default.
   The Hub links in finetune point to the public v0.4.1 release; extra keeps the private staging pins. See competition/output_prediction/README.md
@@ -402,7 +402,7 @@ limitations: >-
   diagnostic gain. Public inputs passed tokenless H100 evaluation. The official command pins the
   public v0.4.1 artifacts and was checked from isolated working directories on H100; the check
   did not use full base and submission clones.
-  <HUMAN INTERVENTION ONLY> [Verify the public-fork branch, add the X post URL, and set final_review only on the chosen final commit.]
+  <HUMAN INTERVENTION ONLY> [Verify the public-fork branch and set final_review only on the chosen final commit.]
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

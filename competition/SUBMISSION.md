@@ -1,6 +1,6 @@
 # Submission draft
 
-**Draft. The public fork has `ft-mistral`; final review and the X post remain pending.**
+**Draft. The X post is published; final review remains pending.**
 
 <!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
 update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
@@ -14,6 +14,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Team lead: @neomatrix369
 - Public-fork branch for the final code: ft-mistral
 - Public write-up: https://huggingface.co/spaces/neomatrix369/python-output-precisely
+- X post: https://x.com/theNeomatrix369/status/2131877465014305215
 
 ## What changed and why
 
