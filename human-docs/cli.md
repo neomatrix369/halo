@@ -46,10 +46,11 @@ halo launch sft examples/sft/gptoss/gptoss-20b-multinode-ep.yaml -n 8 \
 ```
 
 A method name is the script's path under `scripts/training/`, with hyphens for
-underscores, grouped as `examples/` is: `sft`, `classification`, `preference/smpo`,
-`grpo/offline`, `grpo/online`, `grpo/environmental` (async GRPO with environments),
-`reward/reward-model`, `distillation/self-distill`. A file stem unique across the
-methods works alone (`smpo`, `dpo`, `reward-model`).
+underscores, grouped as `examples/` is: `sft`, `classification`, `embedding`,
+`preference/smpo`, `preference/dpo`, `preference/kto`, `grpo/offline`,
+`grpo/online`, `grpo/environmental` (async GRPO with environments),
+`reward/reward-model`, `distillation/self-distill`, `distillation/teacher-distill`.
+A unique file stem works alone (`smpo`, `dpo`, `reward-model`).
 
 The config path can be absolute, or relative to the repo root or your current
 directory. The run executes from the repo root, so relative paths inside the
