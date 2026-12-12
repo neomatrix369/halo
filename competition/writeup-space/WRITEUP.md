@@ -151,5 +151,5 @@ Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 202
 ## Links
 
 - Writeup address: [Python output, precisely](https://huggingface.co/spaces/neomatrix369/python-output-precisely)
-- Post on X: not published; the [`finetune.post` field](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml) remains empty.
+- Post on X: [White Circle Halo Competition submission](https://x.com/theNeomatrix369/status/2131877465014305215).
 - Public-fork branch: `ft-mistral`

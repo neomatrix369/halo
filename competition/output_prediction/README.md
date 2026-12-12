@@ -110,10 +110,10 @@ The cold public-input H100 run reproduced base scores of 0/6 development and 0/8
 
 ## Official judge rerun
 
-The private draft records the v0.4.1 Modal training launch in `finetune.command` and the three-seed comparison in `result`. Its `finetune.eval_command` still uses the checkout's evaluator.
+The manifest records the v0.4.1 Modal training launch in `finetune.command` and the three-seed comparison in `result`. Its `finetune.eval_command` uses the checkout's evaluator.
 
 The official `run.command` in the [manifest](../submission.yaml) is a standalone Python heredoc. It verifies the public v0.4.1 dataset manifest and split hashes, checks the tokenizer files, then evaluates the pinned base and adapter. It imports no files from the checkout, so the base commit's missing `competition/output_prediction` package does not block the rerun. It uses only the public Halo 1.3.0 image and public Hub artifacts, with no token, install, upload, or service logging.
 
 On an H100, one cold-cache run took 140.270 seconds (2.338 minutes) for Ministral 3 8B across 14 development and regression prompts at three seeds. An immediate warm-cache run took 71.200 seconds and returned the same scores. The check ran the command from two isolated working directories; it did not clone the full base and submission histories. [H100 command check](https://modal.com/apps/neomatrix369/main/ap-AeMGoRERvf1YXkI5W9CFkA) · [Reproduce requirements](../../AGENTS.md#the-reproduce-command) · [Post-training requirements](../../AGENTS.md#post-training-tracks)
 
-The public fork has an `ft-mistral` branch. Final hand-in remains participant-owned: the X post and final-review decision are still pending.
+The public fork has an `ft-mistral` branch, and the X post is published. The participant chooses whether and when to mark a commit as final.

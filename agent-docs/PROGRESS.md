@@ -444,19 +444,23 @@ Open participant actions before the hand-in:
 
 - `<HUMAN INTERVENTION ONLY>` [Before the final hand-in, verify the fork and App, push the participant's chosen final commit, and record its exact branch and SHA.] The public fork has `ft-mistral`; the final commit and review still require the participant's decision.
 - The [public Hugging Face Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely) is published with "Platforms used" and "Team lead: @neomatrix369"; `writeup` now holds its URL. Its repository evidence links point to the public fork's `ft-mistral` branch.
-- `<HUMAN INTERVENTION ONLY>` [After the writeup is public, publish an X post linking it and enter the post URL in `finetune.post`.] X post remains pending.
+- The X post linking the writeup is published at https://x.com/theNeomatrix369/status/2131877465014305215 and recorded in `finetune.post`.
 - `<HUMAN INTERVENTION ONLY>` [Include trajectories only if this track judges agent use; scan and redact secrets, compress the sessions, then enter a repository path or HF URL.] Trajectories are optional.
 - `<HUMAN INTERVENTION ONLY>` [Read section 7, select the final commit, then set `final_review: true` and rerun the manifest key/type check.] Keep it false until the participant chooses the final commit.
 
-## Writeup draft on 2026-12-11
+## Writeup status on 2026-12-11
 
 The [write-up source](../competition/WRITEUP.md) covers the task, method, data provenance, measured results, error analysis, runtime and cost, limits, reproduction, third-party materials and a "Platforms used" section. Measured numbers come from this ledger, the iteration record, the [Modal cost register](data/modal-cost-reconciliation-2026-12-12.md), or the manifest. The authored rows came from Devin Fusion sessions, but their lead and sidekick model IDs are not in the recorded session metadata. Devin's local model-list command is unavailable, and its documentation says Fusion pairs are selected per session. The disclosure audit used four child research sessions whose routed model IDs are not exposed. Exact model IDs remain an open hand-in check; do not guess. The voice scanner found no strong tells in the public text.
 
-The static Space package under `competition/writeup-space/` renders the Markdown source as a responsive page and keeps a readable Markdown copy. Its evidence links now point to the public fork's `ft-mistral` branch and open outside the Space iframe. The builder also copies four offline flashcards into the Space gallery. On 2026-12-12 the participant authorized publication of [the Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely); anonymous browser checks opened GitHub and Hub citations in new tabs and loaded all four cards. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. The X post URL and final-review decision remain pending; `final_review` stays false.
+The static Space package under `competition/writeup-space/` renders the Markdown source as a responsive page and keeps a readable Markdown copy. Its evidence links point to the public fork's `ft-mistral` branch and open outside the Space iframe. The builder also copies four offline flashcards into the Space gallery. On 2026-12-12 the participant authorized publication of [the Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely); anonymous browser checks opened GitHub and Hub citations in new tabs and loaded all four cards. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. The X post is published and recorded in the manifest. The participant has not selected a final commit, so `final_review` stays false.
 
 2026-12-12 browser-ui-qa public Space: 1280 OK · 390 OK · console 0 · overflow 0 · keyboard first link focus OK · compared with Exa's blue grid and White Circle's dot field; one mobile overflow fixed.
 
 2026-12-12 browser-ui-qa published Space revision `4c56574d5bad9f51237195aaf99fbdbc54ee9ba7`: desktop/mobile checks passed, console 0, overflow 0, keyboard navigation passed; immutable Hugging Face URLs return 200 for the index, write-up, card, preview, and linked screenshot.
+
+2026-12-12 browser-ui-qa local candidate after the X-post correction: 1280 OK · 390 OK · console 0 · overflow 0 · first-link keyboard focus visible · all previews loaded · card return link passed.
+
+2026-12-12 anonymous Hub API checks returned HTTP 200 with `private: false` and `gated: false` for the model `neomatrix369/white-circle-halo-hackathon` at `a4fd7d66ce943d2e3d18ebde3e4a8d3a301d8d21` and the dataset of the same name at `ecd078bb2d728b6934d557fc9327e1635285283e`. The judged v0.4.1 adapter and dataset remain pinned separately in `competition/submission.yaml`.
 
 Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories: optional; scan with trufflehog and compress before attaching.

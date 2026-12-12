@@ -1,4 +1,3 @@
-# Draft. The X post is published; final review remains pending.
 # Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
 # with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
 # of your submission.
@@ -310,7 +309,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  # Public v0.4.1 release, verified without a token on H100. The private staging pins stay under extra.
+  # Public v0.4.1 release, verified without a token on H100. Staging revisions are recorded under extra.
   checkpoint: "https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d"
   recipe: "competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml"
   # Use the private runbook for a fresh training run.
@@ -361,7 +360,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false  # <HUMAN INTERVENTION ONLY> [Set true only for the participant-selected final commit after reviewing section 7.]
+final_review: false  # Set true only on the participant-selected final commit after reviewing section 7.
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -372,7 +371,7 @@ final_review: false  # <HUMAN INTERVENTION ONLY> [Set true only for the particip
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
-trajectories: []    # No trajectory archive or path is included in this draft.
+trajectories: []    # No trajectory archive or path is included.
 builds_on: []       # No other participant's published work is reused; own prior data is described in SUBMISSION.md.
 writeup: "https://huggingface.co/spaces/neomatrix369/python-output-precisely"
                     # Public without signing in. Required with final_review: true. Keep it online until results
@@ -391,10 +390,10 @@ agents:
   - {name: "Fast Context and 3 Devin explore subagents (current audit)", model: "Default-routed models; exact IDs unavailable"}
   - {name: "Devin (write-up and Space publication)", model: "GPT-6 Sol Medium Thinking"}
 notes: >-
-  The X post is published; final review remains pending. The recorded training used 15 rows, six optimizer
-  updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
+  The recorded training used 15 rows, six optimizer updates over two epochs on one H100, LoRA rank 16
+  and alpha 32, per-device batch size 3
   and gradient accumulation 2. The resolved recipe overrides the source recipe's four-step default.
-  The Hub links in finetune point to the public v0.4.1 release; extra keeps the private staging pins. See competition/output_prediction/README.md
+  The Hub links in finetune point to the public v0.4.1 release; extra records the staging revisions. See competition/output_prediction/README.md
   for the private reproduction commands and the previously released public evaluation inputs.
 limitations: >-
   The separate sealed final scored 0/6 in one adapter pass at seed 17. It has no matched base
@@ -402,7 +401,6 @@ limitations: >-
   diagnostic gain. Public inputs passed tokenless H100 evaluation. The official command pins the
   public v0.4.1 artifacts and was checked from isolated working directories on H100; the check
   did not use full base and submission clones.
-  <HUMAN INTERVENTION ONLY> [Verify the public-fork branch and set final_review only on the chosen final commit.]
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
