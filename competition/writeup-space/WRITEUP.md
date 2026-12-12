@@ -42,7 +42,7 @@ Overlap checks between every pair of splits compare IDs, families, a normalized 
 
 Each count is identical at seeds 17, 29 and 43, so the spread is zero. Both models ran in the same H100 job with the same rows and settings.
 
-<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
+<p class="mobile-table-hint results-table-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
 
 | Split | Rows | Pinned base | v0.4.1 adapter |
 | --- | ---: | ---: | ---: |
@@ -69,6 +69,8 @@ The four regression misses left by v0.3 named the next rows: iterator exhaustion
 
 The version number identifies a frozen training dataset and, where trained, a separate LoRA adapter. Later versions were experiments; v0.4.1 remains the selected public release. The comparison panels changed between experiments, so a score on one fresh panel cannot be compared directly with a score on another. [Version and revision record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions)
 
+<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to read the version outcomes.</p>
+
 | Version | Change | Recorded outcome |
 | --- | --- | --- |
 | [v0.4.2](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.2-comparison.json) | Four added full-stdout programs; 19 training rows | Historical regression 5/8, original diagnostic 3/12; no promotion |
@@ -89,6 +91,8 @@ I accepted a small training set. Fifteen rows and six updates make the compariso
 ## Runtime and cost
 
 All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5` (Halo 1.3.0, torch 2.11.0+cu130, Transformers 5.24.1, PEFT 0.22.0). Costs are Modal-metered before credits.
+
+<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to see the job costs.</p>
 
 | Job | Wall time | Cost |
 | --- | ---: | ---: |

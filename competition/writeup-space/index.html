@@ -5,7 +5,7 @@
 <blockquote>
 <p><strong>The experiment in one line:</strong> Python program -&gt; execute five times for a stable label -&gt; train with Halo SFT -&gt; predict stdout -&gt; compare characters exactly. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Data audit</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Run record</a></p>
 </blockquote>
-<p>For the short visual version, <a target="_blank" rel="noopener noreferrer" href="https://neomatrix369-python-output-precisely.static.hf.space/#story-cards">open the four story cards</a>. The methods and evidence follow below.</p>
+<p>For the short visual version, <a href="#story-cards">open the four story cards</a>. The methods and evidence follow below.</p>
 </div></header><section class='story-deck' id='story-cards' aria-labelledby='story-title'><div class='story-inner'><h2 id='story-title'>The project in four frames</h2><p>Start here for the visual version. Open a card to read it full size, then return for the evidence.</p><ol class='story-grid'><li class='story-card'><img src='cards/01-start.webp' alt='Preview of The starting point' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/01-start.html'>The starting point</a></h3><p>A Python program, a model prediction, and an exact-match check.</p></div></li><li class='story-card'><img src='cards/02-pivot.webp' alt='Preview of The data pivot' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/02-pivot.html'>The data pivot</a></h3><p>Four training examples changed after the first error review.</p></div></li><li class='story-card'><img src='cards/03-milestones.webp' alt='Preview of The path to release' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/03-milestones.html'>The path to release</a></h3><p>A visual timeline from the pilot to the selected adapter.</p></div></li><li class='story-card'><img src='cards/04-current-state.webp' alt='Preview of The honest result' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/04-current-state.html'>The honest result</a></h3><p>Historical gains, the sealed test, and what remains open.</p></div></li></ol></div></section><main id='content'><h2 id="what-i-did-and-why">What I did and why</h2>
 <p>I fine-tuned Ministral 3 8B with a LoRA adapter so that, given a short Python program, it prints the program's exact stdout inside <code>&lt;answer&gt;</code> tags. The task is execution prediction with exact-match scoring: a model that misses one newline or one character scores zero on that row.</p>
 <p>I already owned Python trace puzzles from an earlier project. On the six development and eight regression rows, the unadapted base scored zero. Each label is produced by executing the program; the scorer compares strings rather than asking a judge.</p>
@@ -25,7 +25,7 @@
 <p>Overlap checks between every pair of splits compare IDs, families, a normalized AST and a token-sequence similarity with a 0.85 threshold, after masking literals and comments. Every check returned zero flags. For v0.4.1 the highest train-to-development similarity was 0.7285 and train-to-regression 0.5670. One diagnostic draft was replaced by hand after review because it resembled a regression template. The check does not rule out semantic duplicates.</p>
 <h2 id="results">Results</h2>
 <p>Each count is identical at seeds 17, 29 and 43, so the spread is zero. Both models ran in the same H100 job with the same rows and settings.</p>
-<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
+<p class="mobile-table-hint results-table-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
 
 <table>
 <thead>
@@ -83,6 +83,8 @@
 <p>The four regression misses left by v0.3 named the next rows: iterator exhaustion, closure binding, lexicographic ordering and recursion. v0.4 added four such rows and removed one asyncio row; it gained two regression cases and lost one regression case and one development case, so I rejected it. v0.4.1 restored the asyncio row and dropped the recursion example. It kept every v0.3 pass, gained <code>generator-exhaustion</code>, and passed one lexical-ordering diagnostic. That is the selected adapter.</p>
 <h2 id="the-versions-we-tried">The versions we tried</h2>
 <p>The version number identifies a frozen training dataset and, where trained, a separate LoRA adapter. Later versions were experiments; v0.4.1 remains the selected public release. The comparison panels changed between experiments, so a score on one fresh panel cannot be compared directly with a score on another. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions">Version and revision record</a></p>
+<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to read the version outcomes.</p>
+
 <table>
 <thead>
 <tr>
@@ -148,6 +150,8 @@
 <p>I accepted a small training set. Fifteen rows and six updates make the comparison cheap to repeat, but the zero on the sealed final shows this run has not established transfer to six new programs. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Candidate comparisons</a></p>
 <h2 id="runtime-and-cost">Runtime and cost</h2>
 <p>All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image <code>public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5</code> (Halo 1.3.0, torch 2.11.0+cu130, Transformers 5.24.1, PEFT 0.22.0). Costs are Modal-metered before credits.</p>
+<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to see the job costs.</p>
+
 <table>
 <thead>
 <tr>

@@ -23,6 +23,7 @@ CARDS = (
     ("03-milestones.html", "The path to release", "A visual timeline from the pilot to the selected adapter."),
     ("04-current-state.html", "The honest result", "Historical gains, the sealed test, and what remains open."),
 )
+GALLERY_URL = "https://neomatrix369-python-output-precisely.static.hf.space/#story-cards"
 
 
 def render_story_cards() -> str:
@@ -94,6 +95,7 @@ def main(check: bool = False) -> int:
         raise ValueError("Remove publication placeholders before building the public Space")
     verify_previews()
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc"])
+    body = body.replace(f'href="{GALLERY_URL}"', 'href="#story-cards"')
     body = re.sub(
         r'<a href="(https?://)',
         r'<a target="_blank" rel="noopener noreferrer" href="\1',
@@ -106,7 +108,13 @@ def main(check: bool = False) -> int:
             and (OUT.parent / "cards" / filename).read_bytes() == (ROOT / "flashcards" / filename).read_bytes()
             for filename, _, _ in CARDS
         )
-        if not copies_match or SPACE_SOURCE.read_text() != text or OUT.read_text() != page:
+        if (
+            not copies_match
+            or not SPACE_SOURCE.is_file()
+            or not OUT.is_file()
+            or SPACE_SOURCE.read_text() != text
+            or OUT.read_text() != page
+        ):
             raise ValueError("Space assets are stale: rerun build.py")
         return 0
     SPACE_SOURCE.write_text(text)

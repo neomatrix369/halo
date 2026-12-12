@@ -15,7 +15,7 @@ The [Hugging Face Space gallery](https://neomatrix369-python-output-precisely.st
 
 Open each HTML file directly in a current browser. Use full-screen mode on a 16:9 display and step through the files in order.
 
-Keep the `.html` files as the versioned originals. Each file is plain text with inline CSS and lossless SVG markup and works offline; the back-to-write-up link needs a connection to the public Space. Save any exports outside the repository.
+Keep the `.html` files as the versioned originals. Each file is plain text with inline CSS and lossless SVG markup and works offline. From the originals, the back-to-write-up link needs a connection to the public Space; in the generated gallery, it returns to that gallery's own index. Save any exports outside the repository.
 
 - For PNG, capture a 1920×1080 browser viewport at 100% zoom. Use a full-viewport capture to exclude browser chrome.
 - For PDF, use Chrome’s Print dialog and select **Save as PDF**. Enable background graphics and disable browser headers and footers. Each card is sized for one 16×9-inch page.

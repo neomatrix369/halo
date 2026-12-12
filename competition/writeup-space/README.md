@@ -44,7 +44,7 @@ Before publication, run the same command with `--check` (maintenance) to detect 
 ```bash
 uv run --no-project --python 3.12 --with markdown==3.11.4 \
   python competition/writeup-space/build.py --check
-uv run --no-project --python 3.12 --with markdown==3.11.4 --with pytest \
+uv run --no-project --python 3.12 --with markdown==3.11.4 --with pytest==9.0.3 \
   python -m pytest -q competition/writeup-space/test_build.py
 ```
 
@@ -58,4 +58,4 @@ The Space serves `index.html`, styled by `style.css`, and a four-card visual gal
 
 ## Review captures
 
-Desktop and phone screenshots of the published page and each card are in [`.review-shots/`](.review-shots/): [index](.review-shots/index-1280.png) · [start](.review-shots/01-start-1280.png) · [pivot](.review-shots/02-pivot-1280.png) · [milestones](.review-shots/03-milestones-1280.png) · [current state](.review-shots/04-current-state-1280.png). Each capture also has a 390 px phone version.
+Desktop and phone screenshots of the locally generated page and each card are in [`.review-shots/`](.review-shots/): [index](.review-shots/index-1280.png) · [start](.review-shots/01-start-1280.png) · [pivot](.review-shots/02-pivot-1280.png) · [milestones](.review-shots/03-milestones-1280.png) · [current state](.review-shots/04-current-state-1280.png). Each capture also has a 390 px phone version; verify the live Space separately after publication.

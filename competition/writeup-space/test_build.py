@@ -119,6 +119,20 @@ def test_check_detects_stale_generated_page(site: ModuleType) -> None:
     # ### Then
 
 
+@pytest.mark.parametrize("filename", ["WRITEUP.md", "index.html"])
+def test_check_reports_missing_generated_file(site: ModuleType, filename: str) -> None:
+    site.main()
+    (site.OUT.parent / filename).unlink()
+    with pytest.raises(ValueError, match="assets are stale"):
+        site.main(check=True)
+
+
+def test_generated_gallery_link_stays_on_the_current_page(site: ModuleType) -> None:
+    site.SOURCE.write_text(f"# Story\n\n## Results\n\n[Open the cards]({site.GALLERY_URL})\n")
+    site.main()
+    assert 'href="#story-cards"' in site.OUT.read_text()
+
+
 def test_build_preserves_complex_public_link_and_internal_navigation(site: ModuleType) -> None:
     """Scenario: build keeps evidence URLs intact and generates card navigation.
 

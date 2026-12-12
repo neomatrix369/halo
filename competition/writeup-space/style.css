@@ -51,8 +51,8 @@ main li { margin-bottom: .65rem; overflow-wrap: anywhere; }
 main table { width: 100%; border-collapse: collapse; margin: 1.5rem 0 2.2rem; background: white; font-variant-numeric: tabular-nums; }
 main th { background: var(--blue-deep); color: white; text-align: left; }
 main td, main th { padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
-#results + p + table tbody tr:nth-child(2) { background: #dfe7ff; font-weight: 650; }
-#results + p + table tbody tr:last-child { background: #fff2e1; }
+.results-table-hint + table tbody tr:nth-child(2) { background: #dfe7ff; font-weight: 650; }
+.results-table-hint + table tbody tr:last-child { background: #fff2e1; }
 main table a { overflow-wrap: anywhere; }
 .mobile-table-hint { display: none; }
 main code { font: .88em/1.5 "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; }

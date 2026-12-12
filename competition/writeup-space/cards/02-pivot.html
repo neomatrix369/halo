@@ -32,16 +32,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      width: min(100vw, (100vh - 3rem) * 16 / 9);
-      min-height: 3rem;
+      width: min(100vw, (100vh - 3.5rem) * 16 / 9);
+      min-height: 3.5rem;
       padding: 0.35rem 1rem;
       color: white;
       font-size: .85rem;
     }
-    .card-nav a { color: white; }
+    .card-nav a { display: inline-flex; align-items: center; min-height: 44px; color: white; }
     .card-nav a:focus-visible { outline: 3px solid #eead3b; outline-offset: 3px; }
     .frame {
-      width: min(100vw, (100vh - 3rem) * 16 / 9);
+      width: min(100vw, (100vh - 3.5rem) * 16 / 9);
       container-type: inline-size;
     }
     .slide {
@@ -143,7 +143,7 @@
 </head>
 <body>
   <nav class="card-nav" aria-label="Story card navigation">
-    <a href="https://neomatrix369-python-output-precisely.static.hf.space/#story-cards" target="_self">Back to write-up</a>
+    <a data-gallery-link href="https://neomatrix369-python-output-precisely.static.hf.space/#story-cards" target="_self">Back to write-up</a>
     <a href="01-start.html" target="_self">Previous card</a>
     <span>2 of 4</span>
     <a href="03-milestones.html" target="_self">Next card</a>
@@ -195,5 +195,10 @@
       </footer>
     </main>
   </div>
+  <script>
+    if (location.pathname.includes("/cards/")) {
+      document.querySelector("[data-gallery-link]").href = "../index.html#story-cards";
+    }
+  </script>
 </body>
 </html>
