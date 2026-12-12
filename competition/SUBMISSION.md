@@ -1,6 +1,6 @@
 # Submission draft
 
-**Private draft. Public submission blocked by the repository boundary.**
+**Draft. The public fork has `ft-mistral`; final review and the X post remain pending.**
 
 <!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
 update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->

@@ -1,4 +1,4 @@
-# Private draft. Public submission blocked by the repository boundary.
+# Draft. The public fork has ft-mistral; final review and the X post remain pending.
 # Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
 # with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
 # of your submission.
@@ -391,7 +391,7 @@ agents:
   - {name: "Fast Context and 3 Devin explore subagents (current audit)", model: "Default-routed models; exact IDs unavailable"}
   - {name: "Devin (write-up and Space publication)", model: "GPT-6 Sol Medium Thinking"}
 notes: >-
-  Private draft. Public submission blocked. The recorded training used 15 rows, six optimizer
+  Draft; final review and the X post remain pending. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
   and gradient accumulation 2. The resolved recipe overrides the source recipe's four-step default.
   The Hub links in finetune point to the public v0.4.1 release; extra keeps the private staging pins. See competition/output_prediction/README.md

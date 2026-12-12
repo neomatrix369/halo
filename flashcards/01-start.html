@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_blank">
   <title>Starting point | Halo post-training</title>
   <style>
     :root {
@@ -101,6 +102,20 @@
       color: var(--muted);
     }
     .pipeline p { padding-inline: 2.25cqw; }
+    @media screen and (max-width: 700px) {
+      body { display: block; min-height: 0; background: var(--paper); }
+      .frame { width: 100%; }
+      .slide { aspect-ratio: auto; min-height: 100dvh; padding: 1.3rem 1rem; gap: 1.4rem; }
+      .mast, .foot { flex-wrap: wrap; align-items: flex-start; font-size: .8rem; }
+      h1 { font-size: clamp(2rem, 9vw, 3.1rem); }
+      h2 { font-size: 1.15rem; }
+      p, li, .lede { font-size: 1rem; line-height: 1.45; }
+      .lede { max-width: none; margin-top: .7rem; }
+      .pipeline svg { width: 100%; }
+      .pipeline ol { grid-template-columns: 1fr; gap: 1rem; text-align: left; }
+      .pipeline p { padding: 0; }
+      .foot { overflow-wrap: anywhere; }
+    }
     @page { size: 16in 9in; margin: 0; }
     @media print {
       body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -142,7 +157,7 @@
       </figure>
       <footer class="foot">
         <span>Branch opened Dec 4, 2026</span>
-        <span>Track setup · <a href="https://github.com/neomatrix369/halo-private/commit/1b816b27c4b347822ae55032312100a264a10208">1b816b</a> &nbsp; Base model · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2">fb3313</a></span>
+        <span>Track setup · <a href="https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208">1b816b</a> &nbsp; Base model · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2">fb3313</a></span>
       </footer>
     </main>
   </div>

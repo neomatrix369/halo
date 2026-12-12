@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_blank">
+  <title>Starting point | Halo post-training</title>
+  <style>
+    :root {
+      --paper: #faf9f5;
+      --ink: #151b26;
+      --muted: #485564;
+      --accent: #16518e;
+      --rule: #a6b0ba;
+      --soft: #e9eff5;
+      --serif: Georgia, "Bitstream Charter", serif;
+      --sans: "Avenir Next", "Trebuchet MS", "Liberation Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      background: #212831;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    .frame {
+      width: min(100vw, 177.7778vh);
+      container-type: inline-size;
+    }
+    .slide {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 2.25cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.25cqw 5cqw 2.8cqw;
+      background: var(--paper);
+    }
+    :where(h1, h2, p, ol, figure) { margin: 0; }
+    .mast, .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2cqw;
+      color: var(--muted);
+    }
+    .mast {
+      padding-bottom: 1.05cqw;
+      border-bottom: 1px solid var(--rule);
+      font-size: 1.48cqw;
+      font-weight: 600;
+    }
+    .foot {
+      padding-top: 1.05cqw;
+      border-top: 1px solid var(--rule);
+      font-size: 1.35cqw;
+      line-height: 1.25;
+    }
+    .foot a { color: inherit; text-underline-offset: 0.2em; }
+    h1 {
+      font: 400 5.5cqw / 1.02 var(--serif);
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font: 700 2.18cqw / 1.17 var(--sans);
+      letter-spacing: -0.022em;
+    }
+    p, li { font-size: 1.84cqw; line-height: 1.33; }
+    .lede {
+      max-width: 66cqw;
+      margin-top: 0.95cqw;
+      color: var(--muted);
+      font-size: 2.04cqw;
+    }
+    .section-label {
+      display: block;
+      margin-bottom: 0.65cqw;
+      color: var(--accent);
+      font-size: 1.47cqw;
+      font-weight: 700;
+    }
+    .figure { align-self: center; }
+    svg { display: block; width: 100%; height: auto; }
+    .stroke { fill: none; stroke: var(--ink); }
+    .accent-stroke { fill: none; stroke: var(--accent); }
+    .guide { fill: none; stroke: var(--rule); }
+    .accent-fill { fill: var(--accent); }
+    .soft-fill { fill: var(--soft); }
+    .paper-fill { fill: var(--paper); }
+    .pipeline svg { width: 85%; margin: 0 auto 1.1cqw; }
+    .pipeline ol {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 0;
+      list-style: none;
+      text-align: center;
+    }
+    .pipeline p {
+      margin-top: 0.52cqw;
+      color: var(--muted);
+    }
+    .pipeline p { padding-inline: 2.25cqw; }
+    @media screen and (max-width: 700px) {
+      body { display: block; min-height: 0; background: var(--paper); }
+      .frame { width: 100%; }
+      .slide { aspect-ratio: auto; min-height: 100dvh; padding: 1.3rem 1rem; gap: 1.4rem; }
+      .mast, .foot { flex-wrap: wrap; align-items: flex-start; font-size: .8rem; }
+      h1 { font-size: clamp(2rem, 9vw, 3.1rem); }
+      h2 { font-size: 1.15rem; }
+      p, li, .lede { font-size: 1rem; line-height: 1.45; }
+      .lede { max-width: none; margin-top: .7rem; }
+      .pipeline svg { width: 100%; }
+      .pipeline ol { grid-template-columns: 1fr; gap: 1rem; text-align: left; }
+      .pipeline p { padding: 0; }
+      .foot { overflow-wrap: anywhere; }
+    }
+    @page { size: 16in 9in; margin: 0; }
+    @media print {
+      body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .frame { width: 16in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide" aria-labelledby="headline">
+      <header class="mast">
+        <span>White Circle Halo Competition</span>
+        <span>Starting point</span>
+      </header>
+      <div>
+        <h1 id="headline">Teaching Ministral to predict what Python prints</h1>
+        <p class="lede">The solo Mistral entry started with generators and asyncio.</p>
+      </div>
+      <figure class="figure pipeline">
+        <svg viewBox="0 0 900 125" aria-hidden="true" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path class="guide" d="M137 62h254m114 0h258" stroke-dasharray="6 8"/>
+          <path class="accent-stroke" d="m376 53 10 9-10 9m346-18 10 9-10 9"/>
+          <rect class="paper-fill stroke" x="30" y="15" width="132" height="94" rx="9"/>
+          <path class="guide" d="M30 40h132"/>
+          <circle class="accent-fill" cx="46" cy="28" r="3"/>
+          <path class="stroke" d="m76 58-13 13 13 13m41-26 13 13-13 13m-17-28-9 30"/>
+          <rect class="soft-fill accent-stroke" x="394" y="15" width="112" height="94" rx="9"/>
+          <path class="accent-stroke" d="M422 43h56v35h-38l-10 9V78h-8Z"/>
+          <path class="accent-stroke" d="M433 55h34m-34 11h22"/>
+          <rect class="paper-fill stroke" x="738" y="15" width="132" height="94" rx="9"/>
+          <path class="stroke" d="m756 43 10 9-10 9m21 0h14"/>
+          <path class="accent-stroke" d="m810 69 12 12 24-25"/>
+        </svg>
+        <ol>
+          <li><h2>Python snippet</h2><p>Deterministic generator or asyncio code</p></li>
+          <li><h2>Model prediction</h2><p>Ministral 3 8B, fine-tuned with Halo and LoRA</p></li>
+          <li><h2>Exact-match check</h2><p>Compare predicted stdout with executed output</p></li>
+        </ol>
+      </figure>
+      <footer class="foot">
+        <span>Branch opened Dec 4, 2026</span>
+        <span>Track setup · <a href="https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208">1b816b</a> &nbsp; Base model · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2">fb3313</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

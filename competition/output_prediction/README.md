@@ -104,4 +104,4 @@ The official `run.command` in the [manifest](../submission.yaml) is a standalone
 
 On an H100, one cold-cache run took 140.270 seconds (2.338 minutes) for Ministral 3 8B across 14 development and regression prompts at three seeds. An immediate warm-cache run took 71.200 seconds and returned the same scores. The check ran the command from two isolated working directories; it did not clone the full base and submission histories. [H100 command check](https://modal.com/apps/neomatrix369/main/ap-AeMGoRERvf1YXkI5W9CFkA) · [Reproduce requirements](../../AGENTS.md#the-reproduce-command) · [Post-training requirements](../../AGENTS.md#post-training-tracks)
 
-The public-fork hand-in remains participant-owned and blocked by the repository boundary.
+The public fork has an `ft-mistral` branch. Final hand-in remains participant-owned: the X post and final-review decision are still pending.

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_blank">
+  <title>Current state | Halo post-training</title>
+  <style>
+    :root {
+      --paper: #faf9f5;
+      --ink: #151b26;
+      --muted: #485564;
+      --accent: #16518e;
+      --rule: #a6b0ba;
+      --soft: #e9eff5;
+      --serif: Georgia, "Bitstream Charter", serif;
+      --sans: "Avenir Next", "Trebuchet MS", "Liberation Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      background: #212831;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    .frame {
+      width: min(100vw, 177.7778vh);
+      container-type: inline-size;
+    }
+    .slide {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 1.75cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.25cqw 5cqw 2.8cqw;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .slide.dark {
+      --paper: #000;
+      --ink: #f5f5f5;
+      --muted: #c0c8d2;
+      --accent: #7dbdff;
+      --rule: #6e7b8a;
+      --soft: #202a35;
+    }
+    :where(h1, h2, p, ol, figure) { margin: 0; }
+    .mast, .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2cqw;
+      color: var(--muted);
+    }
+    .mast {
+      padding-bottom: 1.05cqw;
+      border-bottom: 1px solid var(--rule);
+      font-size: 1.48cqw;
+      font-weight: 600;
+    }
+    .foot {
+      padding-top: 1.05cqw;
+      border-top: 1px solid var(--rule);
+      font-size: 1.35cqw;
+      line-height: 1.25;
+    }
+    .foot a { color: inherit; text-underline-offset: 0.2em; }
+    h1 {
+      font: 400 5.5cqw / 1.02 var(--serif);
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font: 700 2.18cqw / 1.17 var(--sans);
+      letter-spacing: -0.022em;
+    }
+    p, li { font-size: 1.84cqw; line-height: 1.33; }
+    .lede {
+      max-width: 66cqw;
+      margin-top: 0.95cqw;
+      color: var(--muted);
+      font-size: 2.04cqw;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    .scorecard {
+      display: grid;
+      grid-template-columns: 1.24fr 1fr;
+      align-self: center;
+      align-items: center;
+      gap: 4cqw;
+    }
+    .score { font: 400 8.9cqw / 0.94 var(--serif); color: var(--accent); }
+    .score-caption { margin: 0.55cqw 0 1.6cqw; color: var(--muted); }
+    .results-chart { font: 600 23px var(--sans); fill: var(--ink); }
+    .results-chart .labels { fill: var(--muted); font-size: 21px; }
+    .results-chart .current { fill: var(--accent); }
+    .results-chart .track { stroke: var(--rule); stroke-width: 3; }
+    .results-chart .comparison { stroke: var(--ink); stroke-width: 3; }
+    .results-chart .selected { stroke: var(--accent); stroke-width: 3; }
+    .status {
+      display: grid;
+      align-content: center;
+      gap: 1.8cqw;
+      padding: 0.4cqw 0 0.4cqw 3.8cqw;
+      border-left: 1px solid var(--rule);
+    }
+    .status p { margin-top: 0.52cqw; color: var(--muted); }
+    .status .placeholder { color: var(--accent); font-size: 1.46cqw; margin-top: 0.8cqw; }
+    @media screen and (max-width: 700px) {
+      body { display: block; min-height: 0; background: var(--paper); }
+      .frame { width: 100%; }
+      .slide { aspect-ratio: auto; min-height: 100dvh; padding: 1.3rem 1rem; gap: 1.4rem; }
+      .mast, .foot { flex-wrap: wrap; align-items: flex-start; font-size: .8rem; }
+      h1 { font-size: clamp(2rem, 9vw, 3.1rem); }
+      h2 { font-size: 1.15rem; }
+      p, li, .lede { font-size: 1rem; line-height: 1.45; }
+      .lede { max-width: none; margin-top: .7rem; }
+      .scorecard { grid-template-columns: 1fr; gap: 1.5rem; }
+      .score { font-size: 4rem; }
+      .status { border-left: 0; border-top: 1px solid var(--rule); padding: 1rem 0 0; }
+      .status .placeholder { font-size: .85rem; }
+      .foot { overflow-wrap: anywhere; }
+    }
+    @page { size: 16in 9in; margin: 0; }
+    @media print {
+      body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .frame { width: 16in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide dark" aria-labelledby="headline">
+      <header class="mast">
+        <span>White Circle Halo Competition</span>
+        <span>Current state</span>
+      </header>
+      <div>
+        <h1 id="headline">v0.4.1 stays selected</h1>
+        <p class="lede">Public v0.4.1 artifacts reproduced the matched scores on a fresh H100.</p>
+      </div>
+      <div class="scorecard">
+        <figure>
+          <div class="score">0/6</div>
+          <p class="score-caption">Sealed full-stdout cases · one pass at seed 17</p>
+          <svg class="results-chart" viewBox="0 0 552 148" role="img" aria-labelledby="results-title results-description">
+            <title id="results-title">Matched scores on historical development and regression</title>
+            <desc id="results-description">Development: base 0 of 6, v0.1 4 of 6, v0.3 6 of 6, selected v0.4.1 6 of 6. Regression: base 0 of 8, v0.1 3 of 8, v0.3 4 of 8, selected v0.4.1 5 of 8. Scores matched at seeds 17, 29 and 43.</desc>
+            <g class="labels">
+              <text x="156" y="23">Base</text>
+              <text x="259" y="23">v0.1</text>
+              <text x="362" y="23">v0.3</text>
+              <text x="465" y="23" class="current">v0.4.1</text>
+              <text x="0" y="68">Development</text>
+              <text x="0" y="120">Regression</text>
+            </g>
+            <path class="track" d="M156 81h72m31 0h72m31 0h72m31 0h72M156 133h72m31 0h72m31 0h72m31 0h72"/>
+            <path class="comparison" d="M259 81h48M362 81h72M259 133h27M362 133h36"/>
+            <path class="selected" d="M465 81h72M465 133h45"/>
+            <text x="156" y="68">0/6</text><text x="259" y="68">4/6</text><text x="362" y="68">6/6</text><text class="current" x="465" y="68">6/6</text>
+            <text x="156" y="120">0/8</text><text x="259" y="120">3/8</text><text x="362" y="120">4/8</text><text class="current" x="465" y="120">5/8</text>
+          </svg>
+        </figure>
+        <div class="status">
+          <section>
+            <h2>Why v0.4.1 stays</h2>
+            <p>v0.4.1 kept all 22 retention passes. v0.4.11 gained one fresh solve and lost one protected case.</p>
+          </section>
+          <section>
+            <h2>What is still open</h2>
+            <p>The write-up and fork are public. The X post and final-review decision are pending.</p>
+            <p class="placeholder">No official judge score reported.</p>
+          </section>
+        </div>
+      </div>
+      <footer class="foot">
+        <span>Sealed result · <a href="https://github.com/neomatrix369/halo/blob/931e0cc2249b7ffa18643dae3becb933b4ed03b3/competition/output_prediction/evaluation/v0.4.1-final-result.json">931e0c</a> &nbsp; Reproduction · <a href="https://github.com/neomatrix369/halo/blob/71694135b58ed22e7b789df8b2128263115a92e6/agent-docs/PROGRESS.md#v041-reproduction-and-public-hub-release-on-2026-12-10">716941</a> &nbsp; Comparison · <a href="https://github.com/neomatrix369/halo/blob/8525c7e3043da78ebf16fe9e2d30300d360cf31a/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411">8525c7</a> &nbsp; Public adapter · <a href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d">f47edd</a></span>
+        <span>Updated Dec 12, 2026</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

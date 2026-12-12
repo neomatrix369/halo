@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_blank">
   <title>Milestones | Halo post-training</title>
   <style>
     :root {
@@ -99,6 +100,19 @@
     }
     .timeline h2 { font-size: 2.05cqw; }
     .timeline p { margin-top: 0.52cqw; color: var(--muted); font-size: 1.65cqw; }
+    @media screen and (max-width: 700px) {
+      body { display: block; min-height: 0; background: var(--paper); }
+      .frame { width: 100%; }
+      .slide { aspect-ratio: auto; min-height: 100dvh; padding: 1.3rem 1rem; gap: 1.4rem; }
+      .mast, .foot { flex-wrap: wrap; align-items: flex-start; font-size: .8rem; }
+      h1 { font-size: clamp(2rem, 9vw, 3.1rem); }
+      h2, .timeline h2 { font-size: 1.15rem; }
+      p, li, .lede, .timeline p { font-size: 1rem; line-height: 1.45; }
+      .lede { max-width: none; margin-top: .7rem; }
+      .section-label { font-size: .8rem; }
+      .timeline ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      .foot { overflow-wrap: anywhere; }
+    }
     @page { size: 16in 9in; margin: 0; }
     @media print {
       body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -136,7 +150,7 @@
         </ol>
       </figure>
       <footer class="foot">
-        <span>Recovery · <a href="https://github.com/neomatrix369/halo-private/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a> &nbsp; Selection and final · <a href="https://github.com/neomatrix369/halo-private/commit/931e0cc2249b7ffa18643dae3becb933b4ed03b3">931e0c</a> &nbsp; Public release · <a href="https://github.com/neomatrix369/halo-private/commit/71694135b58ed22e7b789df8b2128263115a92e6">716941</a> &nbsp; Final comparison · <a href="https://github.com/neomatrix369/halo-private/commit/8525c7e3043da78ebf16fe9e2d30300d360cf31a">8525c7</a></span>
+        <span>Recovery · <a href="https://github.com/neomatrix369/halo/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a> &nbsp; Selection and final · <a href="https://github.com/neomatrix369/halo/commit/931e0cc2249b7ffa18643dae3becb933b4ed03b3">931e0c</a> &nbsp; Public release · <a href="https://github.com/neomatrix369/halo/commit/71694135b58ed22e7b789df8b2128263115a92e6">716941</a> &nbsp; Final comparison · <a href="https://github.com/neomatrix369/halo/commit/8525c7e3043da78ebf16fe9e2d30300d360cf31a">8525c7</a></span>
         <span>Dates in UTC, 2026</span>
       </footer>
     </main>

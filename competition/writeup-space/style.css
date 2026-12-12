@@ -5,6 +5,7 @@
   --muted: #4b5879;
   --paper: #f5f7ff;
   --line: #d8def0;
+  --showcase: #e8edfc;
 }
 
 * { box-sizing: border-box; }
@@ -30,6 +31,17 @@ h1 { max-width: 13ch; margin: 0 0 1.4rem; font-size: clamp(3.2rem, 8vw, 6rem); f
 .hero code { overflow-wrap: anywhere; word-break: break-word; }
 .hero blockquote { max-width: 51rem; margin: 2rem 0 0; padding: 1rem 1.4rem; border: 1px solid #a3b8ff; background: #0619686e; }
 .hero blockquote p { margin: 0; }
+.story-deck { background: var(--showcase); border-bottom: 1px solid var(--line); }
+.story-inner { max-width: 76rem; margin: auto; padding: clamp(3rem, 6vw, 5rem) 5vw; }
+.story-inner > h2 { max-width: 18ch; margin: 0 0 .75rem; font-size: clamp(2.2rem, 4vw, 3.8rem); }
+.story-inner > p { max-width: 62ch; margin: 0 0 2rem; color: var(--muted); }
+.story-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; margin: 0; padding: 0; list-style: none; }
+.story-card { min-width: 0; margin: 0; overflow: hidden; background: white; border: 1px solid var(--line); }
+.story-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.story-caption { padding: 1.25rem 1.5rem 1.5rem; }
+.story-caption h3 { margin: 0 0 .35rem; font-size: clamp(1.35rem, 2vw, 1.75rem); }
+.story-caption p { margin: 0; color: var(--muted); }
+.story-caption a { display: inline-block; padding: .2rem 0; }
 main { max-width: 76rem; margin: auto; padding: 3.5rem 5vw 6rem; }
 main > h2 { max-width: 64rem; margin: 4rem 0 1.25rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: clamp(2rem, 3.4vw, 3.2rem); scroll-margin-top: 1rem; }
 main > h2:first-child { margin-top: 0; border-top: 0; }
@@ -54,6 +66,8 @@ footer a { color: white; }
 @media (max-width: 650px) {
   nav { align-items: flex-start; flex-direction: column; }
   nav div { gap: .4rem 1rem; }
+  .story-grid { grid-template-columns: minmax(0, 1fr); }
+  .story-caption { padding: 1rem 1.2rem 1.25rem; }
   main { padding-top: 1.5rem; }
   main table { display: block; overflow-x: auto; white-space: nowrap; }
   main td, main th { padding: .65rem .8rem; }

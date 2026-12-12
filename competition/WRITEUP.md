@@ -8,6 +8,8 @@ Model: [`mistralai/Ministral-3-8B-Instruct-2512-BF16`](https://huggingface.co/mi
 
 > **The experiment in one line:** Python program -> execute five times for a stable label -> train with Halo SFT -> predict stdout -> compare characters exactly. [Data audit](../agent-docs/data/output-prediction-dataset.md) · [Run record](../agent-docs/data/output-prediction-iteration.md)
 
+For the short visual version, [open the four story cards](https://neomatrix369-python-output-precisely.static.hf.space/#story-cards). The methods and evidence follow below.
+
 ## What I did and why
 
 I fine-tuned Ministral 3 8B with a LoRA adapter so that, given a short Python program, it prints the program's exact stdout inside `<answer>` tags. The task is execution prediction with exact-match scoring: a model that misses one newline or one character scores zero on that row.
@@ -22,7 +24,7 @@ Training is `halo launch sft` with the recipe in [`output_prediction/halo_sft/sf
 
 Every row is a system message, a user message with the program and the question, and an assistant answer of `<answer>…</answer>`. The same chat template renders the training rows and the evaluation prompts; a parity check in the pinned image confirmed the token sequences match. Evaluation loads the pinned base with and without the adapter in one job, decodes greedily with up to 256 new tokens at seeds 17, 29 and 43, and compares the extracted payload with the stored stdout byte for byte. A missing tag, a repeated tag or a cut-off answer counts as wrong.
 
-The [manifest's `run.command`](submission.yaml) scores the base and adapter in one invocation, using pinned public inputs. The [reproduction runbook](output_prediction/README.md) gives the separate training and evaluation commands. The manifest command is self-contained so it also runs on the unmodified Halo base, which has no `competition/output_prediction` package. [Base-compatible rerun change](https://github.com/neomatrix369/halo-private/commit/fcd1962a827fc59c8ffdd90f9363ca698aefcc83)
+The [manifest's `run.command`](submission.yaml) scores the base and adapter in one invocation, using pinned public inputs. The [reproduction runbook](output_prediction/README.md) gives the separate training and evaluation commands. The manifest command is self-contained so it also runs on the unmodified Halo base, which has no `competition/output_prediction` package. [Base-compatible rerun change](https://github.com/neomatrix369/halo/commit/fcd1962a827fc59c8ffdd90f9363ca698aefcc83)
 
 ## Data
 
@@ -107,7 +109,7 @@ The Dec 12 Modal billing snapshot covers every resource row in `main` and `white
 
 ## How to reproduce
 
-The exact base-and-adapter rerun is [`run.command` in the submission manifest](submission.yaml). In the Halo 1.3.0 Hopper image on one H100, run that command from section 2 as written: it downloads the pinned public dataset, base and adapter, validates their inputs, and prints per-seed scores. Its [cold H100 check](../agent-docs/PROGRESS.md) took 140.270 seconds. Repository evidence links on this page point to the private `ft-mistral` branch and require collaborator access until the public fork receives it. The model and dataset links above are public.
+The exact base-and-adapter rerun is [`run.command` in the submission manifest](submission.yaml). In the Halo 1.3.0 Hopper image on one H100, run that command from section 2 as written: it downloads the pinned public dataset, base and adapter, validates their inputs, and prints per-seed scores. Its [cold H100 check](../agent-docs/PROGRESS.md) took 140.270 seconds. Repository evidence links on this page point to the public fork's `ft-mistral` branch. The model and dataset links above are public.
 
 For a separate checkout-local evaluation after the fork is available, this scores the base:
 
@@ -141,6 +143,6 @@ Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 202
 
 ## Links
 
-- Writeup address: https://huggingface.co/spaces/neomatrix369/python-output-precisely
+- Writeup address: [Python output, precisely](https://huggingface.co/spaces/neomatrix369/python-output-precisely)
 - Post on X: not published; the [`finetune.post` field](submission.yaml) remains empty.
 - Public-fork branch: `ft-mistral`

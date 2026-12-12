@@ -1,6 +1,8 @@
 # Halo project flashcards
 
-Four judge-facing slides follow `ft-mistral` from the first Python output-prediction pilot through the v0.4.1 public release and the v0.4.11 selection decision. Results are current through December 10, 2026 UTC.
+Four judge-facing slides follow `ft-mistral` from the first Python output-prediction pilot through the v0.4.1 public release and the v0.4.11 selection decision. Measured results are current through December 10, 2026 UTC; the handoff status on the last card was updated December 12.
+
+The [Hugging Face Space gallery](https://neomatrix369-python-output-precisely.static.hf.space/#story-cards) hosts browser-ready copies of all four cards. The HTML files here remain the source; the Space builder copies them without changing their content.
 
 | Card | Contents |
 | --- | --- |
@@ -22,7 +24,7 @@ Keep the `.html` files as the versioned originals. Each file is plain text with 
 
 Card footers link to source commits or artifact revisions using six-character IDs. The linked records below explain the scoring and decisions.
 
-- **Starting point.** The internal competition playbook records the initial pilot plan. Git commit [`1b816b`](https://github.com/neomatrix369/halo-private/commit/1b816b27c4b347822ae55032312100a264a10208) records the opening of `ft-mistral`. The [submission draft](../competition/SUBMISSION.md) identifies the model and exact-match scoring.
+- **Starting point.** The internal competition playbook records the initial pilot plan. Git commit [`1b816b`](https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208) records the opening of `ft-mistral`. The [submission draft](../competition/SUBMISSION.md) identifies the model and exact-match scoring.
 - **Pilot and pivot.** The [run ledger](../agent-docs/PROGRESS.md) records the December 8 dataset freeze and H100 smoke. The [v0.1 error review](../agent-docs/PROGRESS.md#v01-candidate-error-review-and-decision-on-2026-12-09) explains why the training mix changed. The [iteration notes](../agent-docs/data/output-prediction-iteration.md) record the v0.2 diagnostic and the v0.3 run with prompt wording held fixed.
 - **Matched progress.** Historical development and regression went from 0/6 and 0/8 for the base to 4/6 and 3/8 for v0.1, 4/6 and 4/8 for v0.2, and 6/6 and 4/8 for v0.3. v0.4.1 reached 6/6 and 5/8 and preserved all 22 base-correct cases at each of seeds 17, 29, and 43. The retention panel contains 21 first-line cases and one full-stdout case. [v0.1–v0.3](../agent-docs/data/output-prediction-iteration.md#v03-controlled-run-and-route-decision) · [v0.4.1 comparison](../competition/output_prediction/evaluation/v0.4-comparison.json)
 - **Sealed evaluation.** v0.3 and v0.4.1 each scored 0/6 on their own independently frozen full-stdout panels, in one pass at seed 17. Replay reproduced all six v0.4.1 verdicts. [v0.3 receipt](../competition/output_prediction/evaluation/v0.3-final-result.json) · [v0.4.1 receipt](../competition/output_prediction/evaluation/v0.4.1-final-result.json)

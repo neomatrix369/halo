@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_blank">
+  <title>Milestones | Halo post-training</title>
+  <style>
+    :root {
+      --paper: #faf9f5;
+      --ink: #151b26;
+      --muted: #485564;
+      --accent: #16518e;
+      --rule: #a6b0ba;
+      --soft: #e9eff5;
+      --serif: Georgia, "Bitstream Charter", serif;
+      --sans: "Avenir Next", "Trebuchet MS", "Liberation Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      background: #212831;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    .frame {
+      width: min(100vw, 177.7778vh);
+      container-type: inline-size;
+    }
+    .slide {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 2.25cqw;
+      aspect-ratio: 16 / 9;
+      padding: 3.25cqw 5cqw 2.8cqw;
+      background: var(--paper);
+    }
+    :where(h1, h2, p, ol, figure) { margin: 0; }
+    .mast, .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2cqw;
+      color: var(--muted);
+    }
+    .mast {
+      padding-bottom: 1.05cqw;
+      border-bottom: 1px solid var(--rule);
+      font-size: 1.48cqw;
+      font-weight: 600;
+    }
+    .foot {
+      padding-top: 1.05cqw;
+      border-top: 1px solid var(--rule);
+      font-size: 1.35cqw;
+      line-height: 1.25;
+    }
+    .foot a { color: inherit; text-underline-offset: 0.2em; }
+    h1 {
+      font: 400 5.5cqw / 1.02 var(--serif);
+      letter-spacing: -0.035em;
+    }
+    h2 {
+      font: 700 2.18cqw / 1.17 var(--sans);
+      letter-spacing: -0.022em;
+    }
+    p, li { font-size: 1.84cqw; line-height: 1.33; }
+    .lede {
+      max-width: 66cqw;
+      margin-top: 0.95cqw;
+      color: var(--muted);
+      font-size: 2.04cqw;
+    }
+    .section-label {
+      display: block;
+      margin-bottom: 0.65cqw;
+      color: var(--accent);
+      font-size: 1.47cqw;
+      font-weight: 700;
+    }
+    .figure { align-self: center; }
+    svg { display: block; width: 100%; height: auto; }
+    .stroke { fill: none; stroke: var(--ink); }
+    .accent-stroke { fill: none; stroke: var(--accent); }
+    .guide { fill: none; stroke: var(--rule); }
+    .accent-fill { fill: var(--accent); }
+    .soft-fill { fill: var(--soft); }
+    .paper-fill { fill: var(--paper); }
+    .timeline svg { margin: 0 0 1.6cqw; }
+    .timeline .paper-fill { stroke: var(--accent); }
+    .timeline ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.45cqw;
+      padding: 0;
+      list-style: none;
+    }
+    .timeline h2 { font-size: 2.05cqw; }
+    .timeline p { margin-top: 0.52cqw; color: var(--muted); font-size: 1.65cqw; }
+    @media screen and (max-width: 700px) {
+      body { display: block; min-height: 0; background: var(--paper); }
+      .frame { width: 100%; }
+      .slide { aspect-ratio: auto; min-height: 100dvh; padding: 1.3rem 1rem; gap: 1.4rem; }
+      .mast, .foot { flex-wrap: wrap; align-items: flex-start; font-size: .8rem; }
+      h1 { font-size: clamp(2rem, 9vw, 3.1rem); }
+      h2, .timeline h2 { font-size: 1.15rem; }
+      p, li, .lede, .timeline p { font-size: 1rem; line-height: 1.45; }
+      .lede { max-width: none; margin-top: .7rem; }
+      .section-label { font-size: .8rem; }
+      .timeline ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      .foot { overflow-wrap: anywhere; }
+    }
+    @page { size: 16in 9in; margin: 0; }
+    @media print {
+      body { display: block; min-height: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .frame { width: 16in; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <main class="slide" aria-labelledby="headline">
+      <header class="mast">
+        <span>White Circle Halo Competition</span>
+        <span>Milestones</span>
+      </header>
+      <div>
+        <h1 id="headline">From pilot to public release</h1>
+        <p class="lede">Matched scores improved. Later challengers solved few fresh cases.</p>
+      </div>
+      <figure class="figure timeline">
+        <svg viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true" stroke-width="2.5">
+          <path class="guide" d="M0 22h1000"/>
+          <path class="guide" d="M9 22v38m203.2-38v38m203.2-38v38m203.2-38v38m203.2-38v38"/>
+          <circle class="paper-fill" cx="9" cy="22" r="8"/>
+          <circle class="paper-fill" cx="212.2" cy="22" r="8"/>
+          <circle class="paper-fill" cx="415.4" cy="22" r="8"/>
+          <circle class="paper-fill" cx="618.6" cy="22" r="8"/>
+          <circle class="accent-fill" cx="821.8" cy="22" r="9"/>
+        </svg>
+        <ol>
+          <li><time class="section-label" datetime="2026-12-04">Dec 4</time><h2>Track opened</h2><p>Created the ft-mistral branch.</p></li>
+          <li><time class="section-label" datetime="2026-12-09">Dec 9</time><h2>v0.3 recovery</h2><p>Reached 3/3 on generator recovery cases.</p></li>
+          <li><time class="section-label" datetime="2026-12-10">Dec 10</time><h2>v0.4.1 selected</h2><p>Reached 5/8 on regression, then 0/6 on the sealed test.</p></li>
+          <li><time class="section-label" datetime="2026-12-10">Dec 10</time><h2>Public release</h2><p>A fresh H100 reproduced scores using the public artifacts.</p></li>
+          <li><time class="section-label" datetime="2026-12-10">Dec 10</time><h2>v0.4.1 retained</h2><p>v0.4.11 gained one fresh solve but lost a protected case.</p></li>
+        </ol>
+      </figure>
+      <footer class="foot">
+        <span>Recovery · <a href="https://github.com/neomatrix369/halo/commit/c418e03e22649e8229ffa62916888f592b720d5b">c418e0</a> &nbsp; Selection and final · <a href="https://github.com/neomatrix369/halo/commit/931e0cc2249b7ffa18643dae3becb933b4ed03b3">931e0c</a> &nbsp; Public release · <a href="https://github.com/neomatrix369/halo/commit/71694135b58ed22e7b789df8b2128263115a92e6">716941</a> &nbsp; Final comparison · <a href="https://github.com/neomatrix369/halo/commit/8525c7e3043da78ebf16fe9e2d30300d360cf31a">8525c7</a></span>
+        <span>Dates in UTC, 2026</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
