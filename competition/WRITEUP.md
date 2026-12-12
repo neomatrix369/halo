@@ -1,16 +1,20 @@
-# Teaching Ministral 3 8B to predict Python output with Halo SFT
+# Python output, precisely
 
-**Private draft. Not published.** This is the text for the public writeup on a HuggingFace Space or Lovable. Every number here comes from a run recorded in [the run ledger](../agent-docs/PROGRESS.md) or [the iteration record](../agent-docs/data/output-prediction-iteration.md), and the manifest [`submission.yaml`](submission.yaml) holds the same numbers. `<HUMAN INTERVENTION ONLY>` [Review the claims, complete the marked fields, and approve publication.]
+An 8B model learned to predict the exact output of short Python programs. On the frozen regression set, its score moved from **0/8 to 5/8**. On a separate six-program final set, the adapter scored **0/6 in one pass**; the base was not measured there. The run is a small pilot, not a general Python interpreter. [Result conditions and evidence](#results)
 
-Team lead: @neomatrix369
+Team lead: @neomatrix369. White Circle Halo Competition, `ft-mistral`.
 
-Track: `ft-mistral`. Model: `mistralai/Ministral-3-8B-Instruct-2512-BF16` at revision `fb3313d27dd71163eb24636a1845883489b542f2`.
+Model: [`mistralai/Ministral-3-8B-Instruct-2512-BF16`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2), revision `fb3313d27dd71163eb24636a1845883489b542f2`. [Public dataset](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) · [Public adapter](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d)
+
+> **The experiment in one line:** Python program -> execute five times for a stable label -> train with Halo SFT -> predict stdout -> compare characters exactly. [Data audit](../agent-docs/data/output-prediction-dataset.md) · [Run record](../agent-docs/data/output-prediction-iteration.md)
 
 ## What I did and why
 
 I fine-tuned Ministral 3 8B with a LoRA adapter so that, given a short Python program, it prints the program's exact stdout inside `<answer>` tags. The task is execution prediction with exact-match scoring: a model that misses one newline or one character scores zero on that row.
 
-I picked this task because I already owned a small set of Python trace puzzles from an earlier project (`py_bug_trace_dataset.zip`), and because the unadapted base scored 0 of 14 on my development and regression rows. A task where the base fails every row, where every label is produced by running the program, and where the scorer is a string comparison leaves no room for a judgment call in the score. The method is ordinary Halo SFT on one H100, so the whole loop of train, score and decide fits inside three minutes of GPU time per candidate.
+I already owned Python trace puzzles from an earlier project. On the six development and eight regression rows, the unadapted base scored zero. Each label is produced by executing the program; the scorer compares strings rather than asking a judge.
+
+Mani Sarkar committed this work between December 8 and 12. The earlier puzzles are identified as reused data, not new work. [Dataset provenance](../agent-docs/data/output-prediction-dataset.md) · [Iteration history](../agent-docs/data/output-prediction-iteration.md)
 
 ## Method
 
@@ -18,7 +22,7 @@ Training is `halo launch sft` with the recipe in [`output_prediction/halo_sft/sf
 
 Every row is a system message, a user message with the program and the question, and an assistant answer of `<answer>…</answer>`. The same chat template renders the training rows and the evaluation prompts; a parity check in the pinned image confirmed the token sequences match. Evaluation loads the pinned base with and without the adapter in one job, decodes greedily with up to 256 new tokens at seeds 17, 29 and 43, and compares the extracted payload with the stored stdout byte for byte. A missing tag, a repeated tag or a cut-off answer counts as wrong.
 
-The one command that scores either model is `finetune.eval_command` in the manifest; adding `--adapter` and `--adapter-revision` scores the adapter. The [private runbook](output_prediction/README.md) has the full training and evaluation commands.
+The [manifest's `run.command`](submission.yaml) scores the base and adapter in one invocation, using pinned public inputs. The [reproduction runbook](output_prediction/README.md) gives the separate training and evaluation commands. The manifest command is self-contained so it also runs on the unmodified Halo base, which has no `competition/output_prediction` package. [Base-compatible rerun change](https://github.com/neomatrix369/halo-private/commit/fcd1962a827fc59c8ffdd90f9363ca698aefcc83)
 
 ## Data
 
@@ -45,7 +49,7 @@ Each count is identical at seeds 17, 29 and 43, so the spread is zero. Both mode
 | Base-correct retention | 22 | 22 | 22 |
 | Sealed final, one pass at seed 17 | 6 | not scored | 0 |
 
-The headline number in the manifest is regression: 0 of 8 to 5 of 8, a fraction of 0.625. The three remaining regression misses are `late-binding-closure`, `string-lexicographic-max` and `wrong-base-case`. The retention set holds the 22 of 56 hand-labeled probes that the base got right at all three seeds, frozen before the adapter was scored; the adapter kept all 22.
+The headline number in the [manifest](submission.yaml) is regression: 0/8 to 5/8 (0.625). The three remaining misses are `late-binding-closure`, `string-lexicographic-max` and `wrong-base-case`. The retention set holds the 22 of 56 hand-labeled probes that the base got right at all three seeds, frozen before the adapter was scored; the adapter kept all 22. The confirmation and sealed rows have no matched base score, so neither is evidence of improvement over the base. [Saved result](output_prediction/evaluation/v0.4.1-final-result.json) · [Run ledger](../agent-docs/PROGRESS.md)
 
 A fresh H100 run on 2026-12-10 downloaded the base, dataset and adapter from the public Hub without a token and reproduced the development and regression counts at all three seeds. The sealed final was scored once and is reported as measured: 0 of 6.
 
@@ -57,9 +61,26 @@ The first candidate (v0.1, 12 rows, four updates) scored 4 of 6 on development a
 
 The four regression misses left by v0.3 named the next rows: iterator exhaustion, closure binding, lexicographic ordering and recursion. v0.4 added four such rows and removed one asyncio row; it gained two regression cases and lost one regression case and one development case, so I rejected it. v0.4.1 restored the asyncio row and dropped the recursion example. It kept every v0.3 pass, gained `generator-exhaustion`, and passed one lexical-ordering diagnostic. That is the selected adapter.
 
-Seven later challengers (v0.4.2 through v0.4.11) tried more rows, a recursion row, paired execution-state drills, and an auxiliary trace target. Each had a gate written down before the run: improve on the fresh panel at every seed, keep every historical pass and keep 22 of 22 retention. None passed. The trace variant lost three protected passes, and two 30-row arms printed `12, 0` for a tuple whose correct output is `(12, 0)`. v0.4.1 stayed selected because no challenger beat it under a gate set in advance.
+## The versions we tried
 
-The trade-off I accepted is scale. Fifteen rows and six updates make the comparison between base and adapter clean and cheap to repeat, and they are also why the adapter does not transfer to six new programs in the sealed final.
+The version number identifies a frozen training dataset and, where trained, a separate LoRA adapter. Later versions were experiments; v0.4.1 remains the selected public release. The comparison panels changed between experiments, so a score on one fresh panel cannot be compared directly with a score on another. [Version and revision record](../agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions)
+
+| Version | Change | Recorded outcome |
+| --- | --- | --- |
+| [v0.4.2](output_prediction/evaluation/v0.4.2-comparison.json) | Four added full-stdout programs; 19 training rows | Historical regression 5/8, original diagnostic 3/12; no promotion |
+| [v0.4.3](output_prediction/evaluation/v0.4.3-comparison.json) | Replace one training row with recursion; 15 rows | Historical regression 5/8, original diagnostic 3/12, fresh full stdout 0/12; no promotion |
+| [v0.4.4](../agent-docs/data/output-prediction-v0.4.4.md#matched-results) | Add recursion, closure, ordering and iterator rows; 30 rows | Historical regression 4/8, fresh blind diagnostic 0/12; no promotion |
+| v0.4.5 | Private matched training release; dataset `d436d8b`, adapter `12b9e95` | No comparable selection result in the checked-in version record |
+| v0.4.6 | Private matched training release; dataset `bde620d`, adapter `aae8079` | No comparable selection result in the checked-in version record |
+| v0.4.7 | Private matched training release; dataset `ecd078b`, adapter `a4fd7d6` | No comparable selection result in the checked-in version record |
+| [v0.4.8](../agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10) | Answer-only training with execution-state drills; 30 rows | Fresh targeted 0/12, protected historical 19/20; no promotion |
+| [v0.4.9](../agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10) | Same drills plus auxiliary trace loss; 30 rows | Fresh targeted 0/12, protected historical 17/20; no promotion |
+| [v0.4.10](../agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Answer-only control for the paired-data test; 30 rows | Fresh targeted 1/12, protected historical 19/20; no promotion |
+| [v0.4.11](../agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Replace six drills with three paired exercises; 30 rows | Fresh targeted 2/12, protected historical 19/20; no promotion |
+
+The v0.4.2 and v0.4.3 adapters remain on the private Modal Volume. Versions v0.4.4 through v0.4.11 have pinned dataset and model commits in the [version record](../agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions); those Hub repositories require collaborator access. The v0.4.8 and v0.4.9 fresh panel differs from the v0.4.10 and v0.4.11 panel. The final paired-data arm gained one targeted pass on its own panel but lost a protected historical pass. The trace arm lost three protected passes. Neither displaced v0.4.1 under the recorded gates.
+
+I accepted a small training set. Fifteen rows and six updates make the comparison cheap to repeat, but the zero on the sealed final shows this run has not established transfer to six new programs. [Candidate comparisons](../agent-docs/data/output-prediction-iteration.md)
 
 ## Runtime and cost
 
@@ -71,10 +92,10 @@ All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image `pub
 | v0.4.1 diagnostics | | $0.1301 |
 | v0.4.1 retention | | $0.1322 |
 | v0.4.1 sealed final, one pass | | $0.0965 |
-| Fresh-H100 reproduction with saved adapter | 168.6 s | not recorded |
-| Tokenless public-input rerun with cold downloads | 2 min 52 s, of which 60.5 s base download | not recorded |
+| Fresh-H100 reproduction with saved adapter | 168.6 s | $0.23268237 |
+| Tokenless public-input rerun with cold downloads | 2 min 52 s, of which 60.5 s base download | $0.23105078 |
 
-The ledger records no grand total for the project. Adding every itemized Modal cost in the ledger gives about $5 across smoke runs, baselines, eleven candidates and their evaluations; several evaluation and reproduction apps have no recorded cost, so the true total is higher.
+The Dec 12 Modal billing snapshot records **$19.71066909** across 145 Halo-named apps, including smoke, training, evaluation, reproduction, and tracking/support jobs. Five `modal shell` apps add **$0.15624136**, but the available history does not reliably attribute them to this project. If all five belong to the project, the total across the 150 app objects is **$19.86691045**. These are Modal-metered charges before credits, not a final invoice; the [itemized app IDs, W&B cross-check, query window, and exclusions](../agent-docs/data/modal-cost-reconciliation-2026-12-12.md) document the evidence. The two reproduction costs above are included in the Halo-named subtotal and should not be added to it again.
 
 ## Limitations
 
@@ -86,7 +107,9 @@ The ledger records no grand total for the project. Adding every itemized Modal c
 
 ## How to reproduce
 
-From the public fork branch `ft-mistral` inside the pinned Hopper image on one H100, this scores the base:
+The exact base-and-adapter rerun is [`run.command` in the submission manifest](submission.yaml). In the Halo 1.3.0 Hopper image on one H100, run that command from section 2 as written: it downloads the pinned public dataset, base and adapter, validates their inputs, and prints per-seed scores. Its [cold H100 check](../agent-docs/PROGRESS.md) took 140.270 seconds. Repository evidence links on this page point to the private `ft-mistral` branch and require collaborator access until the public fork receives it. The model and dataset links above are public.
+
+For a separate checkout-local evaluation after the fork is available, this scores the base:
 
 ```bash
 env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
@@ -96,7 +119,7 @@ env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
   --dataset-manifest-sha256 fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0
 ```
 
-Add these two arguments to score the adapter:
+Add these two arguments to that checkout-local command to score the adapter:
 
 ```bash
 --adapter neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041 \
@@ -110,14 +133,14 @@ The training command, the CPU rebuild of all 29 labels and the saved-prediction 
 - `mistralai/Ministral-3-8B-Instruct-2512-BF16`, revision `fb3313d27dd71163eb24636a1845883489b542f2`, Apache-2.0.
 - Halo 1.3.0 in image `hopper-1.3.0`, digest `sha256:aaeab65b…`, and the `competition` branch at `base_commit` `2e91de0e3aab1387d608845ecc3ec119c7924775`.
 - The regression rows reuse my earlier Python bug-trace evaluation data. The related public rollout datasets are listed in the submission description. They are my own datasets, so `builds_on` is empty; that field lists other people's published work.
-- Coding agents: Devin Fusion for earlier row authorship. This disclosure audit also used Devin with GPT-6 Luna Medium Thinking and four child research agents whose exact routed model IDs are unavailable. No trajectory files are included.
+- Coding agents: Devin Fusion for earlier row authorship. The recorded disclosure audit used Devin with GPT-6 Luna Medium Thinking and four child research agents whose exact routed model IDs are unavailable. Devin with GPT-6 Sol Medium Thinking prepared this Space and checked the public page. No trajectory files are included. [Recorded disclosure](submission.yaml)
 
 ## Platforms used
 
-Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 2026-12-09 and `white-circle-halo-hackathon` after, one H100 per job, image builder 2025.06, Volume `halo-runs` for checkpoints and reports. Hugging Face Hub holds the public dataset and adapter and the private staging history. Weights & Biases was disabled on the recorded GPU runs. This submission enters the `modal` best-use track.
+Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 2026-12-09 and `white-circle-halo-hackathon` after, one H100 per job, image builder 2025.06, Volume `halo-runs` for checkpoints and reports. Hugging Face Hub hosts the pinned public [dataset](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) and [adapter](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d). Weights & Biases was disabled on the recorded GPU runs; a later private audit recovered aggregate records and 94 app-billing entries, but those cover only part of Modal's 150 billed app objects. Modal's exact billing report is the cost source of truth. This submission enters the `modal` best-use track. [Modal usage record](submission.yaml)
 
 ## Links
 
-- Writeup address: `<HUMAN INTERVENTION ONLY>` [Paste the public Space or Lovable URL after publication.] (goes in `writeup`)
-- Post on X: `<HUMAN INTERVENTION ONLY>` [Paste the public status URL; it should link to this writeup.] (goes in `finetune.post`)
+- Writeup address: https://huggingface.co/spaces/neomatrix369/python-output-precisely
+- Post on X: not published; the [`finetune.post` field](submission.yaml) remains empty.
 - Public-fork branch: `ft-mistral`

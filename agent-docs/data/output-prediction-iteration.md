@@ -231,3 +231,19 @@ The [v0.4.4 run record](output-prediction-v0.4.4.md) records the 30-row experime
 The original pilot ran in `neomatrix369/main`. Its published checkpoint came from the verified copy on the competition Volume. The pilot's Hub provenance records the frozen v0.1 JSONL digest. The dataset commit link for that pilot is in its Modal receipt.
 
 v0.4.2 and v0.4.3 were Modal-only challengers. For published adapters, `halo-runs:/evaluations/<run-id>/hub-model.json` records both immutable Hub revisions and their tags. The v0.2 and v0.3 data releases include the exact canonical files along with the Parquet splits. The uploaded adapter bytes match the hashes recorded by development and regression evaluation. See [Publish trained versions](../../competition/output_prediction/evaluation/README.md#publish-trained-versions) for the automatic upload and recovery commands.
+
+## Recovered W&B summaries for v0.4.5–v0.4.7
+
+The private W&B project retains these run summaries. Accuracy values are recorded as W&B means;
+the full evaluation receipts remain on the Modal Volume.
+
+| Run ID (W&B group) | Updates | Final train loss | Run seconds | Dev mean accuracy | Regression mean accuracy | Diagnostic mean accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ministral-sft-v045-matched-f6923339` | 6 | 0.525184 | 745.081 | 1.000000 | 0.500000 | 0.3203125 |
+| `ministral-sft-v046-matched-f6923339` | 10 | 0.539941 | 415.939 | 1.000000 | 0.625000 | 0.3437500 |
+| `ministral-sft-v047-matched-f6923339` | 10 | 0.710403 | 452.440 | 1.000000 | 0.625000 | 0.3671875 |
+
+The three W&B metric records do not contain their Modal app IDs. Four Modal apps named
+`halo-v045-matched` total **$4.75161695**; their individual IDs and charges are in the
+[Modal cost register](modal-cost-reconciliation-2026-12-12.md). Do not allocate those four app costs
+among the three model runs without a run-to-app receipt.

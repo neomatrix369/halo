@@ -4,6 +4,29 @@ The lead records each dataset handoff and training run here. Use the recorded da
 revisions when resuming. Record the config, provider, GPU, seed, runtime, cost, and metrics for each
 training run. For a fresh Modal run, use the [current environment commands](../human-docs/modal.md#halo-competition-environment). Earlier entries retain their original commands and app links.
 
+## Modal spend reconciliation on 2026-12-12
+
+The previous project estimate was incomplete because cost was looked up manually per app and there
+was no close-out gate requiring every completed, failed, retry, reproduction, or support app to be
+matched to a Modal billing row. The [itemized reconciliation](data/modal-cost-reconciliation-2026-12-12.md)
+now records all 150 Halo-named or documented Modal app objects found in the billing window.
+
+- Modal-metered usage before credits for 145 Halo-named apps: **$19.71066909**.
+- Five `modal shell` apps have **$0.15624136** of usage but no reliable task attribution. If they
+  belong to this project, the total across all 150 app objects is **$19.86691045**.
+- The Modal report covered Dec 1–13 (end exclusive); no Halo-named app objects appeared before
+  Dec 8. No separate cost row appeared for either `halo-runs` Volume ID.
+- The private W&B project has 171 records, including 94 app-billing records. All 94 app IDs match
+  Modal billing; 56 other billed app objects are absent from W&B. Modal decimal billing rows are
+  authoritative because W&B stores floating-point summaries.
+- The HF sync app has no billing row; this is recorded as “no row,” not assumed to prove zero usage.
+  Sealed final evaluations remain excluded from W&B by design.
+
+Treat these figures as the report snapshot, not a final invoice. After every future Modal app stops,
+record its exact app ID, environment, outcome, required run metrics, and provider cost. Keep cost
+pending if Modal has not published a billing row; never substitute W&B metrics or infer zero from a
+missing row. See the [post-run cost check](../human-docs/modal.md#post-run-cost-check).
+
 ## Dataset v0.1 on 2026-12-08 at 17:28 UTC
 
 **Stage:** dataset freeze, local Halo loader dry run, and private Hub staging complete; Modal access and GPU run pending.
@@ -416,16 +439,18 @@ The private draft of `competition/submission.yaml` and `competition/SUBMISSION.m
 Open participant actions before the hand-in:
 
 - `<HUMAN INTERVENTION ONLY>` [After the repository boundary changes and the participant authorizes the hand-in, verify the fork and App, push the final branch, and record its exact name.] Public-fork hand-in remains blocked by the repository boundary.
-- `<HUMAN INTERVENTION ONLY>` [Complete the public Space or Lovable page, include "Platforms used" and "Team lead: @neomatrix369", then record its URL in `writeup`.] Writeup publication remains pending.
+- The [public Hugging Face Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely) is published with "Platforms used" and "Team lead: @neomatrix369"; `writeup` now holds its URL. Repository evidence links still require collaborator access until the public fork receives `ft-mistral`.
 - `<HUMAN INTERVENTION ONLY>` [After the writeup is public, publish an X post linking it and enter the post URL in `finetune.post`.] X post remains pending.
 - `<HUMAN INTERVENTION ONLY>` [Include trajectories only if this track judges agent use; scan and redact secrets, compress the sessions, then enter a repository path or HF URL.] Trajectories are optional.
 - `<HUMAN INTERVENTION ONLY>` [Read section 7, select the final commit, then set `final_review: true` and rerun the manifest key/type check.] Keep it false until the participant chooses the final commit.
 
 ## Writeup draft on 2026-12-11
 
-The private draft is [competition/WRITEUP.md](../competition/WRITEUP.md). It covers the task, method, data provenance, measured results, error analysis, runtime and cost, limits, reproduction, third-party materials and a "Platforms used" section. Every number comes from this ledger, the iteration record or the manifest. The authored rows came from Devin Fusion sessions, but their lead and sidekick model IDs are not in the recorded session metadata. Devin's local model-list command is unavailable, and its documentation says Fusion pairs are selected per session. The current disclosure audit used four child research sessions whose routed model IDs are not exposed. Exact model IDs remain an open hand-in check; do not guess. The voice scanner found no strong tells or over-limit patterns in the draft.
+The [write-up source](../competition/WRITEUP.md) covers the task, method, data provenance, measured results, error analysis, runtime and cost, limits, reproduction, third-party materials and a "Platforms used" section. Measured numbers come from this ledger, the iteration record, the [Modal cost register](data/modal-cost-reconciliation-2026-12-12.md), or the manifest. The authored rows came from Devin Fusion sessions, but their lead and sidekick model IDs are not in the recorded session metadata. Devin's local model-list command is unavailable, and its documentation says Fusion pairs are selected per session. The disclosure audit used four child research sessions whose routed model IDs are not exposed. Exact model IDs remain an open hand-in check; do not guess. The voice scanner found no strong tells in the public text.
 
-The static Space package under `competition/writeup-space/` renders the draft and points local documentation links at the public fork. It is prepared locally and has not been published. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. `<HUMAN INTERVENTION ONLY>` [After approval, publish the Space, add its URL and the X post URL, and verify the final branch name.] The public-fork hand-in remains blocked by the repository boundary.
+The static Space package under `competition/writeup-space/` renders the Markdown source as a responsive page and keeps a readable Markdown copy. Its evidence links point to the private Git branch, not an unpublished public-fork branch. On 2026-12-12 the participant authorized publication of [the Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely), and the public static host loaded without sign-in. The builder uses Markdown through `uv run --no-project --python 3.12 --with markdown`. The X post URL and public-fork hand-in remain pending; `final_review` stays false.
+
+2026-12-12 browser-ui-qa public Space: 1280 OK · 390 OK · console 0 · overflow 0 · keyboard first link focus OK · compared with Exa's blue grid and White Circle's dot field; one mobile overflow fixed.
 
 Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories: optional; scan with trufflehog and compress before attaching.

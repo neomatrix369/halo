@@ -1,7 +1,7 @@
 ---
-title: Ministral 3 8B Python output prediction with Halo SFT
+title: Python Output, Precisely
 emoji: 🐍
-colorFrom: gray
+colorFrom: blue
 colorTo: blue
 sdk: static
 pinned: false
@@ -16,4 +16,4 @@ uv run --no-project --python 3.12 --with markdown \
   python competition/writeup-space/build.py
 ```
 
-`<HUMAN INTERVENTION ONLY>` [After the participant approves publication and completes the write-up fields, publish this folder to a public static Space and put its URL in `submission.yaml` under `writeup`.] It remains unpublished.
+The Space serves `index.html`, styled by `style.css`. The generated [Markdown source](WRITEUP.md) is included for readers who prefer text. The project manifest's `writeup` field points to this Space. Repository evidence links target the private `ft-mistral` branch and require collaborator access until the public GitHub fork receives it.

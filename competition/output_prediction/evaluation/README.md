@@ -244,6 +244,11 @@ Volume commit, then pass the returned receipt to `require_sync` to surface a fai
 Standalone `evaluate` syncs only when invoked with `--wandb`. The standalone SFT YAML uses
 `report_to: none`.
 
+W&B records are not billing receipts. After each Modal app stops, reconcile its app ID against
+`modal billing report` and record the exact resource sum in the run ledger. The
+[post-run cost check](../../../human-docs/modal.md#post-run-cost-check) provides the command and
+defines how to handle a not-yet-published billing row.
+
 **Historical recovery (2026-12-10).** The backfill verified 166 records in the
 [private W&B project](https://wandb.ai/sadhak001/halo-output-prediction). The batch included 46 evaluation,
 15 training and evaluation, eight training, 94 Modal billing, and three Volume inventory records. The
@@ -253,3 +258,9 @@ recovered. Search W&B by the original run ID in the **Group** column and use the
 the originating Modal environment and path. The trainer state, evaluation reports, and checkpoints
 on Modal remain the source of truth. Stage timings and receipt statuses describe the run. They do
 not provide distributed tracing.
+
+The 2026-12-12 read-only check found 171 records: the original 166 plus four `halo-experiment` records
+and one untyped record. The 94 W&B billing records match Modal app IDs but cover only 94 of the 150
+app objects in the billing register; the other 56 have no W&B billing record. The
+[itemized Modal register](../../../agent-docs/data/modal-cost-reconciliation-2026-12-12.md) is the
+cost source of truth. The unrecovered partial evaluation report remains a separate metrics gap.

@@ -13,6 +13,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: modal
 - Team lead: @neomatrix369
 - Public-fork branch for the final code: ft-mistral
+- Public write-up: https://huggingface.co/spaces/neomatrix369/python-output-precisely
 
 ## What changed and why
 
@@ -33,9 +34,9 @@ On one H100, the frozen regression score rose from **0/8 to 5/8**. Each split ga
 
 ## How to reproduce
 
-The private workflow trains on 15 frozen rows for six optimizer updates over two epochs. The manifest records the original Modal command and links the public v0.4.1 dataset and adapter; the private staging pins and resolved recipe stay under `extra`. A clean private checkout reproduced the sealed verdicts from saved predictions. [Private reproduction runbook](output_prediction/README.md) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
+The private workflow trains on 15 frozen rows for six optimizer updates over two epochs. The manifest's `run.command` scores the public v0.4.1 dataset against the base and adapter in one self-contained invocation on both the Halo base commit and this checkout. Private staging pins and the resolved recipe stay under `extra`. A clean private checkout reproduced the sealed verdicts from saved predictions. [Reproduction runbook](output_prediction/README.md) · [Sealed score replay](output_prediction/evaluation/README.md#replay-the-selected-v041-final)
 
-Inside the pinned Hopper image, run `finetune.eval_command` from the private checkout root for the base. To score the adapter, use the same command with these arguments.
+Inside the pinned Hopper image, section 2 of the [manifest](submission.yaml) scores both models without importing private checkout files. The separate `finetune.eval_command` scores the base from this checkout; add these arguments to score the adapter with that command.
 
 ```bash
 --adapter neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041 \

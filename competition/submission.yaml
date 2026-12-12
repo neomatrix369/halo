@@ -374,8 +374,8 @@ final_review: false  # <HUMAN INTERVENTION ONLY> [Set true only for the particip
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
 trajectories: []    # No trajectory archive or path is included in this draft.
 builds_on: []       # No other participant's published work is reused; own prior data is described in SUBMISSION.md.
-writeup: ""         # <HUMAN INTERVENTION ONLY> [After publication, paste a public Space or Lovable URL that opens without sign-in.]
-                    # without signing in. Required with final_review: true. Keep it online until results
+writeup: "https://huggingface.co/spaces/neomatrix369/python-output-precisely"
+                    # Public without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section. Participant-authored concise prose is expected; official guidance says clean writing is scored and filler marked down, but specifies no separate human-effort bonus.
@@ -389,6 +389,7 @@ agents:
   - {name: "Devin Fusion (historical authoring sessions)", model: "Lead and sidekick model IDs unavailable in session records"}
   - {name: "Devin (current disclosure audit)", model: "GPT-6 Luna Medium Thinking"}
   - {name: "Fast Context and 3 Devin explore subagents (current audit)", model: "Default-routed models; exact IDs unavailable"}
+  - {name: "Devin (write-up and Space publication)", model: "GPT-6 Sol Medium Thinking"}
 notes: >-
   Private draft. Public submission blocked. The recorded training used 15 rows, six optimizer
   updates over two epochs on one H100, LoRA rank 16 and alpha 32, per-device batch size 3
@@ -401,7 +402,7 @@ limitations: >-
   diagnostic gain. Public inputs passed tokenless H100 evaluation. The official command pins the
   public v0.4.1 artifacts and was checked from isolated working directories on H100; the check
   did not use full base and submission clones.
-  <HUMAN INTERVENTION ONLY> [After authorized publication, verify the public-fork branch, add the writeup URL and X post URL, and set final_review only on the chosen final commit.]
+  <HUMAN INTERVENTION ONLY> [Verify the public-fork branch, add the X post URL, and set final_review only on the chosen final commit.]
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
