@@ -55,3 +55,7 @@ After reviewing the generated diff, upload this directory's `README.md`, `index.
 Open the [Space](https://huggingface.co/spaces/neomatrix369/python-output-precisely) without signing in. Confirm its new revision is running; inspect the page and all four cards at desktop and phone widths. Check that `style.css`, all four HTML cards and WebP thumbnails load, the cards return to the write-up, and public evidence links open outside the Space iframe. The live HTML may include Hugging Face-injected metadata; compare the rendered page, not its raw bytes, with the local file.
 
 The Space serves `index.html`, styled by `style.css`, and a four-card visual gallery. The generated [Markdown source](WRITEUP.md) is included for readers who prefer text. The project manifest's `writeup` field points to this Space. Repository evidence links target the public fork's `ft-mistral` branch and open outside the Space iframe.
+
+## Review captures
+
+Desktop and phone screenshots of the published page and each card are in [`.review-shots/`](.review-shots/): [index](.review-shots/index-1280.png) · [start](.review-shots/01-start-1280.png) · [pivot](.review-shots/02-pivot-1280.png) · [milestones](.review-shots/03-milestones-1280.png) · [current state](.review-shots/04-current-state-1280.png). Each capture also has a 390 px phone version.
