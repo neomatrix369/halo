@@ -3,9 +3,10 @@
   --blue-deep: #071564;
   --ink: #172044;
   --muted: #4b5879;
-  --paper: #f5f7ff;
-  --line: #d8def0;
+  --paper: #f5f2ea;
+  --line: #d8d0c0;
   --showcase: #e8edfc;
+  --gallery: #efe9dc;
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +59,7 @@ main > h2:target::after {
 .flow-steps li { position: relative; display: grid; place-content: center; padding: .65rem; border: 1px solid #a3b8ff; background: #10289a; font-size: .96rem; line-height: 1.35; text-align: center; }
 .flow-steps li:not(:last-child)::after { content: ""; position: absolute; inset-inline-end: -1.05rem; top: calc(50% - .25rem); width: .5rem; height: .5rem; border: solid #c9d5ff; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .experiment-flow .flow-sources { margin: .75rem 0 0; font-size: .9rem; }
-.story-deck { background: var(--showcase); border-bottom: 1px solid var(--line); }
+.story-deck { background: var(--gallery); border-bottom: 1px solid var(--line); }
 .story-inner { max-width: 76rem; margin: auto; padding: clamp(3rem, 6vw, 5rem) 5vw; }
 .story-inner > h2 { max-width: 18ch; margin: 0 0 .75rem; font-size: clamp(2.2rem, 4vw, 3.8rem); }
 .story-inner > p { max-width: 62ch; margin: 0 0 2rem; color: var(--muted); }
