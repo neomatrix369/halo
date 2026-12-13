@@ -389,6 +389,7 @@ agents:
   - {name: "Devin Fusion (historical authoring sessions)", model: "Lead and sidekick model IDs unavailable in session records"}
   - {name: "Devin (current disclosure audit)", model: "GPT-6 Luna Medium Thinking"}
   - {name: "Fast Context and 3 Devin explore subagents (current audit)", model: "Default-routed models; exact IDs unavailable"}
+  - {name: "2 Devin explore subagents (clean private checkout reproduction audit)", model: "Default-routed models; exact IDs unavailable"}
   - {name: "Devin (write-up and Space publication)", model: "GPT-6 Sol Medium Thinking"}
 notes: >-
   The recorded training used 15 rows, six optimizer updates over two epochs on one H100, LoRA rank 16

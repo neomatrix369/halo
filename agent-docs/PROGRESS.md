@@ -466,4 +466,16 @@ Anonymous requests to the exact staging dataset and adapter revisions in `compet
 
 Resolved since the list above: `5b3342e8` pointed `finetune.checkpoint` and `finetune.dataset` at the public releases, and both public cards name the White Circle Halo Competition (checked with anonymous HTTP requests on 2026-12-11).
 - Trajectories are optional for this track and are not included.
-- On 2026-12-12, the participant selected the `ft-mistral` submission and set `final_review: true`. The manifest passed YAML parsing and the template key/type check. The participant confirmed the fork/App and fresh-clone judge-command checks are complete. The final manifest and this progress update go to the private and public `ft-mistral` branches; record the resulting public SHA after the push.
+- On 2026-12-12, the participant selected the `ft-mistral` submission and set `final_review: true`. The manifest passed YAML parsing and the template key/type check. The H100 judge-command check cited above used isolated working directories, not full clean base and submission clones. The clean private checkout run below covers CPU and tokenizer checks only.
+
+## Clean private checkout reproduction on 2026-12-13
+
+I cloned the private `ft-mistral` branch at `b0e29ec86dd5ab747af3eb435922a695b3f7a344` to `/tmp/halo-private-clean-b0e29ec8`. The clone was clean. I ran the documented CPU data rebuild in `competition/output_prediction/README.md` with CPython 3.12.16. It regenerated 24 candidates, rechecked all 29 frozen train, development and regression labels, and converted 15 training rows. The frozen manifest SHA-256 matched `fe1a06f60d769f166fbce31ac5e966edfbd3c7cd439ca1f81817dc0bd7698da0`.
+
+The release builder used PyArrow 26.0.1 and reproduced release-manifest SHA-256 `1842a961e416656cf7ae3e0e70f01c5195d63356c6342aa3ecdde4b8251d4347`. The train, development and regression Parquet hashes matched the manifest: `d35fa8f35bc3899abd039788928484165c24747e94269c89835b458514d3f49c`, `c24d65c832808d3abfbda4153dd67f459dc1b48d5b59c7c302297c4ead5a424c` and `de960fda8506727d042070f9e13bd50f36965c16c1b289addfad23f2f09a041c`.
+
+With Transformers 5.24.1, Tokenizers 0.23.1 and Jinja2 3.1.6, `python -B -m competition.output_prediction.evaluation.evaluate --tokenizer-only` passed. The maximum prompt and answer budgets were 151 and 27 tokens. Transformers warned that the tokenizer uses a ByteLevel backend and has an incorrect Mistral regex pattern. The tokenizer-only run does not load model weights or score completions.
+
+The CPU scorer, evaluator, publication, conversion and Modal pilot test suites passed: 33 distinct tests. The label replay and release build ran on the Mac; no training or CUDA generation ran. The machine is an Apple M1 Max with 64 GiB unified memory, and Docker reports `linux/aarch64`; `nvidia-smi` is unavailable. Halo's documented training and generation require the pinned Linux CUDA image and one H100. I did not start a Modal job because this task supplied no spending limit.
+
+The official public rerun remains blocked. I did not use a separate public `halo` checkout or run the official judge command. The checkout's required setup check fetched the competition ref from the `halo` remote to compare its current rules. A clean-clone H100 SFT run, base/adapter generation and full official rerun remain unverified.
