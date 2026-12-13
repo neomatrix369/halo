@@ -149,3 +149,16 @@ def test_build_preserves_complex_public_link_and_internal_navigation(site: Modul
     assert 'href="https://example.org/a_(b).md"' in page
     assert 'target="_blank" rel="noopener noreferrer" href="https://' in page
     assert "href='cards/01-start.html'" in page
+
+
+def test_build_renders_markdown_table_inside_collapsed_details(site: ModuleType) -> None:
+    site.SOURCE.write_text(
+        '# Story\n\n## Results\n\n<details class="writeup-details" markdown="1">\n'
+        "<summary>Compare experiments</summary>\n\n"
+        "| Version | Score |\n| --- | --- |\n| v0.4.1 | 5/8 |\n\n</details>\n"
+    )
+    site.main()
+    page = site.OUT.read_text()
+    details = page.split('<details class="writeup-details">', 1)[1].split("</details>", 1)[0]
+    assert "<summary>Compare experiments</summary>" in details
+    assert "<td>5/8</td>" in details

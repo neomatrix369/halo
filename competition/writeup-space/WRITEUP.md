@@ -1,34 +1,46 @@
-# Python output, precisely
+# Python output, <span class="headline-word"><span>precisely</span></span>
 
-An 8B model learned to predict the exact output of short Python programs. On the frozen regression set, its score moved from **0/8 to 5/8**. On a separate six-program final set, the adapter scored **0/6 in one pass**; the base was not measured there. The run is a small pilot, not a general Python interpreter. [Result conditions and evidence](#results)
+**<span class="headline-score">0% → 62.5%</span> exact-match accuracy after fine-tuning.** On the same eight regression programs, the base model scored 0/8 before fine-tuning and the selected **v0.4.1** adapter scored 5/8 after.
+
+In this small pilot, I fine-tuned an 8B model to predict the exact output of short Python programs. In one sealed pass on six new programs, the adapter scored **0/6 (0%)**. [See the results](#results) · [Reproduce the regression score](#how-to-reproduce)
 
 Team lead: @neomatrix369. White Circle Halo Competition, `ft-mistral`.
 
 Model: [`mistralai/Ministral-3-8B-Instruct-2512-BF16`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2), revision `fb3313d27dd71163eb24636a1845883489b542f2`. [Public dataset](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) · [Public adapter](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d)
 
-> **The experiment in one line:** Python program -> execute five times for a stable label -> train with Halo SFT -> predict stdout -> compare characters exactly. [Data audit](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md) · [Run record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
+<section class="experiment-flow" aria-labelledby="experiment-flow-title">
+  <p class="flow-title" id="experiment-flow-title">How the experiment worked</p>
+  <ol class="flow-steps" role="list">
+    <li>Start with a short Python program</li>
+    <li>Run it five times to verify its output</li>
+    <li>Fine-tune the model with Halo SFT</li>
+    <li>Ask the model to predict stdout</li>
+    <li>Score exact matches against verified output</li>
+  </ol>
+  <p class="flow-sources"><a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Data audit</a> · <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Run record</a></p>
+</section>
 
-For the short visual version, [open the four story cards](https://neomatrix369-python-output-precisely.static.hf.space/#story-cards). The methods and evidence follow below.
+[Read the four story cards](https://neomatrix369-python-output-precisely.static.hf.space/#story-cards) or see [why I kept v0.4.1 after testing through v0.4.11](#the-versions-we-tried).
 
 ## What I did and why
 
-I fine-tuned Ministral 3 8B with a LoRA adapter so that, given a short Python program, it prints the program's exact stdout inside `<answer>` tags. The task is execution prediction with exact-match scoring: a model that misses one newline or one character scores zero on that row.
+Given a short Python program, could Ministral 3 8B predict exactly what it would print? I tested that with a LoRA adapter and asked the model to put **standard output (stdout)** inside `<answer>` tags. An extra character or newline inside the tags makes the prediction wrong. [Scoring and replay instructions](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/README.md)
 
-I already owned Python trace puzzles from an earlier project. On the six development and eight regression rows, the unadapted base scored zero. Each label is produced by executing the program; the scorer compares strings rather than asking a judge.
+I started with Python trace puzzles from an earlier project. The base model got none of the six development or eight regression cases exactly right, which gave me a baseline for testing the adapter. [Base and adapter comparison](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4-comparison.json)
 
-The track opened December 4; Mani Sarkar committed the dataset, training and evaluation work described here between December 8 and 12. The earlier puzzles are identified as reused data, not new work. [Track opening](https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208) · [Dataset provenance](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md) · [Iteration history](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
+The track opened December 4. I committed the dataset, training and evaluation work between December 8 and 12 and documented which puzzles came from the earlier project. [Track opening](https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208) · [Dataset provenance](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md) · [Iteration history](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
 
 ## Method
 
-Training is `halo launch sft` with the recipe in [`output_prediction/halo_sft/sft_lora_four_update_h100.yaml`](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml): LoRA rank 16 and alpha 32, per-device batch 3 with gradient accumulation 2, two epochs, cosine schedule from `1e-4`, no warmup, 2,048-token cap, training seed 42, BF16. On the 15 selected training rows that resolves to six optimizer updates. Training and checkpoint save took 56.4 seconds on one H100 80 GB in the Halo 1.3.0 Hopper image.
+I trained v0.4.1 with `halo launch sft` on 15 examples for two epochs, using **training seed 42**. The BF16 recipe used LoRA rank 16 and alpha 32, a per-device batch size of 3 with gradient accumulation of 2, and a cosine schedule starting at `1e-4` with no warmup. It capped sequences at 2,048 tokens. Six optimizer updates and the checkpoint save took 56.4 seconds on one 80 GB H100 in the Halo 1.3.0 Hopper image. [Training recipe](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml) · [Run and timing record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v04-and-v041-comparison-on-2026-12-10)
 
-Every row is a system message, a user message with the program and the question, and an assistant answer of `<answer>…</answer>`. The same chat template renders the training rows and the evaluation prompts; a parity check in the pinned image confirmed the token sequences match. Evaluation loads the pinned base with and without the adapter in one job, decodes greedily with up to 256 new tokens at seeds 17, 29 and 43, and compares the extracted payload with the stored stdout byte for byte. A missing tag, a repeated tag or a cut-off answer counts as wrong.
+Each example had a system message, a user message containing the code and question, and an assistant answer in `<answer>` tags. A check in the pinned image confirmed that Halo and the evaluator produced the same prompt tokens. The official rerun loads the base and adapter in one job and uses greedy decoding with up to 256 new tokens. The scorer checks the text inside the tags against the reference exactly. Missing or repeated tags and truncated answers count as wrong. [Evaluator and scoring contract](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/README.md)
 
 The [manifest's `run.command`](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml) scores the base and adapter in one invocation, using pinned public inputs. The [reproduction runbook](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/README.md) gives the separate training and evaluation commands. The manifest command is self-contained so it also runs on the unmodified Halo base, which has no `competition/output_prediction` package. [Base-compatible rerun change](https://github.com/neomatrix369/halo/commit/fcd1962a827fc59c8ffdd90f9363ca698aefcc83)
 
 ## Data
 
-The public dataset is [`neomatrix369/white-circle-halo-output-prediction-v041`](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) at revision `090bd911`, with 15 training, 6 development and 8 regression rows. Every label is the stdout of the program run five times in isolated CPython 3.12.16 interpreters with a timeout and a memory limit; a row is kept only when all five runs agree. Full-stdout answers drop exactly one trailing newline.
+The public dataset is [`neomatrix369/white-circle-halo-output-prediction-v041`](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) at revision `090bd911`, with **15 training, 6 development and 8 regression rows**. I ran each program five times in isolated CPython 3.12.16 processes with time and memory limits, and kept it when all five runs agreed. The full-output reference omits one trailing newline. [Dataset audit and label procedure](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md)
 
 Where the rows came from:
 
@@ -40,57 +52,84 @@ Overlap checks between every pair of splits compare IDs, families, a normalized 
 
 ## Results
 
-Each count is identical at seeds 17, 29 and 43, so the spread is zero. Both models ran in the same H100 job with the same rows and settings.
+The official comparison used the same development and regression cases and settings for the base model and v0.4.1. The scores were identical across greedy evaluation seeds **17, 29 and 43**. Separate jobs scored the other panels. The sealed final ran once, at seed **17**. [Submission manifest](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml) · [Matched results](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v04-and-v041-comparison-on-2026-12-10) · [Sealed result](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.1-final-result.json)
 
 <p class="mobile-table-hint results-table-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
 
-| Split | Rows | Pinned base | v0.4.1 adapter |
-| --- | ---: | ---: | ---: |
-| Development (used for candidate selection) | 6 | 0 | 6 |
-| Regression | 8 | 0 | 5 |
-| Original diagnostics (fresh, frozen before inference) | 12 | 0 | 4 |
-| Independent confirmation panel | 12 | not scored | 3 |
-| Base-correct retention | 22 | 22 | 22 |
-| Sealed final, one pass at seed 17 | 6 | not scored | 0 |
+| Split | Base model (before fine-tuning) | v0.4.1 adapter (after fine-tuning) | Change on the same cases |
+| --- | ---: | ---: | --- |
+| Development (used to select the adapter) | 0/6 (0%) | 6/6 (100%) | <strong class="score-gain">Gain +100 pp</strong> |
+| Regression (headline result) | 0/8 (0%) | 5/8 (62.5%) | <strong class="score-gain">Gain +62.5 pp</strong> |
+| Original diagnostics | 0/12 (0%) | 4/12 (33.3%) | <strong class="score-gain">Gain +33.3 pp</strong> |
+| Independent confirmation (original run) | No base run | 3/12 (25%) | v0.3 also scored 3/12 |
+| Base-correct retention | 22/22 (100%) | 22/22 (100%) | All 22 passes kept |
+| **Sealed final** (one pass) | No base run | **0/6 (0%)** | No matched comparison |
 
-The headline number in the [manifest](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml) is regression: 0/8 to 5/8 (0.625). The three remaining misses are `late-binding-closure`, `string-lexicographic-max` and `wrong-base-case`. The retention set holds the 22 of 56 hand-labeled probes that the base got right at all three seeds, frozen before the adapter was scored; the adapter kept all 22. The confirmation and sealed rows have no matched base score, so neither is evidence of improvement over the base. [Saved result](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.1-final-result.json) · [Run ledger](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md)
+Scores are the share of cases with an exact match. Changes are in percentage points (pp). The three regression misses were `late-binding-closure`, `string-lexicographic-max` and `wrong-base-case`. For retention, I froze the 22 of 56 probes the base had passed at every seed, then scored the adapter on those same probes. [Case-level comparison](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4-comparison.json) · [Retention record](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/splits/retention-v0.1/result.json)
 
-A fresh H100 run on 2026-12-10 downloaded the base, dataset and adapter from the public Hub without a token and reproduced the development and regression counts at all three seeds. The sealed final was scored once and is reported as measured: 0 of 6.
+The original confirmation run compared v0.3 with v0.4.1 at seeds 17, 29 and 43. Both passed the same 3/12 cases. The matched v0.4.4 study later scored the base at 2/12 (16.7%) and replayed v0.4.1 at 3/12 (25%), a gain of 8.3 pp in that study. The sealed final had only the single v0.4.1 pass. [Confirmation replay](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/splits/diagnostic-confirmation-v0.1/result.json) · [Later base measurement](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-v0.4.4.md#matched-results)
+
+A fresh H100 run reproduced the development and regression scores for the base and adapter at all three seeds using public Hub inputs without a token. [H100 reproduction record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md#v041-reproduction-and-public-hub-release-on-2026-12-10)
 
 The public adapter is [`neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041`](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d) at revision `f47edd8b`.
 
 ## What the error analysis changed
 
-The first candidate (v0.1, 12 rows, four updates) scored 4 of 6 on development and 3 of 8 on regression. Reading the 14 completions showed that four of the six development gains were formatting: the base printed the right lines with extra newlines inside the tags, and the adapter removed them. The two misses were real: one completion stopped before the final yield, and one printed the offset instead of the input plus the offset. So the next change was to the data only. I replaced four redundant training rows with examples of generator exception recovery and iterator exhaustion, kept the base, recipe, seed, prompt and scorer fixed, and reran. v0.2 used shorter question wording in the new rows and gained nothing on development; v0.3 used the exact v0.1 wording and reached 6 of 6 development and 4 of 8 regression. That comparison is why the question wording is now held constant across every row.
+The base model and the five early adapters were scored on the same six development and eight regression programs. From the first adapter, v0.1, to the selected v0.4.1, regression rose by **25 percentage points**. [v0.1–v0.3 comparison](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v03-controlled-run-and-route-decision) · [v0.4 and v0.4.1 comparison](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v04-and-v041-comparison-on-2026-12-10)
 
-The four regression misses left by v0.3 named the next rows: iterator exhaustion, closure binding, lexicographic ordering and recursion. v0.4 added four such rows and removed one asyncio row; it gained two regression cases and lost one regression case and one development case, so I rejected it. v0.4.1 restored the asyncio row and dropped the recursion example. It kept every v0.3 pass, gained `generator-exhaustion`, and passed one lexical-ordering diagnostic. That is the selected adapter.
+<p class="mobile-table-hint early-scores-hint">On a narrow screen, scroll the table sideways to compare the scores.</p>
+
+| Model | Development | Regression |
+| --- | ---: | ---: |
+| Base model | 0/6 (0%) | 0/8 (0%) |
+| v0.1 | 4/6 (66.7%) | 3/8 (37.5%) |
+| v0.2 | 4/6 (66.7%) | 4/8 (50%) |
+| v0.3 | 6/6 (100%) | 4/8 (50%) |
+| v0.4 | 5/6 (83.3%) | 5/8 (62.5%) |
+| **v0.4.1** (selected) | 6/6 (100%) | 5/8 (62.5%) |
+
+1. **v0.1 exposed formatting errors.** With 12 examples and four updates, all four development wins came from removing extra newlines around otherwise correct output. The two remaining errors involved a missing final `yield` and an incorrect offset calculation. [First error review](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md#v01-candidate-error-review-and-decision-on-2026-12-09)
+2. **v0.2 and v0.3 tested the examples and question wording.** I replaced four redundant examples with generator recovery and iterator exhaustion cases. v0.2 shortened the question in the new rows. v0.3 restored the original wording and gained two development passes (<strong class="score-gain">gain +33.3 pp</strong>), with regression unchanged. I kept the original wording from then on.
+3. **v0.4 and v0.4.1 targeted specific misses.** v0.4 added four examples on iterator exhaustion, closure binding, string ordering and recursion, and dropped one asyncio example. It gained two regression passes and lost one, and it lost a development pass (<strong class="score-loss">loss −16.7 pp</strong>). v0.4.1 restored the asyncio example and removed the recursion example. It kept every v0.3 pass, added the iterator exhaustion case on regression and one original diagnostic pass, then advanced to the sealed test.
+
+These training runs (v0.1, v0.2, v0.3, v0.4 and v0.4.1) used seed **42**. Each reported development and regression comparison used evaluation seeds **17, 29 and 43**. v0.3 and v0.4.1 each scored a separate sealed six-program set once at seed **17**, and each scored **0/6 (0%)**. [v0.3 sealed result](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v03-retention-and-final-evaluation) · [v0.4.1 sealed result](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v041-sealed-final)
 
 ## The versions we tried
 
-The version number identifies a frozen training dataset and, where trained, a separate LoRA adapter. Later versions were experiments; v0.4.1 remains the selected public release. The comparison panels changed between experiments, so a score on one fresh panel cannot be compared directly with a score on another. [Version and revision record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions)
+I tested ten further versions after v0.4.1. The last one, **v0.4.11**, went from 1/12 (8.3%) to 2/12 (16.7%) on the same fresh targeted cases, but fell from 20/20 (100%) to 19/20 (95%) on the protected cases. I kept **v0.4.1** because the release criteria required preserving those passes and making a larger gain on fresh cases. The other comparisons used different fresh panels, so read each result against its own comparison. [Final comparison and release criteria](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) · [Pinned datasets and adapters by version](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions)
 
-<p class="mobile-table-hint">On a narrow screen, scroll the table sideways to read the version outcomes.</p>
+<details class="writeup-details" markdown="1">
+<summary>All 10 later experiments (v0.4.2–v0.4.11)</summary>
 
-| Version | Change | Recorded outcome |
+<p class="mobile-table-hint versions-table-hint">On a narrow screen, scroll the table sideways to read the version outcomes.</p>
+
+| Version | What I tested | Result and decision |
 | --- | --- | --- |
-| [v0.4.2](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.2-comparison.json) | Four added full-stdout programs; 19 training rows | Historical regression 5/8, original diagnostic 3/12; no promotion |
-| [v0.4.3](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.3-comparison.json) | Replace one training row with recursion; 15 rows | Historical regression 5/8, original diagnostic 3/12, fresh full stdout 0/12; no promotion |
-| [v0.4.4](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-v0.4.4.md#matched-results) | Add recursion, closure, ordering and iterator rows; 30 rows | Historical regression 4/8, fresh blind diagnostic 0/12; no promotion |
-| v0.4.5 | Private matched training release; dataset `d436d8b`, adapter `12b9e95` | W&B means: dev 1.000, regression 0.500, diagnostic 0.3203125; no checked-in selection verdict |
-| v0.4.6 | Private matched training release; dataset `bde620d`, adapter `aae8079` | W&B means: dev 1.000, regression 0.625, diagnostic 0.3437500; no checked-in selection verdict |
-| v0.4.7 | Private matched training release; dataset `ecd078b`, adapter `a4fd7d6` | W&B means: dev 1.000, regression 0.625, diagnostic 0.3671875; no checked-in selection verdict |
-| [v0.4.8](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10) | Answer-only training with execution-state drills; 30 rows | Fresh targeted 0/12, protected historical 19/20; no promotion |
-| [v0.4.9](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10) | Same drills plus auxiliary trace loss; 30 rows | Fresh targeted 0/12, protected historical 17/20; no promotion |
-| [v0.4.10](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Answer-only control for the paired-data test; 30 rows | Fresh targeted 1/12, protected historical 19/20; no promotion |
-| [v0.4.11](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Replace six drills with three paired exercises; 30 rows | Fresh targeted 2/12, protected historical 19/20; no promotion |
+| [v0.4.2](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.2-comparison.json) | Added four full-output examples (19 training rows) | Regression stayed at 5/8 (62.5%) with one pass gained and one lost. Original diagnostics fell to 3/12 (25%, <strong class="score-loss">loss −8.3 pp</strong>). |
+| [v0.4.3](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.3-comparison.json) | Replaced one example with a recursion case (15 rows) | Historical regression held at 5/8 (62.5%). Both adapters scored 0/12 (0%) on the fresh panel. Original diagnostics fell to 3/12 (25%, <strong class="score-loss">loss −8.3 pp</strong>). |
+| [v0.4.4](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-v0.4.4.md#matched-results) | Expanded training to 30 rows covering recursion, closures, ordering and iterators | Both adapters scored 0/12 (0%) on fresh blind diagnostics. Historical regression fell to 4/8 (50%, <strong class="score-loss">loss −12.5 pp</strong>). |
+| [v0.4.5](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/12b9e9574dfb39cc9ba0e3f08c3d2281760e61a0/provenance.json) | Matched run with dataset `d436d8b` and adapter `12b9e95` | W&B mean accuracy was 100% development, 50% regression and 32.03% diagnostics. Run time 745 s. |
+| [v0.4.6](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/aae807955fafa7789a4c9d7969ed574daab697e0/provenance.json) | Matched run with dataset `bde620d` and adapter `aae8079` | W&B mean accuracy was 100% development, 62.5% regression and 34.38% diagnostics. Run time 416 s. |
+| [v0.4.7](https://huggingface.co/neomatrix369/white-circle-halo-hackathon/blob/a4fd7d66ce943d2e3d18ebde3e4a8d3a301d8d21/provenance.json) | Matched run with dataset `ecd078b` and adapter `a4fd7d6` | W&B mean accuracy was 100% development, 62.5% regression and 36.72% diagnostics. Run time 452 s. |
+| [v0.4.8](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10) | Added answer-only drills about execution state (30 rows) | Fresh targeted score stayed at 0/12 (0%). Protected cases fell to 19/20 (95%, <strong class="score-loss">loss −5 pp</strong>). |
+| [v0.4.9](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v048-and-v049-execution-state-comparison-on-2026-12-10) | Added supervision on an execution trace to the same drills (30 rows) | Fresh targeted score stayed at 0/12 (0%). Protected cases fell to 17/20 (85%, <strong class="score-loss">loss −15 pp</strong>). |
+| [v0.4.10](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Kept the answer-only drills for the paired-exercise control (30 rows) | Fresh targeted score stayed at 1/12 (8.3%). Protected cases fell to 19/20 (95%, <strong class="score-loss">loss −5 pp</strong>). |
+| [v0.4.11](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411) | Replaced six drills with three pairs about object identity and iterator state (30 rows) | Fresh targeted score reached 2/12 (16.7%, <strong class="score-gain">gain +8.3 pp</strong>). Protected cases fell to 19/20 (95%, <strong class="score-loss">loss −5 pp</strong>). |
 
-The v0.4.2 and v0.4.3 adapters remain on the private Modal Volume. Versions v0.4.4 through v0.4.11 have pinned dataset and model commits in the [version record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions); those Hub repositories require collaborator access. The v0.4.8 and v0.4.9 fresh panel differs from the v0.4.10 and v0.4.11 panel. On that final panel, v0.4.1 scored 1/12 fresh and 20/20 protected; v0.4.11 gained one fresh pass but lost one protected pass. The trace arm lost three protected passes on its own panel. Neither displaced v0.4.1 under the recorded gates.
+The percentages for v0.4.5–v0.4.7 are recorded means. The available summaries do not include a case-level selection verdict. The v0.4.2 and v0.4.3 adapters stayed on Modal. The pinned v0.4.4–v0.4.11 datasets and adapters are now public on the Hub. [W&B summary](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#recovered-wb-summaries-for-v045v047) · [Hub releases](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#private-hugging-face-versions)
 
-I accepted a small training set. Fifteen rows and six updates make the comparison cheap to repeat, but the zero on the sealed final shows this run has not established transfer to six new programs. [Candidate comparisons](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
+</details>
+
+**Seeds in the later experiments.** All ten challengers used training seed **42**. The same evaluation seeds, **17, 29 and 43**, appear in the receipts for v0.4.2–v0.4.4, Hub provenance for v0.4.5–v0.4.7, and Modal reports for v0.4.8–v0.4.11 and their v0.4.1 controls. The planned training repeat at seed **73** did not run. [Later comparison and replication rule](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411)
 
 ## Runtime and cost
 
-All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5` (Halo 1.3.0, torch 2.11.0+cu130, Transformers 5.24.1, PEFT 0.22.0). Costs are Modal-metered before credits.
+The v0.4.1 training and checkpoint save took **56.4 seconds**. The full job, including development and regression scoring, took **128.8 seconds** and cost **$0.1770** before credits. [Training and timing record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v04-and-v041-comparison-on-2026-12-10) · [Billing evidence](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md)
+
+<details class="writeup-details" markdown="1">
+<summary>Itemized runtime and billing</summary>
+
+Each GPU job used one NVIDIA H100 80 GB HBM3 on Modal in the pinned image `public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5` (Halo 1.3.0, torch 2.11.0+cu130, Transformers 5.24.1, PEFT 0.22.0). The costs below are Modal charges before credits. [Runtime and billing evidence](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md)
 
 <p class="mobile-table-hint">On a narrow screen, scroll the table sideways to see the job costs.</p>
 
@@ -102,23 +141,33 @@ All GPU work ran on one NVIDIA H100 80 GB HBM3 on Modal in the pinned image `pub
 | v0.4.1 sealed final, one pass | | $0.0965 |
 | Fresh-H100 reproduction with saved adapter | 168.6 s | $0.23268237 |
 | Tokenless public-input rerun with cold downloads | 2 min 52 s, of which 60.5 s base download | $0.23105078 |
-| Judge `run.command` H100 check (one app object) | 140.270 s cold; 71.200 s warm | $0.30297903 |
+| Judge `run.command` H100 check (one app) | 140.270 s cold, 71.200 s warm | $0.30297903 |
+| v0.4.2 training and three evaluation jobs | 56.0 s for training and save | $0.52623 |
+| v0.4.3 training and five evaluation jobs | 64.5 s for training and save | $0.76989 |
+| v0.4.4 training and comparison (eight jobs) | | $1.09954 |
+| v0.4.8 / v0.4.9 matched selection app | | $0.89542 |
+| v0.4.10 / v0.4.11 matched selection app | | $1.49947 |
+
+W&B runtimes for v0.4.5–v0.4.7 are in the version history. Four matching Modal apps total $4.75. The records lack the app IDs needed to assign a cost to each version. [v0.4.2 and v0.4.3 run records](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v042-expansion-on-2026-12-10) · [v0.4.4 billing](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-v0.4.4.md#modal-runs-and-cost) · [Metered app register](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md)
 
 The Dec 12 Modal billing snapshot covers every resource row in `main` and `white-circle-halo-hackathon` from Dec 1 through the snapshot (end exclusive Dec 13): **$19.86694513** across 151 app objects and 508 resource rows. `main` totals $2.94367955 and `white-circle-halo-hackathon` $16.92326558. By resource, H100 totals $17.87849153, CPU $0.84463806, memory $1.05593298, and network egress $0.08788256. The scope includes the five `modal shell` apps and the `agentvetter-scan` app because they ran in the project environments during this period; task-level mapping is not available for every app. These are Modal-metered charges before credits, not a final invoice. The [itemized app IDs, W&B cross-check, resource totals, query window, and limitations](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md) document the evidence. The two reproduction costs and judge-command check above are already included in this total.
 
+</details>
+
 ## Limitations
 
-- The sealed final scored 0 of 6 in one adapter pass at seed 17, with no matched base measurement on those rows. The gain is on the selection sets and a 12-row diagnostic panel, and it did not transfer to six new programs.
+- At seed 17 the adapter got **all six sealed programs wrong**, even when the scorer ignored leading and trailing whitespace inside the tags. That single adapter pass leaves generalization to new programs unproven. [Sealed result and replay](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4.1-final-result.json)
 - On the independent confirmation panel v0.4.1 tied v0.3 at 3 of 12, so the lexical-ordering gain seen on the original diagnostics did not recur.
 - Fifteen training rows is a pilot. Development holds only two generator families, and 21 of the 22 retention probes are first-line answers, so full-stdout retention rests on one row.
 - The overlap check is syntactic and cannot find semantic duplicates.
+- **What to test next.** Some challengers changed the training examples and ran more optimizer updates together, so the point of diminishing returns remains open. With the examples fixed, a follow-up could vary optimizer updates, LoRA rank, learning rate, warmup or effective batch size one at a time. A separate experiment could add examples for missed behaviors such as closure binding and recursion. Repeating promising runs with a second training seed and scoring fresh programs and protected cases would show whether gains repeat and earlier passes hold. [Results](#results) · [Final comparison and replication rule](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411)
 - The official `run.command` is a self-contained evaluator that pins the public dataset, base model, and adapter. It imports no checkout files, so it runs even though the unmodified Halo base at `base_commit` has no `competition/output_prediction` package.
 
 ## How to reproduce
 
-The exact base-and-adapter rerun is [`run.command` in the submission manifest](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml). In the Halo 1.3.0 Hopper image on one H100, run that command from section 2 as written: it downloads the pinned public dataset, base and adapter, validates their inputs, and prints per-seed scores. Its [cold H100 check](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/PROGRESS.md) took 140.270 seconds. Repository evidence links on this page point to the public fork's `ft-mistral` branch. The model and dataset links above are public.
+On **one H100** in the Halo 1.3.0 Hopper image, run `run.command` from section 2 of the submission manifest. It downloads and validates the pinned public dataset, base and adapter, then prints the scores for seeds 17, 29 and 43. The cold H100 check took 140.270 seconds. [Submission manifest](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml) · [Timing and rerun scope](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/README.md#official-judge-rerun)
 
-For a separate checkout-local evaluation after the fork is available, this scores the base:
+From a checkout of the public `ft-mistral` branch, score the base separately with this command.
 
 ```bash
 env -u HF_TOKEN HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
@@ -141,15 +190,15 @@ The training command, the CPU rebuild of all 29 labels and the saved-prediction 
 
 - `mistralai/Ministral-3-8B-Instruct-2512-BF16`, revision `fb3313d27dd71163eb24636a1845883489b542f2`, Apache-2.0.
 - Halo 1.3.0 in image `hopper-1.3.0`, digest `sha256:aaeab65b…`, and the `competition` branch at `base_commit` `2e91de0e3aab1387d608845ecc3ec119c7924775`.
-- The regression rows reuse my earlier Python bug-trace evaluation data. The related public rollout datasets are listed in the submission description. They are my own datasets, so `builds_on` is empty; that field lists other people's published work.
+- The regression rows reuse Python bug-trace evaluation data from my earlier project. The related public rollout datasets and ownership details are in the dataset audit. [Dataset provenance](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md)
 - Coding agents: Devin Fusion for earlier row authorship. The recorded disclosure audit used Devin with GPT-6 Luna Medium Thinking and four child research agents whose exact routed model IDs are unavailable. Devin with GPT-6 Sol Medium Thinking prepared this Space and checked the public page. No trajectory files are included. [Recorded disclosure](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml)
 
 ## Platforms used
 
-Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 2026-12-09 and `white-circle-halo-hackathon` after, one H100 per job, image builder 2025.06, Volume `halo-runs` for checkpoints and reports. Hugging Face Hub hosts the pinned public [dataset](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) and [adapter](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d). Weights & Biases was disabled on the recorded GPU runs; a later private reconciliation now has 229 records, including 151 app-billing records covering all 151 Modal app objects in scope. The [itemized cost register](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md) links those records; Modal billing remains the cost source of truth. This submission enters the `modal` best-use track. [Modal usage record](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml)
+Modal ran every GPU job: workspace `neomatrix369`, environments `main` until 2026-12-09 and `white-circle-halo-hackathon` after, one H100 per job, image builder 2025.06, Volume `halo-runs` for checkpoints and reports. Hugging Face Hub hosts the pinned public [dataset](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) and [adapter](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d). The official judge command runs without service logging. The W&B reconciliation recorded 229 entries, including billing records for all 151 Modal apps in scope, and preserved accuracy summaries for v0.4.5–v0.4.7. The [itemized cost register](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/modal-cost-reconciliation-2026-12-12.md) links those records; Modal billing remains the cost source of truth. This submission enters the `modal` best-use track. [Modal usage record](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml)
 
 ## Links
 
 - Writeup address: [Python output, precisely](https://huggingface.co/spaces/neomatrix369/python-output-precisely)
 - Post on X: [White Circle Halo Competition submission](https://x.com/theNeomatrix369/status/2131877465014305215).
-- Public-fork branch: `ft-mistral`
+- [Public code and experiment records on `ft-mistral`](https://github.com/neomatrix369/halo/tree/ft-mistral)

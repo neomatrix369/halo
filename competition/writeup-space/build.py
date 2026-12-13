@@ -73,7 +73,8 @@ def render_page(text: str, body: str) -> str:
     if "<h2 " not in body:
         raise ValueError("The write-up needs a level-two heading after its introduction")
     intro, chapters = body.split("<h2 ", 1)
-    title = html.escape(text.splitlines()[0].lstrip("# "))
+    heading_source = text.splitlines()[0].lstrip("# ")
+    title = html.escape(re.sub(r"<[^>]+>", "", heading_source))
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -81,8 +82,8 @@ def render_page(text: str, body: str) -> str:
         f"<title>{title}</title><link rel='stylesheet' href='style.css'></head><body>"
         "<nav aria-label='Page sections'><a class='brand' href='#top'>PY / OUTPUT</a>"
         "<div><a href='#story-cards'>Story cards</a><a href='#results'>Results</a>"
-        "<a href='#method'>Method</a><a href='#limitations'>Limits</a>"
-        "<a href='#how-to-reproduce'>Reproduce</a></div></nav>"
+        "<a href='#what-the-error-analysis-changed'>Experiments</a><a href='#how-to-reproduce'>Reproduce</a>"
+        "<a href='#method'>Method</a><a href='#limitations'>Limits</a></div></nav>"
         f"<header class='hero' id='top'><div class='hero-inner'>{intro}</div></header>"
         f"{render_story_cards()}<main id='content'><h2 {chapters}</main>"
         "<footer><a href='#top'>Back to top</a> · Team lead: @neomatrix369</footer></body></html>"
@@ -94,7 +95,7 @@ def main(check: bool = False) -> int:
     if "HUMAN INTERVENTION" in text:
         raise ValueError("Remove publication placeholders before building the public Space")
     verify_previews()
-    body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc"])
+    body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "md_in_html"])
     body = body.replace(f'href="{GALLERY_URL}"', 'href="#story-cards"')
     body = re.sub(
         r'<a href="(https?://)',
