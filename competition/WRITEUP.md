@@ -11,13 +11,13 @@ Model: [`mistralai/Ministral-3-8B-Instruct-2512-BF16`](https://huggingface.co/mi
 <section class="experiment-flow" aria-labelledby="experiment-flow-title">
   <p class="flow-title" id="experiment-flow-title">How the experiment worked</p>
   <ol class="flow-steps" role="list">
-    <li>Start with a short Python program</li>
-    <li>Run it five times to verify its output</li>
-    <li>Fine-tune the model with Halo SFT</li>
-    <li>Ask the model to predict stdout</li>
-    <li>Score exact matches against verified output</li>
+    <li>Collect Python programs</li>
+    <li>Verify outputs and freeze splits</li>
+    <li>Fine-tune on verified examples</li>
+    <li>Compare base and adapter scores</li>
+    <li>Release and reproduce v0.4.1</li>
   </ol>
-  <p class="flow-sources"><a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Data audit</a> · <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Run record</a></p>
+  <p class="flow-sources"><a href="#training-workflow">Training and evaluation workflow</a> · <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Data audit</a> · <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Run record</a></p>
 </section>
 
 [Read the four story cards](https://neomatrix369-python-output-precisely.static.hf.space/#story-cards) or see [why I kept v0.4.1 after testing through v0.4.11](#the-versions-we-tried).
@@ -31,6 +31,35 @@ I started with Python trace puzzles from an earlier project. The base model got 
 The track opened December 4. I committed the dataset, training and evaluation work between December 8 and 12 and documented which puzzles came from the earlier project. [Track opening](https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208) · [Dataset provenance](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md) · [Iteration history](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md)
 
 ## Method
+
+<figure class="training-workflow" id="training-workflow">
+  <figcaption>How v0.4.1 was trained, evaluated, and reproduced</figcaption>
+  <ol class="workflow-stages" role="list">
+    <li class="workflow-node workflow-shared">
+      <strong>Verify labels and freeze the dataset</strong>
+      <span>Run each program five times in isolated CPython, then check the splits for overlap.</span>
+    </li>
+    <li class="workflow-branches">
+      <div class="workflow-node">
+        <strong>Training · 15 examples</strong>
+        <span>Format prompt-and-answer pairs. Train with Halo SFT on one Modal H100 and save the LoRA adapter.</span>
+      </div>
+      <div class="workflow-node">
+        <strong>Evaluation · 6 dev + 8 regression</strong>
+        <span>Use the same frozen programs, prompt tokens, and greedy decoding settings for both models.</span>
+      </div>
+    </li>
+    <li class="workflow-node workflow-shared workflow-score">
+      <strong>Score the pinned base and saved adapter</strong>
+      <span>Compare predicted stdout with the verified output using exact match. Regression went from 0/8 to 5/8.</span>
+    </li>
+  </ol>
+  <dl class="workflow-followup">
+    <div><dt><a href="#what-the-error-analysis-changed">Iterate and select</a></dt><dd>Revise examples based on misses. Keep v0.4.1 after checking fresh gains and protected passes.</dd></div>
+    <div><dt><a href="#results">Check the sealed set</a></dt><dd>One separate adapter-only pass scored 0/6 at seed 17.</dd></div>
+    <div><dt><a href="#how-to-reproduce">Publish and reproduce</a></dt><dd>Pin the dataset and adapter on Hugging Face. Rerun the matched evaluation without a token.</dd></div>
+  </dl>
+</figure>
 
 I trained v0.4.1 with `halo launch sft` on 15 examples for two epochs, using **training seed 42**. The BF16 recipe used LoRA rank 16 and alpha 32, a per-device batch size of 3 with gradient accumulation of 2, and a cosine schedule starting at `1e-4` with no warmup. It capped sequences at 2,048 tokens. Six optimizer updates and the checkpoint save took 56.4 seconds on one 80 GB H100 in the Halo 1.3.0 Hopper image. [Training recipe](https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml) · [Run and timing record](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v04-and-v041-comparison-on-2026-12-10)
 

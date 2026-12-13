@@ -6,13 +6,13 @@
 <section class="experiment-flow" aria-labelledby="experiment-flow-title">
   <p class="flow-title" id="experiment-flow-title">How the experiment worked</p>
   <ol class="flow-steps" role="list">
-    <li>Start with a short Python program</li>
-    <li>Run it five times to verify its output</li>
-    <li>Fine-tune the model with Halo SFT</li>
-    <li>Ask the model to predict stdout</li>
-    <li>Score exact matches against verified output</li>
+    <li>Collect Python programs</li>
+    <li>Verify outputs and freeze splits</li>
+    <li>Fine-tune on verified examples</li>
+    <li>Compare base and adapter scores</li>
+    <li>Release and reproduce v0.4.1</li>
   </ol>
-  <p class="flow-sources"><a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Data audit</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Run record</a></p>
+  <p class="flow-sources"><a href="#training-workflow">Training and evaluation workflow</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Data audit</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Run record</a></p>
 </section>
 
 <p><a href="#story-cards">Read the four story cards</a> or see <a href="#the-versions-we-tried">why I kept v0.4.1 after testing through v0.4.11</a>.</p>
@@ -21,6 +21,35 @@
 <p>I started with Python trace puzzles from an earlier project. The base model got none of the six development or eight regression cases exactly right, which gave me a baseline for testing the adapter. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4-comparison.json">Base and adapter comparison</a></p>
 <p>The track opened December 4. I committed the dataset, training and evaluation work between December 8 and 12 and documented which puzzles came from the earlier project. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/commit/1b816b27c4b347822ae55032312100a264a10208">Track opening</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-dataset.md">Dataset provenance</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md">Iteration history</a></p>
 <h2 id="method">Method</h2>
+<figure class="training-workflow" id="training-workflow">
+  <figcaption>How v0.4.1 was trained, evaluated, and reproduced</figcaption>
+  <ol class="workflow-stages" role="list">
+    <li class="workflow-node workflow-shared">
+      <strong>Verify labels and freeze the dataset</strong>
+      <span>Run each program five times in isolated CPython, then check the splits for overlap.</span>
+    </li>
+    <li class="workflow-branches">
+      <div class="workflow-node">
+        <strong>Training · 15 examples</strong>
+        <span>Format prompt-and-answer pairs. Train with Halo SFT on one Modal H100 and save the LoRA adapter.</span>
+      </div>
+      <div class="workflow-node">
+        <strong>Evaluation · 6 dev + 8 regression</strong>
+        <span>Use the same frozen programs, prompt tokens, and greedy decoding settings for both models.</span>
+      </div>
+    </li>
+    <li class="workflow-node workflow-shared workflow-score">
+      <strong>Score the pinned base and saved adapter</strong>
+      <span>Compare predicted stdout with the verified output using exact match. Regression went from 0/8 to 5/8.</span>
+    </li>
+  </ol>
+  <dl class="workflow-followup">
+    <div><dt><a href="#what-the-error-analysis-changed">Iterate and select</a></dt><dd>Revise examples based on misses. Keep v0.4.1 after checking fresh gains and protected passes.</dd></div>
+    <div><dt><a href="#results">Check the sealed set</a></dt><dd>One separate adapter-only pass scored 0/6 at seed 17.</dd></div>
+    <div><dt><a href="#how-to-reproduce">Publish and reproduce</a></dt><dd>Pin the dataset and adapter on Hugging Face. Rerun the matched evaluation without a token.</dd></div>
+  </dl>
+</figure>
+
 <p>I trained v0.4.1 with <code>halo launch sft</code> on 15 examples for two epochs, using <strong>training seed 42</strong>. The BF16 recipe used LoRA rank 16 and alpha 32, a per-device batch size of 3 with gradient accumulation of 2, and a cosine schedule starting at <code>1e-4</code> with no warmup. It capped sequences at 2,048 tokens. Six optimizer updates and the checkpoint save took 56.4 seconds on one 80 GB H100 in the Halo 1.3.0 Hopper image. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/halo_sft/sft_lora_four_update_h100.yaml">Training recipe</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#v04-and-v041-comparison-on-2026-12-10">Run and timing record</a></p>
 <p>Each example had a system message, a user message containing the code and question, and an assistant answer in <code>&lt;answer&gt;</code> tags. A check in the pinned image confirmed that Halo and the evaluator produced the same prompt tokens. The official rerun loads the base and adapter in one job and uses greedy decoding with up to 256 new tokens. The scorer checks the text inside the tags against the reference exactly. Missing or repeated tags and truncated answers count as wrong. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/README.md">Evaluator and scoring contract</a></p>
 <p>The <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/submission.yaml">manifest's <code>run.command</code></a> scores the base and adapter in one invocation, using pinned public inputs. The <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/README.md">reproduction runbook</a> gives the separate training and evaluation commands. The manifest command is self-contained so it also runs on the unmodified Halo base, which has no <code>competition/output_prediction</code> package. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/commit/fcd1962a827fc59c8ffdd90f9363ca698aefcc83">Base-compatible rerun change</a></p>

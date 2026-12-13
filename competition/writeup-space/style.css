@@ -61,6 +61,66 @@ main > h2 { max-width: 64rem; margin: 4rem 0 1.25rem; padding-top: 1.4rem; borde
 main > h2:first-child { margin-top: 0; border-top: 0; }
 main > p, main > ul, .writeup-details > p { max-width: 72ch; }
 main p { margin: 0 0 1.2rem; }
+.training-workflow {
+  max-width: 58rem;
+  margin: 0 0 1.8rem;
+  padding: clamp(.85rem, 2.8vw, 2rem);
+  border: 1px solid var(--line);
+  background: var(--showcase);
+  scroll-margin-top: 1rem;
+}
+.training-workflow figcaption {
+  margin-bottom: .9rem;
+  color: var(--blue-deep);
+  font: 600 clamp(1.3rem, 2vw, 1.65rem)/1.22 "Iowan Old Style", Baskerville, Georgia, serif;
+}
+.workflow-stages { --connector: #6478bb; display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+.workflow-stages > li { margin: 0; overflow-wrap: normal; }
+.workflow-node { padding: .65rem .8rem; border: 1px solid #b3bee1; background: white; }
+.workflow-node strong { display: block; margin-bottom: .25rem; color: var(--blue-deep); line-height: 1.3; }
+.workflow-node span, .workflow-followup dd { display: block; color: var(--muted); font-size: .93rem; line-height: 1.46; }
+.workflow-shared { position: relative; text-align: center; }
+.workflow-shared::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 100%;
+  height: .6rem;
+  border-inline-start: 1px solid var(--connector);
+}
+.workflow-branches { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.workflow-branches::before, .workflow-branches::after {
+  content: "";
+  position: absolute;
+  inset-inline: calc((100% - .85rem) / 4);
+  height: .6rem;
+  border: 1px solid var(--connector);
+  pointer-events: none;
+}
+.workflow-branches::before { bottom: 100%; border-bottom: 0; }
+.workflow-branches::after { top: 100%; border-top: 0; }
+.workflow-score { background: #dce5ff; }
+.workflow-score::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(50% - .2rem);
+  bottom: calc(100% + .15rem);
+  width: .4rem;
+  height: .4rem;
+  border: solid var(--connector);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.workflow-score::after { top: auto; bottom: 100%; }
+.workflow-followup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .85rem;
+  margin: .9rem 0 0;
+}
+.workflow-followup > div { border-top: 1px solid #b3bee1; padding-top: .45rem; }
+.workflow-followup dt { font-weight: 650; }
+.workflow-followup dd { margin: 0; }
 .writeup-details { margin: 1.25rem 0; padding: 0 clamp(.75rem, 2vw, 1.2rem); border: 1px solid var(--line); background: white; }
 .writeup-details > summary { min-height: 44px; padding: .7rem .25rem; color: var(--blue-deep); font-weight: 650; cursor: pointer; }
 .writeup-details[open] > summary { margin-bottom: .9rem; border-bottom: 1px solid var(--line); }
@@ -118,6 +178,7 @@ footer a { color: white; }
   .flow-steps { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .flow-steps li { min-height: 2.25rem; padding: .4rem .55rem; }
   .flow-steps li:not(:last-child)::after { inset-inline-end: calc(50% - .25rem); top: auto; bottom: -.5rem; transform: rotate(135deg); }
+  .workflow-followup { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
   .story-grid { grid-template-columns: minmax(0, 1fr); }
   .story-caption { padding: 1rem 1.2rem 1.25rem; }
   main { padding-top: 1.5rem; }
@@ -125,4 +186,9 @@ footer a { color: white; }
   main table { display: block; overflow-x: auto; white-space: nowrap; }
   main td, main th { padding: .65rem .8rem; }
   .versions-table-hint + table td:not(:first-child) { min-width: 12rem; white-space: normal; }
+}
+@media (max-width: 390px) {
+  .workflow-branches { gap: .55rem; }
+  .workflow-branches::before, .workflow-branches::after { inset-inline: calc((100% - .55rem) / 4); }
+  .workflow-node { padding-inline: .55rem; }
 }
