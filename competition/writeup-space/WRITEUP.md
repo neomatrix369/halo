@@ -197,7 +197,11 @@ The Dec 12 [Modal](https://x.com/modal) billing snapshot covers every resource r
 
 ## Next steps
 
+**Predict without tools.** The model gets the Python program and the answer format, with no interpreter, external tools, or supplied skills. It relies on its learned weights and biases to predict the exact stdout. The evaluator compares that prediction with output verified in CPython.
+
 **Train and evaluate across difficulty levels.** I’d build separate training and evaluation sets that range from simple variable updates to programs that combine loops, branches, and function calls. I’d vary the mix of difficulty levels in training and score each model on the same unseen programs at every level. Reporting exact stdout accuracy by difficulty and Python behavior would show which training mixes help models handle harder code while retaining accuracy on simpler programs.
+
+**Grade each round and decide what to train next.** I’d keep character-for-character stdout match as the main score and rescore the same predictions with more forgiving checks, such as ignoring leading and trailing whitespace. Comparing the grades shows which errors are formatting misses and which outputs still differ. I’d use those results to decide which Python behaviors and difficulty levels to emphasize in the next training round.
 
 Some challengers changed the training examples and ran more optimizer updates together, so the point of diminishing returns remains open. With the examples fixed, a follow-up could vary optimizer updates, LoRA rank, learning rate, warmup or effective batch size one at a time. A separate experiment could add examples for missed behaviors such as closure binding and recursion. Repeating promising runs with a second training seed and scoring fresh programs and protected cases would show whether gains repeat and earlier passes hold. [Results](#results) · [Final comparison and replication rule](https://github.com/neomatrix369/halo/blob/ft-mistral/agent-docs/data/output-prediction-iteration.md#final-answer-only-data-comparison-v0410-and-v0411)
 
