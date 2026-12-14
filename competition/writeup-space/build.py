@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "competition" / "WRITEUP.md"
 OUT = Path(__file__).resolve().parent / "index.html"
 SPACE_SOURCE = OUT.parent / "WRITEUP.md"
+SOCIAL_PROFILES = OUT.with_name("social-profiles.html")
 CARDS = (
     ("01-start.html", "The starting point", "A Python program, a model prediction, and an exact-match check."),
     ("02-pivot.html", "The data pivot", "Four training examples changed after the first error review."),
@@ -24,6 +25,30 @@ CARDS = (
     ("04-current-state.html", "The honest result", "Historical gains, the sealed test, and what remains open."),
 )
 GALLERY_URL = "https://neomatrix369-python-output-precisely.static.hf.space/#story-cards"
+PLATFORM_CREDITS = (
+    ("modal", "Modal", "https://x.com/modal"),
+    ("huggingface", "Hugging Face", "https://x.com/huggingface"),
+    ("whitecircle", "White Circle Halo", "https://x.com/whitecircle"),
+    ("nvidia", "NVIDIA", "https://x.com/nvidia"),
+    ("cognition", "Cognition Devin", "https://x.com/cognition"),
+    ("openai", "OpenAI Codex", "https://x.com/OpenAI"),
+    ("anthropic", "Anthropic Claude Code", "https://x.com/AnthropicAI"),
+    ("wandb", "Weights & Biases", "https://x.com/wandb"),
+    ("mistral", "Mistral AI", "https://x.com/MistralAI"),
+)
+
+
+def render_platform_credits() -> str:
+    credits = []
+    for filename, name, url in PLATFORM_CREDITS:
+        logo = f"logos/{filename}.png"
+        if not (OUT.parent / logo).is_file():
+            raise ValueError(f"Missing platform logo: {logo}")
+        credits.append(
+            f'<li><a href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">'
+            f'<img src="{logo}" width="24" height="24" alt=""><span>{html.escape(name)}</span></a></li>'
+        )
+    return f'<div class="platform-credits"><p>Partners and tools</p><ul role="list">{"".join(credits)}</ul></div>'
 
 
 def render_story_cards() -> str:
@@ -75,18 +100,23 @@ def render_page(text: str, body: str) -> str:
     intro, chapters = body.split("<h2 ", 1)
     heading_source = text.splitlines()[0].lstrip("# ")
     title = html.escape(re.sub(r"<[^>]+>", "", heading_source))
+    credits = render_platform_credits()
+    intro = intro.replace("<!-- platform-credits -->", credits)
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
         "<meta name='description' content='An evidence-backed Halo SFT pilot for exact Python output prediction.'>"
         f"<title>{title}</title><link rel='stylesheet' href='style.css'></head><body>"
-        "<nav aria-label='Page sections'><a class='brand' href='#top'>PY / OUTPUT</a>"
+        "<nav class='page-nav' aria-label='Page sections'><a class='brand' href='#top'>PY / OUTPUT</a>"
         "<div><a href='#story-cards'>Story cards</a><a href='#results'>Results</a>"
         "<a href='#what-the-error-analysis-changed'>Experiments</a><a href='#how-to-reproduce'>Reproduce</a>"
         "<a href='#method'>Method</a><a href='#limitations'>Limits</a></div></nav>"
         f"<header class='hero' id='top'><div class='hero-inner'>{intro}</div></header>"
         f"{render_story_cards()}<main id='content'><h2 {chapters}</main>"
-        "<footer><a href='#top'>Back to top</a> · Team lead: @neomatrix369</footer></body></html>"
+        f"<footer>{credits}<a href='#top'>Back to top</a> · Team lead: "
+        "<a href='https://github.com/neomatrix369/halo/tree/ft-mistral' target='_blank' "
+        "rel='noopener noreferrer'>@neomatrix369</a></footer>"
+        f"{SOCIAL_PROFILES.read_text(encoding='utf-8')}</body></html>"
     )
 
 

@@ -43,7 +43,13 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.setattr(build, "SOURCE", tmp_path / "source.md")
     monkeypatch.setattr(build, "OUT", tmp_path / "index.html")
     monkeypatch.setattr(build, "SPACE_SOURCE", tmp_path / "WRITEUP.md")
-    build.SOURCE.write_text("# Story\n\n## Results\n\n[Evidence](https://example.org/a_(b).md)\n")
+    logos = tmp_path / "logos"
+    logos.mkdir()
+    for filename, _, _ in build.PLATFORM_CREDITS:
+        (logos / f"{filename}.png").touch()
+    build.SOURCE.write_text(
+        "# Story\n\n<!-- platform-credits -->\n\n## Results\n\n[Evidence](https://example.org/a_(b).md)\n"
+    )
     return build
 
 
@@ -149,6 +155,24 @@ def test_build_preserves_complex_public_link_and_internal_navigation(site: Modul
     assert 'href="https://example.org/a_(b).md"' in page
     assert 'target="_blank" rel="noopener noreferrer" href="https://' in page
     assert "href='cards/01-start.html'" in page
+
+
+def test_build_renders_linked_platform_logos_at_top_and_bottom(site: ModuleType) -> None:
+    site.main()
+    page = site.OUT.read_text()
+    header = page.split("<header ", 1)[1].split("</header>", 1)[0]
+    footer = page.split("<footer>", 1)[1].split("</footer>", 1)[0]
+    for filename, _, url in site.PLATFORM_CREDITS:
+        link = f'<a href="{url}" target="_blank" rel="noopener noreferrer"><img src="logos/{filename}.png"'
+        assert header.count(link) == footer.count(link) == 1
+
+
+def test_missing_platform_logo_preserves_previous_publication(site: ModuleType) -> None:
+    site.OUT.write_text("prior page")
+    (site.OUT.parent / "logos" / "modal.png").unlink()
+    with pytest.raises(ValueError, match="Missing platform logo: logos/modal.png"):
+        site.main()
+    assert site.OUT.read_text() == "prior page"
 
 
 def test_build_renders_markdown_table_inside_collapsed_details(site: ModuleType) -> None:
