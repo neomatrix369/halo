@@ -18,6 +18,22 @@ SOURCE = ROOT / "competition" / "WRITEUP.md"
 OUT = Path(__file__).resolve().parent / "index.html"
 SPACE_SOURCE = OUT.parent / "WRITEUP.md"
 SOCIAL_PROFILES = OUT.with_name("social-profiles.html")
+HERO = OUT.with_name("hero.html")
+COMPARISON_SCRIPT = OUT.with_name("comparison.js")
+REGRESSION_MODELS = {
+    "base": ("base", "ministral-baseline-v01-matched-20261209"),
+    "adapter": ("v0.4.1", "ministral-sft-v041-seed42-20261210"),
+}
+CASE_NAMES = {
+    "asyncio-gather-exception-type": "Gather exception",
+    "asyncio-task-cancelled": "Task cancellation",
+    "asyncio-yield-before-finish": "Yield before task finishes",
+    "generator-exhaustion": "Generator exhaustion",
+    "late-binding-closure": "Late-binding closure",
+    "mutable-default-arg": "Mutable default argument",
+    "string-lexicographic-max": "Lexicographic maximum",
+    "wrong-base-case": "Recursion base case",
+}
 CARDS = (
     ("01-start.html", "The starting point", "A Python program, a model prediction, and an exact-match check."),
     ("02-pivot.html", "The data pivot", "Four training examples changed after the first error review."),
@@ -94,6 +110,76 @@ def verify_previews() -> None:
             raise ValueError(f"Changed preview for {filename}: rerun render_previews.py")
 
 
+def load_regression_cases() -> list[dict]:
+    output = ROOT / "competition" / "output_prediction"
+    comparison = json.loads((output / "evaluation" / "v0.4-comparison.json").read_text())
+    version, expected_manifest = comparison["manifests"]["regression"]
+    split = output / "splits" / version
+    manifest_bytes = (split / "manifest.json").read_bytes()
+    if hashlib.sha256(manifest_bytes).hexdigest() != expected_manifest:
+        raise ValueError("Regression manifest does not match the recorded comparison")
+    regression = json.loads(manifest_bytes)["splits"]["regression"]
+    records = (split / regression["file"]).read_bytes()
+    if hashlib.sha256(records).hexdigest() != regression["sha256"]:
+        raise ValueError("Regression programs do not match the recorded manifest")
+    rows = [json.loads(line) for line in records.splitlines()]
+    families = {row["family"] for row in rows}
+    if len(families) != len(rows) or families != CASE_NAMES.keys():
+        raise ValueError("The regression comparison requires one program per displayed family")
+
+    verdicts = {}
+    for model, (version, run) in REGRESSION_MODELS.items():
+        reports = comparison["runs"][version][run]["splits"]["regression"]
+        first, *others = (reports[str(seed)]["correct_by_family"] for seed in comparison["evaluation_seeds"])
+        if families != first.keys() or any(arm != first for arm in others):
+            raise ValueError(f"Inconsistent regression verdicts for {model}")
+        verdicts[model] = first
+
+    return [
+        {
+            "name": CASE_NAMES[row["family"]],
+            "base": bool(verdicts["base"][row["family"]]),
+            "adapter": bool(verdicts["adapter"][row["family"]]),
+            "code": row["code"],
+            "answer": row["answer"],
+        }
+        for row in rows
+    ]
+
+
+def render_hero() -> str:
+    cases = load_regression_cases()
+    tiles = []
+    total = len(cases)
+    base_matches = sum(case["base"] for case in cases)
+    adapter_matches = sum(case["adapter"] for case in cases)
+    for idx, case in enumerate(cases):
+        exact = case["adapter"]
+        verdict = "exact" if exact else "miss"
+        status = "exact match" if exact else "no exact match"
+        label = html.escape(f"Case {idx + 1}, {case['name']}, {status}")
+        title = html.escape(case["name"])
+        tiles.append(
+            f'<button type="button" data-case="{idx}" data-verdict="{verdict}" '
+            f'aria-pressed="{str(idx == 0).lower()}" aria-label="{label}" title="{title}">'
+            f'<span aria-hidden="true" class="case-symbol">{"✓" if exact else "×"}</span>'
+            f'<span aria-hidden="true" class="case-id">{idx + 1:02}</span></button>'
+        )
+    first_case = cases[0]
+    return HERO.read_text(encoding="utf-8").format(
+        total=total,
+        base_matches=base_matches,
+        adapter_matches=adapter_matches,
+        adapter_pct=f"{100 * adapter_matches / total:g}%",
+        tiles="".join(tiles),
+        first_name=html.escape(first_case["name"]),
+        first_status="Exact match" if first_case["adapter"] else "No exact match",
+        first_code=html.escape(first_case["code"]),
+        first_answer=html.escape(first_case["answer"]),
+        cases_json=json.dumps(cases).replace("<", r"\u003c"),
+    )
+
+
 def render_page(text: str, body: str) -> str:
     if "<h2 " not in body:
         raise ValueError("The write-up needs a level-two heading after its introduction")
@@ -101,22 +187,28 @@ def render_page(text: str, body: str) -> str:
     heading_source = text.splitlines()[0].lstrip("# ")
     title = html.escape(re.sub(r"<[^>]+>", "", heading_source))
     credits = render_platform_credits()
+    intro, separator, flow = intro.partition("<!-- space-workflow -->")
     intro = intro.replace("<!-- platform-credits -->", credits)
+    compare_nav = workflow = script = ""
+    if separator:
+        intro = render_hero() + credits
+        workflow = f"<div class='preview-workflow'><div class='story-inner'>{flow}</div></div>"
+        compare_nav = "<a href='#compare'>Compare</a>"
+        script = f"<script>\n{COMPARISON_SCRIPT.read_text(encoding='utf-8')}</script>"
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
         "<meta name='description' content='An evidence-backed Halo SFT pilot for exact Python output prediction.'>"
         f"<title>{title}</title><link rel='stylesheet' href='style.css'></head><body>"
         "<nav class='page-nav' aria-label='Page sections'><a class='brand' href='#top'>PY / OUTPUT</a>"
-        "<div><a href='#story-cards'>Story cards</a><a href='#results'>Results</a>"
-        "<a href='#what-the-error-analysis-changed'>Experiments</a><a href='#how-to-reproduce'>Reproduce</a>"
-        "<a href='#method'>Method</a><a href='#limitations'>Limits</a></div></nav>"
+        f"<div>{compare_nav}<a href='#results'>Results</a><a href='#method'>Method</a>"
+        "<a href='#story-cards'>Story cards</a><a href='#how-to-reproduce'>Reproduce</a></div></nav>"
         f"<header class='hero' id='top'><div class='hero-inner'>{intro}</div></header>"
-        f"{render_story_cards()}<main id='content'><h2 {chapters}</main>"
+        f"{workflow}{render_story_cards()}<main id='content'><h2 {chapters}</main>"
         f"<footer>{credits}<a href='#top'>Back to top</a> · Team lead: "
         "<a href='https://github.com/neomatrix369/halo/tree/ft-mistral' target='_blank' "
         "rel='noopener noreferrer'>@neomatrix369</a></footer>"
-        f"{SOCIAL_PROFILES.read_text(encoding='utf-8')}</body></html>"
+        f"{SOCIAL_PROFILES.read_text(encoding='utf-8')}{script}</body></html>"
     )
 
 

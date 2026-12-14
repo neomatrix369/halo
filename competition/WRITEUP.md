@@ -9,6 +9,7 @@ Team lead: [@neomatrix369](https://github.com/neomatrix369/halo/tree/ft-mistral)
 Model: [`mistralai/Ministral-3-8B-Instruct-2512-BF16`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2), revision `fb3313d27dd71163eb24636a1845883489b542f2`. [Public dataset](https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b) · [Public adapter](https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d)
 
 <!-- platform-credits -->
+<!-- space-workflow -->
 
 <section class="experiment-flow" aria-labelledby="experiment-flow-title">
   <p class="flow-title" id="experiment-flow-title">How the experiment worked</p>

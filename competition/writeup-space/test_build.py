@@ -186,3 +186,26 @@ def test_build_renders_markdown_table_inside_collapsed_details(site: ModuleType)
     details = page.split('<details class="writeup-details">', 1)[1].split("</details>", 1)[0]
     assert "<summary>Compare experiments</summary>" in details
     assert "<td>5/8</td>" in details
+
+
+def test_interactive_hero_uses_frozen_regression_results(site: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(site, "ROOT", BUILDER.parents[2])
+    hero = site.render_hero()
+    _, payload = hero.split('id="regression-cases">', 1)
+    cases = json.loads(payload.split("</script>", 1)[0])
+    assert len(cases) == 8
+    assert sum(row["base"] for row in cases) == 0
+    assert sum(row["adapter"] for row in cases) == 5
+    assert hero.count('data-case="') == 8
+    assert '<strong id="lab-count">5/8</strong>' in hero
+
+
+def test_interactive_hero_escapes_code_in_script_data(site: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    program = 'print("</script>")'
+    cases = [{"name": "Literal", "base": False, "adapter": True, "code": program, "answer": "</script>"}]
+    monkeypatch.setattr(site, "load_regression_cases", lambda: cases)
+    hero = site.render_hero()
+    _, payload = hero.split('id="regression-cases">', 1)
+    data, remainder = payload.split("</script>", 1)
+    assert json.loads(data) == cases
+    assert "</script>" not in remainder

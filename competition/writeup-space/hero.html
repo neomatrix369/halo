@@ -1,0 +1,46 @@
+<div class="preview-hero">
+  <div class="preview-intro">
+    <p class="preview-kicker">
+      <a href="https://whitecircle.com/halo" target="_blank" rel="noopener noreferrer">White Circle Halo Competition</a> ·
+      <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2" target="_blank" rel="noopener noreferrer">Ministral 3 8B</a>
+    </p>
+    <h1 id="python-output-precisely">Python output,<br><em class="headline-word"><span>precisely</span></em></h1>
+    <p class="preview-deck">Can an 8B model predict exactly what Python prints? Fine-tuning raised the score from <strong class="headline-score">{base_matches}/{total} to {adapter_matches}/{total}</strong> on the same regression programs.</p>
+    <div class="preview-actions">
+      <a href="#results">Read the results <span aria-hidden="true">↓</span></a>
+      <a href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d" target="_blank" rel="noopener noreferrer">Get the adapter <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="preview-byline">Team lead <a href="https://github.com/neomatrix369/halo/tree/ft-mistral" target="_blank" rel="noopener noreferrer">@neomatrix369</a> · <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b" target="_blank" rel="noopener noreferrer">Public dataset</a></p>
+  </div>
+  <section class="preview-lab" id="compare" aria-labelledby="lab-title">
+    <div class="lab-bar"><strong id="lab-title"><b aria-hidden="true">›_</b> Regression comparison</strong><span>{total} programs</span></div>
+    <div class="lab-inner">
+      <div class="lab-toggle" role="group" aria-label="Model to compare">
+        <button type="button" aria-pressed="false" data-model="base">Base model</button>
+        <button type="button" aria-pressed="true" data-model="adapter">v0.4.1 adapter</button>
+      </div>
+      <div class="lab-scoreline" role="status" aria-atomic="true">
+        <div><strong id="lab-count">{adapter_matches}/{total}</strong><small>exact matches</small></div>
+        <span class="lab-pct" id="lab-percent">{adapter_pct}</span>
+      </div>
+      <div class="lab-cases" role="group" aria-label="Regression programs">{tiles}</div>
+      <p class="lab-legend"><span>✓ Exact match &nbsp; × No exact match</span><span>Select a program for details</span></p>
+      <details class="lab-details">
+        <summary><strong id="case-title">{first_name}</strong> <span class="case-result" id="case-result">· {first_status}</span></summary>
+        <div class="lab-detail-body">
+          <p>Python program</p>
+          <pre id="case-code" tabindex="0"><code>{first_code}</code></pre>
+          <p>Expected stdout</p>
+          <pre class="lab-output" id="case-output">{first_answer}</pre>
+          <p><a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/blob/090bd911b30d14b34aa3e80b91fdad362e42044b/canonical/regression.jsonl" target="_blank" rel="noopener noreferrer">Programs and expected output</a> · <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4-comparison.json" target="_blank" rel="noopener noreferrer">Recorded model scores</a></p>
+        </div>
+      </details>
+      <noscript><div class="lab-fallback">Base model {base_matches}/{total}. v0.4.1 adapter {adapter_matches}/{total}. <a href="#results">See the full comparison</a>.</div></noscript>
+    </div>
+    <script type="application/json" id="regression-cases">{cases_json}</script>
+  </section>
+</div>
+<aside class="lab-caveat" aria-label="Sealed evaluation">
+  <strong>Sealed set · 0/6</strong><p>The adapter missed all six new programs in one sealed pass.</p>
+  <a href="#limitations">Read the limitations <span aria-hidden="true">→</span></a>
+</aside>

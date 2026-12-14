@@ -32,7 +32,7 @@ uv run --no-project --python 3.12 --with playwright==1.65.3 --with pillow==13.0.
   python competition/writeup-space/render_previews.py
 ```
 
-A regular rebuild renders the write-up, inlines `social-profiles.html`, and copies the four canonical slides. Run it from the repository root. The build refuses missing or stale previews:
+A regular rebuild renders the write-up and regression comparison, inlines `comparison.js` and `social-profiles.html`, and copies the four canonical slides. The comparison uses the frozen regression programs and the recorded model verdicts. Run the builder from the repository root. It refuses missing or stale previews:
 
 ```bash
 uv run --no-project --python 3.12 --with markdown==3.11.4 \

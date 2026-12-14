@@ -1,9 +1,64 @@
-<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='description' content='An evidence-backed Halo SFT pilot for exact Python output prediction.'><title>Python output, precisely</title><link rel='stylesheet' href='style.css'></head><body><nav class='page-nav' aria-label='Page sections'><a class='brand' href='#top'>PY / OUTPUT</a><div><a href='#story-cards'>Story cards</a><a href='#results'>Results</a><a href='#what-the-error-analysis-changed'>Experiments</a><a href='#how-to-reproduce'>Reproduce</a><a href='#method'>Method</a><a href='#limitations'>Limits</a></div></nav><header class='hero' id='top'><div class='hero-inner'><h1 id="python-output-precisely">Python output, <span class="headline-word"><span>precisely</span></span></h1>
-<p><strong><span class="headline-score">0% → 62.5%</span> exact-match accuracy after fine-tuning.</strong> On the same eight regression programs, the base model scored 0/8 before fine-tuning and the selected <strong>v0.4.1</strong> adapter scored 5/8 after.</p>
-<p>In this small pilot, I fine-tuned an 8B model to predict the exact output of short Python programs. In one sealed pass on six new programs, the adapter scored <strong>0/6 (0%)</strong>. <a href="#results">See the results</a> · <a href="#how-to-reproduce">Reproduce the regression score</a></p>
-<p>Team lead: <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/tree/ft-mistral">@neomatrix369</a>. <a target="_blank" rel="noopener noreferrer" href="https://whitecircle.com/halo">White Circle Halo Competition</a>, <code>ft-mistral</code>.</p>
-<p>Model: <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2"><code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code></a>, revision <code>fb3313d27dd71163eb24636a1845883489b542f2</code>. <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b">Public dataset</a> · <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d">Public adapter</a></p>
-<div class="platform-credits"><p>Partners and tools</p><ul role="list"><li><a href="https://x.com/modal" target="_blank" rel="noopener noreferrer"><img src="logos/modal.png" width="24" height="24" alt=""><span>Modal</span></a></li><li><a href="https://x.com/huggingface" target="_blank" rel="noopener noreferrer"><img src="logos/huggingface.png" width="24" height="24" alt=""><span>Hugging Face</span></a></li><li><a href="https://x.com/whitecircle" target="_blank" rel="noopener noreferrer"><img src="logos/whitecircle.png" width="24" height="24" alt=""><span>White Circle Halo</span></a></li><li><a href="https://x.com/nvidia" target="_blank" rel="noopener noreferrer"><img src="logos/nvidia.png" width="24" height="24" alt=""><span>NVIDIA</span></a></li><li><a href="https://x.com/cognition" target="_blank" rel="noopener noreferrer"><img src="logos/cognition.png" width="24" height="24" alt=""><span>Cognition Devin</span></a></li><li><a href="https://x.com/OpenAI" target="_blank" rel="noopener noreferrer"><img src="logos/openai.png" width="24" height="24" alt=""><span>OpenAI Codex</span></a></li><li><a href="https://x.com/AnthropicAI" target="_blank" rel="noopener noreferrer"><img src="logos/anthropic.png" width="24" height="24" alt=""><span>Anthropic Claude Code</span></a></li><li><a href="https://x.com/wandb" target="_blank" rel="noopener noreferrer"><img src="logos/wandb.png" width="24" height="24" alt=""><span>Weights &amp; Biases</span></a></li><li><a href="https://x.com/MistralAI" target="_blank" rel="noopener noreferrer"><img src="logos/mistral.png" width="24" height="24" alt=""><span>Mistral AI</span></a></li></ul></div>
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='description' content='An evidence-backed Halo SFT pilot for exact Python output prediction.'><title>Python output, precisely</title><link rel='stylesheet' href='style.css'></head><body><nav class='page-nav' aria-label='Page sections'><a class='brand' href='#top'>PY / OUTPUT</a><div><a href='#compare'>Compare</a><a href='#results'>Results</a><a href='#method'>Method</a><a href='#story-cards'>Story cards</a><a href='#how-to-reproduce'>Reproduce</a></div></nav><header class='hero' id='top'><div class='hero-inner'><div class="preview-hero">
+  <div class="preview-intro">
+    <p class="preview-kicker">
+      <a href="https://whitecircle.com/halo" target="_blank" rel="noopener noreferrer">White Circle Halo Competition</a> ·
+      <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2" target="_blank" rel="noopener noreferrer">Ministral 3 8B</a>
+    </p>
+    <h1 id="python-output-precisely">Python output,<br><em class="headline-word"><span>precisely</span></em></h1>
+    <p class="preview-deck">Can an 8B model predict exactly what Python prints? Fine-tuning raised the score from <strong class="headline-score">0/8 to 5/8</strong> on the same regression programs.</p>
+    <div class="preview-actions">
+      <a href="#results">Read the results <span aria-hidden="true">↓</span></a>
+      <a href="https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d" target="_blank" rel="noopener noreferrer">Get the adapter <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="preview-byline">Team lead <a href="https://github.com/neomatrix369/halo/tree/ft-mistral" target="_blank" rel="noopener noreferrer">@neomatrix369</a> · <a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b" target="_blank" rel="noopener noreferrer">Public dataset</a></p>
+  </div>
+  <section class="preview-lab" id="compare" aria-labelledby="lab-title">
+    <div class="lab-bar"><strong id="lab-title"><b aria-hidden="true">›_</b> Regression comparison</strong><span>8 programs</span></div>
+    <div class="lab-inner">
+      <div class="lab-toggle" role="group" aria-label="Model to compare">
+        <button type="button" aria-pressed="false" data-model="base">Base model</button>
+        <button type="button" aria-pressed="true" data-model="adapter">v0.4.1 adapter</button>
+      </div>
+      <div class="lab-scoreline" role="status" aria-atomic="true">
+        <div><strong id="lab-count">5/8</strong><small>exact matches</small></div>
+        <span class="lab-pct" id="lab-percent">62.5%</span>
+      </div>
+      <div class="lab-cases" role="group" aria-label="Regression programs"><button type="button" data-case="0" data-verdict="exact" aria-pressed="true" aria-label="Case 1, Gather exception, exact match" title="Gather exception"><span aria-hidden="true" class="case-symbol">✓</span><span aria-hidden="true" class="case-id">01</span></button><button type="button" data-case="1" data-verdict="exact" aria-pressed="false" aria-label="Case 2, Task cancellation, exact match" title="Task cancellation"><span aria-hidden="true" class="case-symbol">✓</span><span aria-hidden="true" class="case-id">02</span></button><button type="button" data-case="2" data-verdict="exact" aria-pressed="false" aria-label="Case 3, Yield before task finishes, exact match" title="Yield before task finishes"><span aria-hidden="true" class="case-symbol">✓</span><span aria-hidden="true" class="case-id">03</span></button><button type="button" data-case="3" data-verdict="exact" aria-pressed="false" aria-label="Case 4, Generator exhaustion, exact match" title="Generator exhaustion"><span aria-hidden="true" class="case-symbol">✓</span><span aria-hidden="true" class="case-id">04</span></button><button type="button" data-case="4" data-verdict="miss" aria-pressed="false" aria-label="Case 5, Late-binding closure, no exact match" title="Late-binding closure"><span aria-hidden="true" class="case-symbol">×</span><span aria-hidden="true" class="case-id">05</span></button><button type="button" data-case="5" data-verdict="exact" aria-pressed="false" aria-label="Case 6, Mutable default argument, exact match" title="Mutable default argument"><span aria-hidden="true" class="case-symbol">✓</span><span aria-hidden="true" class="case-id">06</span></button><button type="button" data-case="6" data-verdict="miss" aria-pressed="false" aria-label="Case 7, Lexicographic maximum, no exact match" title="Lexicographic maximum"><span aria-hidden="true" class="case-symbol">×</span><span aria-hidden="true" class="case-id">07</span></button><button type="button" data-case="7" data-verdict="miss" aria-pressed="false" aria-label="Case 8, Recursion base case, no exact match" title="Recursion base case"><span aria-hidden="true" class="case-symbol">×</span><span aria-hidden="true" class="case-id">08</span></button></div>
+      <p class="lab-legend"><span>✓ Exact match &nbsp; × No exact match</span><span>Select a program for details</span></p>
+      <details class="lab-details">
+        <summary><strong id="case-title">Gather exception</strong> <span class="case-result" id="case-result">· Exact match</span></summary>
+        <div class="lab-detail-body">
+          <p>Python program</p>
+          <pre id="case-code" tabindex="0"><code>import asyncio
+
+async def fail():
+    raise RuntimeError(&#x27;boom&#x27;)
+
+async def ok():
+    return 3
+
+async def main():
+    results = await asyncio.gather(
+        fail(), ok(), return_exceptions=True
+    )
+    print(type(results[0]).__name__)
+
+asyncio.run(main())</code></pre>
+          <p>Expected stdout</p>
+          <pre class="lab-output" id="case-output">RuntimeError</pre>
+          <p><a href="https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/blob/090bd911b30d14b34aa3e80b91fdad362e42044b/canonical/regression.jsonl" target="_blank" rel="noopener noreferrer">Programs and expected output</a> · <a href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4-comparison.json" target="_blank" rel="noopener noreferrer">Recorded model scores</a></p>
+        </div>
+      </details>
+      <noscript><div class="lab-fallback">Base model 0/8. v0.4.1 adapter 5/8. <a href="#results">See the full comparison</a>.</div></noscript>
+    </div>
+    <script type="application/json" id="regression-cases">[{"name": "Gather exception", "base": false, "adapter": true, "code": "import asyncio\n\nasync def fail():\n    raise RuntimeError('boom')\n\nasync def ok():\n    return 3\n\nasync def main():\n    results = await asyncio.gather(\n        fail(), ok(), return_exceptions=True\n    )\n    print(type(results[0]).__name__)\n\nasyncio.run(main())", "answer": "RuntimeError"}, {"name": "Task cancellation", "base": false, "adapter": true, "code": "import asyncio\n\nasync def main():\n    task = asyncio.create_task(asyncio.sleep(10))\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        print('cancelled')\n\nasyncio.run(main())", "answer": "cancelled"}, {"name": "Yield before task finishes", "base": false, "adapter": true, "code": "import asyncio\n\ndone = False\n\nasync def finish():\n    global done\n    await asyncio.sleep(0)\n    done = True\n\nasync def main():\n    asyncio.create_task(finish())\n    await asyncio.sleep(0)\n    print(done)\n\nasyncio.run(main())", "answer": "False"}, {"name": "Generator exhaustion", "base": false, "adapter": true, "code": "def double_sum(lst):\n    gen = (x * 2 for x in lst)\n    total1 = sum(gen)\n    total2 = sum(gen)\n    return total1, total2\n\nprint(double_sum([1, 2, 3]))", "answer": "(12, 0)"}, {"name": "Late-binding closure", "base": false, "adapter": false, "code": "functions = []\nfor i in range(3):\n    functions.append(lambda: i)\nprint([f() for f in functions])", "answer": "[2, 2, 2]"}, {"name": "Mutable default argument", "base": false, "adapter": true, "code": "def append_to(element, to=[]):\n    to.append(element)\n    return to\n\nappend_to(1)\nprint(append_to(2))", "answer": "[1, 2]"}, {"name": "Lexicographic maximum", "base": false, "adapter": false, "code": "def max_value(lst):\n    max_val = lst[0]\n    for item in lst:\n        if item > max_val:\n            max_val = item\n    return max_val\n\nprint(max_value(['10', '9', '100']))", "answer": "9"}, {"name": "Recursion base case", "base": false, "adapter": false, "code": "def sum_digits(n):\n    if n \u003c 10:\n        return 0\n    return n % 10 + sum_digits(n // 10)\n\nprint(sum_digits(123))", "answer": "5"}]</script>
+  </section>
+</div>
+<aside class="lab-caveat" aria-label="Sealed evaluation">
+  <strong>Sealed set · 0/6</strong><p>The adapter missed all six new programs in one sealed pass.</p>
+  <a href="#limitations">Read the limitations <span aria-hidden="true">→</span></a>
+</aside>
+<div class="platform-credits"><p>Partners and tools</p><ul role="list"><li><a href="https://x.com/modal" target="_blank" rel="noopener noreferrer"><img src="logos/modal.png" width="24" height="24" alt=""><span>Modal</span></a></li><li><a href="https://x.com/huggingface" target="_blank" rel="noopener noreferrer"><img src="logos/huggingface.png" width="24" height="24" alt=""><span>Hugging Face</span></a></li><li><a href="https://x.com/whitecircle" target="_blank" rel="noopener noreferrer"><img src="logos/whitecircle.png" width="24" height="24" alt=""><span>White Circle Halo</span></a></li><li><a href="https://x.com/nvidia" target="_blank" rel="noopener noreferrer"><img src="logos/nvidia.png" width="24" height="24" alt=""><span>NVIDIA</span></a></li><li><a href="https://x.com/cognition" target="_blank" rel="noopener noreferrer"><img src="logos/cognition.png" width="24" height="24" alt=""><span>Cognition Devin</span></a></li><li><a href="https://x.com/OpenAI" target="_blank" rel="noopener noreferrer"><img src="logos/openai.png" width="24" height="24" alt=""><span>OpenAI Codex</span></a></li><li><a href="https://x.com/AnthropicAI" target="_blank" rel="noopener noreferrer"><img src="logos/anthropic.png" width="24" height="24" alt=""><span>Anthropic Claude Code</span></a></li><li><a href="https://x.com/wandb" target="_blank" rel="noopener noreferrer"><img src="logos/wandb.png" width="24" height="24" alt=""><span>Weights &amp; Biases</span></a></li><li><a href="https://x.com/MistralAI" target="_blank" rel="noopener noreferrer"><img src="logos/mistral.png" width="24" height="24" alt=""><span>Mistral AI</span></a></li></ul></div></div></header><div class='preview-workflow'><div class='story-inner'>
 
 <section class="experiment-flow" aria-labelledby="experiment-flow-title">
   <p class="flow-title" id="experiment-flow-title">How the experiment worked</p>
@@ -18,7 +73,7 @@
 </section>
 
 <p><a href="#story-cards">Read the four story cards</a> or see <a href="#the-versions-we-tried">why I kept v0.4.1 after testing through v0.4.11</a>.</p>
-</div></header><section class='story-deck' id='story-cards' aria-labelledby='story-title'><div class='story-inner'><h2 id='story-title'>The project in four frames</h2><p>Start here for the visual version. Open a card to read it full size, then return for the evidence.</p><ol class='story-grid'><li class='story-card'><img src='cards/01-start.webp' alt='Preview of The starting point' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/01-start.html'>The starting point</a></h3><p>A Python program, a model prediction, and an exact-match check.</p></div></li><li class='story-card'><img src='cards/02-pivot.webp' alt='Preview of The data pivot' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/02-pivot.html'>The data pivot</a></h3><p>Four training examples changed after the first error review.</p></div></li><li class='story-card'><img src='cards/03-milestones.webp' alt='Preview of The path to release' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/03-milestones.html'>The path to release</a></h3><p>A visual timeline from the pilot to the selected adapter.</p></div></li><li class='story-card'><img src='cards/04-current-state.webp' alt='Preview of The honest result' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/04-current-state.html'>The honest result</a></h3><p>Historical gains, the sealed test, and what remains open.</p></div></li></ol></div></section><main id='content'><h2 id="what-i-did-and-why">What I did and why</h2>
+</div></div><section class='story-deck' id='story-cards' aria-labelledby='story-title'><div class='story-inner'><h2 id='story-title'>The project in four frames</h2><p>Start here for the visual version. Open a card to read it full size, then return for the evidence.</p><ol class='story-grid'><li class='story-card'><img src='cards/01-start.webp' alt='Preview of The starting point' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/01-start.html'>The starting point</a></h3><p>A Python program, a model prediction, and an exact-match check.</p></div></li><li class='story-card'><img src='cards/02-pivot.webp' alt='Preview of The data pivot' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/02-pivot.html'>The data pivot</a></h3><p>Four training examples changed after the first error review.</p></div></li><li class='story-card'><img src='cards/03-milestones.webp' alt='Preview of The path to release' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/03-milestones.html'>The path to release</a></h3><p>A visual timeline from the pilot to the selected adapter.</p></div></li><li class='story-card'><img src='cards/04-current-state.webp' alt='Preview of The honest result' width='960' height='540' loading='lazy'><div class='story-caption'><h3><a href='cards/04-current-state.html'>The honest result</a></h3><p>Historical gains, the sealed test, and what remains open.</p></div></li></ol></div></section><main id='content'><h2 id="what-i-did-and-why">What I did and why</h2>
 <p>Given a short Python program, could Ministral 3 8B predict exactly what it would print? I tested that with a LoRA adapter and asked the model to put <strong>standard output (stdout)</strong> inside <code>&lt;answer&gt;</code> tags. An extra character or newline inside the tags makes the prediction wrong. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/README.md">Scoring and replay instructions</a></p>
 <p><strong>From stdout to execution tracing.</strong> Exact stdout prediction is a first step toward teaching models to trace execution. I fine-tuned the model on short Python programs paired with output verified in CPython, then scored each prediction by exact match. The longer-term goal is for models to follow unfamiliar code step by step, predicting which branches run and how variable values change along the way.</p>
 <p>I started with Python trace puzzles from an earlier project. The base model got none of the six development or eight regression cases exactly right, which gave me a baseline for testing the adapter. <a target="_blank" rel="noopener noreferrer" href="https://github.com/neomatrix369/halo/blob/ft-mistral/competition/output_prediction/evaluation/v0.4-comparison.json">Base and adapter comparison</a></p>
@@ -404,4 +459,95 @@
     neomatrix369
   </a>
 </nav>
-</body></html>
+<script>
+const lab = document.querySelector(".preview-lab");
+const cases = JSON.parse(lab.querySelector("#regression-cases").textContent);
+const modelButtons = [...lab.querySelectorAll("[data-model]")];
+const caseButtons = [...lab.querySelectorAll("[data-case]")];
+const count = lab.querySelector("#lab-count");
+const percent = lab.querySelector("#lab-percent");
+const info = lab.querySelector(".lab-details");
+const caseTitle = lab.querySelector("#case-title");
+const caseResult = lab.querySelector("#case-result");
+const caseCode = lab.querySelector("#case-code code");
+const caseOutput = lab.querySelector("#case-output");
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+let model = "adapter";
+let selected = 0;
+
+function refreshCase() {
+  const row = cases[selected];
+  caseTitle.textContent = row.name;
+  caseResult.textContent = row[model] ? "· Exact match" : "· No exact match";
+  caseCode.textContent = row.code;
+  caseOutput.textContent = row.answer;
+}
+
+function animateUpdate(element, delay = 0) {
+  if (!motion.matches) return;
+  element.getAnimations().forEach(animation => animation.cancel());
+  element.animate(
+    [{ transform: "translateY(3px)", opacity: 0.64 }, { transform: "translateY(0)", opacity: 1 }],
+    { duration: 230, delay, easing: "ease-out", fill: "backwards" }
+  );
+}
+
+for (const button of modelButtons) {
+  button.addEventListener("click", () => {
+    const next = button.dataset.model;
+    if (next === model) return;
+    model = next;
+    for (const toggle of modelButtons) toggle.setAttribute("aria-pressed", toggle === button);
+    const matches = cases.filter(row => row[model]).length;
+    count.textContent = matches + "/" + cases.length;
+    percent.textContent = (100 * matches / cases.length) + "%";
+    animateUpdate(count);
+    caseButtons.forEach((tile, index) => {
+      const exact = cases[index][model];
+      const verdict = exact ? "exact" : "miss";
+      const changed = tile.dataset.verdict !== verdict;
+      tile.dataset.verdict = verdict;
+      tile.setAttribute("aria-label", "Case " + (index + 1) + ", " + cases[index].name +
+        (exact ? ", exact match" : ", no exact match"));
+      const symbol = tile.querySelector(".case-symbol");
+      symbol.textContent = exact ? "✓" : "×";
+      if (changed) animateUpdate(symbol, Math.min(index * 17, 100));
+    });
+    refreshCase();
+  });
+}
+
+for (const button of caseButtons) {
+  button.addEventListener("click", () => {
+    selected = Number(button.dataset.case);
+    for (const tile of caseButtons) tile.setAttribute("aria-pressed", tile === button);
+    refreshCase();
+    info.open = true;
+  });
+}
+
+const sections = [...document.querySelectorAll(".page-nav div a")];
+const targets = sections.map(link => document.querySelector(link.hash)).filter(Boolean);
+function updateSection() {
+  let nearest = null;
+  for (const target of targets) {
+    const position = target.getBoundingClientRect().top;
+    if (position > 96) continue;
+    if (!nearest || position > nearest.getBoundingClientRect().top) nearest = target;
+  }
+  for (const link of sections) {
+    if (nearest && link.hash.slice(1) === nearest.id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+let navFrame = null;
+window.addEventListener("scroll", () => {
+  if (navFrame !== null) return;
+  navFrame = requestAnimationFrame(() => {
+    updateSection();
+    navFrame = null;
+  });
+}, { passive: true });
+window.addEventListener("resize", updateSection);
+updateSection();
+</script></body></html>
