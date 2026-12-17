@@ -372,7 +372,9 @@ final_review: true  # Set true only on the participant-selected final commit aft
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 # Include trajectories only when this track judges agent use; other submissions are still judged without them. Remove secrets before upload.
-trajectories: []    # No trajectory archive or path is included.
+# Published December 17, 2026, after the cutoff. The original list was empty.
+trajectories:
+  - "https://huggingface.co/datasets/neomatrix369/white-circle-halo-agent-trajectories/tree/19d26b1ad8c0a4a9cd3da3fabb5a9c77d91a53ca"
 builds_on: []       # No other participant's published work is reused; own prior data is described in SUBMISSION.md.
 writeup: "https://huggingface.co/spaces/neomatrix369/python-output-precisely"
                     # Public without signing in. Required with final_review: true. Keep it online until results

@@ -44,7 +44,15 @@ The eight regression rows reuse my earlier Python bug-trace evaluation data. The
 
 ## Limits
 
-The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` pins those artifacts and does not import `competition/output_prediction`, which is absent from the unmodified Halo base. Its H100 check ran from isolated working directories rather than full source clones; see the [rerun record](output_prediction/README.md#official-judge-rerun). No agent session trajectories are included (`trajectories: []`). Exact Fusion and child-agent model IDs remain unavailable in the recorded session metadata. [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json)
+The confirmation panel tied v0.3 at 3/12. The separate sealed final scored 0/6 in one adapter pass at seed 17, with no matched base measurement. The public Hub data and adapter passed a tokenless H100 evaluation. The official `run.command` pins those artifacts and does not import `competition/output_prediction`, which is absent from the unmodified Halo base. Its H100 check ran from isolated working directories rather than full source clones; see the [rerun record](output_prediction/README.md#official-judge-rerun). [Sealed result](output_prediction/evaluation/v0.4.1-final-result.json)
+
+## Agent logs published after the deadline
+
+The original submission had an empty trajectories list. On December 17, 2026, we published a [redacted agent log supplement](https://huggingface.co/datasets/neomatrix369/white-circle-halo-agent-trajectories/tree/19d26b1ad8c0a4a9cd3da3fabb5a9c77d91a53ca) covering December 1–12 UTC. It includes 219 sessions across Devin Cloud, Devin Local, Claude Code and Codex. Of 35,566 events, 15,224 retain project text and 20,342 retain metadata only. The session index records available model configurations. Cloud Fusion entries lack individual routed model IDs.
+
+[Download archive](https://huggingface.co/datasets/neomatrix369/white-circle-halo-agent-trajectories/resolve/19d26b1ad8c0a4a9cd3da3fabb5a9c77d91a53ca/trajectories.tar.gz) · [Session index](https://huggingface.co/datasets/neomatrix369/white-circle-halo-agent-trajectories/blob/19d26b1ad8c0a4a9cd3da3fabb5a9c77d91a53ca/index.csv)
+
+Archive SHA-256 is `3de428a42632d43dc843b77ce5c8c69e0243ea8fdaad73f5b143a67d9b96394f`.
 
 ## Acknowledgment
 

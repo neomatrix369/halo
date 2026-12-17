@@ -4,6 +4,17 @@ The lead records each dataset handoff and training run here. Use the recorded da
 revisions when resuming. Record the config, provider, GPU, seed, runtime, cost, and metrics for each
 training run. For a fresh Modal run, use the [current environment commands](../human-docs/modal.md#halo-competition-environment). Earlier entries retain their original commands and app links.
 
+## Agent log supplement on 2026-12-17
+
+The December 14 cutoff snapshot had an empty `trajectories` list. On December 16 we recovered
+Halo sessions dated December 1–12 UTC. On December 17 we published the
+[redacted archive and index](https://huggingface.co/datasets/neomatrix369/white-circle-halo-agent-trajectories/tree/19d26b1ad8c0a4a9cd3da3fabb5a9c77d91a53ca)
+as a post-deadline supplement. The archive covers 189 Devin Cloud sessions (150 children),
+18 Devin Local sessions, two Claude Code sessions and ten Codex sessions. Filtering left project
+text in 15,224 events and metadata only in 20,342. Gitleaks 8.24.3 reported no findings in the
+extracted release. Anonymous downloads matched the published files byte for byte.
+[Verification checksum and links](../competition/SUBMISSION.md#agent-logs-published-after-the-deadline)
+
 ## Modal spend reconciliation on 2026-12-12
 
 The earlier estimate filtered by app description and missed a small non-Halo-named app. The project
